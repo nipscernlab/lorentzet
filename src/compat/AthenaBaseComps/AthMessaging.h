@@ -1,0 +1,52 @@
+// Replacement for the Athena header of the same name, for the Athena files in third_party/athena.
+// Athena sends these messages to the Gaudi message service; outside Athena they go to standard
+// output through PortableMsgStream, the stream that Athena itself provides for builds without
+// Gaudi (GeoSpecialShapes/PortableMsgStream). The default threshold is INFO, as in Athena.
+#ifndef LORENTZET_COMPAT_ATHMESSAGING_H
+#define LORENTZET_COMPAT_ATHMESSAGING_H
+
+#include <memory>
+#include <string>
+
+#include "PortableMsgStream/PortableMsgStream.h"
+
+using MsgStream = PortableMsgStream;
+
+class AthMessaging {
+  public:
+    explicit AthMessaging(const std::string &name)
+        : m_stream(std::make_unique<PortableMsgStream>(name + " ")) {}
+
+    static bool msgLvl(MSG::Level level) {
+        return level >= MSG::INFO;
+    }
+
+    MsgStream &msg() const {
+        return *m_stream;
+    }
+
+    MsgStream &msg(MSG::Level level) const {
+        return *m_stream << level;
+    }
+
+  private:
+    std::unique_ptr<PortableMsgStream> m_stream;
+};
+
+// x is a chain of stream insertions, as in the Athena macros, so it cannot be parenthesised.
+// NOLINTBEGIN(bugprone-macro-parentheses)
+#define ATH_MSG_LVL(level, x)                                                                      \
+    do {                                                                                           \
+        if (msgLvl(level)) {                                                                       \
+            msg(level) << x << endmsg;                                                             \
+        }                                                                                          \
+    } while (false)
+// NOLINTEND(bugprone-macro-parentheses)
+#define ATH_MSG_VERBOSE(x) ATH_MSG_LVL(MSG::VERBOSE, x)
+#define ATH_MSG_DEBUG(x) ATH_MSG_LVL(MSG::DEBUG, x)
+#define ATH_MSG_INFO(x) ATH_MSG_LVL(MSG::INFO, x)
+#define ATH_MSG_WARNING(x) ATH_MSG_LVL(MSG::WARNING, x)
+#define ATH_MSG_ERROR(x) ATH_MSG_LVL(MSG::ERROR, x)
+#define ATH_MSG_FATAL(x) ATH_MSG_LVL(MSG::FATAL, x)
+
+#endif

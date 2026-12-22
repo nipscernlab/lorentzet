@@ -1,0 +1,14 @@
+diff -ruN a/DetectorDescription/GeoModel/GeoSpecialShapes/src/LArWheelCalculator_Impl/sincos_poly.cxx b/DetectorDescription/GeoModel/GeoSpecialShapes/src/LArWheelCalculator_Impl/sincos_poly.cxx
+--- a/DetectorDescription/GeoModel/GeoSpecialShapes/src/LArWheelCalculator_Impl/sincos_poly.cxx	2026-12-22 18:24:41.177794616 -0300
++++ b/DetectorDescription/GeoModel/GeoSpecialShapes/src/LArWheelCalculator_Impl/sincos_poly.cxx	2026-12-22 18:24:41.201794654 -0300
+@@ -6,9 +6,7 @@
+ 
+ #include "CxxUtils/sincos.h"
+ 
+-#ifdef PORTABLE_LAR_SHAPE
+-#define SINCOSPOLY_USE_EIGEN 1
+-#endif
++// lorentzet: the fit uses ROOT, as in Athena, also in the portable build.
+ 
+ #ifndef SINCOSPOLY_USE_EIGEN
+ #include "TMath.h"

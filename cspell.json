@@ -5,7 +5,10 @@
     "LICENSE",
     "NOTICE",
     "node_modules/**",
-    ".git/**"
+    ".git/**",
+    "third_party/**",
+    "build/**",
+    "inputs/**"
   ],
   "words": [
     "lorentzet",
@@ -30,6 +33,22 @@
     "apptainer",
     "alignable",
     "condb",
-    "IOVDEP"
+    "IOVDEP",
+    "clang",
+    "Geo2G4",
+    "EMECData",
+    "ATLASDD",
+    "XercesC",
+    "Boost",
+    "sincos",
+    "ExtParameterisedVolumeBuilder",
+    "LArWheelCalculator",
+    "Geo2G4SolidFactory",
+    "Geo2G4LogicalVolumeFactory",
+    "troughs",
+    "EMEC",
+    "CLHEP",
+    "Eigen",
+    "feedthrough"
   ]
 }

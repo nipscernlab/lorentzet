@@ -1,9 +1,9 @@
 name: CI
 
 # Section 6 of the nipscernlab guidelines: CI runs on every pull request and
-# runs what scripts/check.sh runs. The repository holds no simulation code yet,
-# so the checks are the documents, the shell scripts, the public inputs, the
-# commit messages and the workflow files. Each language added later brings its own job.
+# runs what scripts/check.sh runs: the documents, the shell scripts, the public
+# inputs, the Athena code, the C++ build, format and lint, the commit messages
+# and the workflow files.
 
 on:
   pull_request:
@@ -30,8 +30,11 @@ jobs:
       # CERN proxy, key or account.
       - uses: cvmfs-contrib/github-action-cvmfs@d705955b32075b4b0178f3a0160b6fe527483cf8 # v5.7
         with:
-          cvmfs_repositories: atlas.cern.ch,atlas-condb.cern.ch
+          cvmfs_repositories: atlas.cern.ch,atlas-condb.cern.ch,sft.cern.ch
           cvmfs_client_profile: single
+
+      # The build runs in the AlmaLinux 9 container of ATLAS, from CVMFS (issue #4).
+      - uses: eWaterCycle/setup-apptainer@95b5c781df5f72fd2271cc3cff06904a09d2a087 # v3.0.0
 
       - name: Install shfmt
         env:

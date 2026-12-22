@@ -17,8 +17,8 @@ and CI checks each of them with no credentials on every pull request.
 
 ## Status
 
-The repository holds its rules, its continuous integration and the scripts that produce its inputs.
-No simulation code has been written yet. Work is planned and tracked in the [issues](https://github.com/nipscernlab/lorentzet/issues).
+The repository builds the Geant4 geometry of the reference with its alignment. Sensitive detectors,
+hits and the output file are still to come. Work is planned and tracked in the [issues](https://github.com/nipscernlab/lorentzet/issues).
 
 ## Reference
 
@@ -28,18 +28,40 @@ geometry is not stored in this repository. It is read from the public geometry d
 
 ## Inputs
 
-Two scripts produce the inputs of the simulation in `inputs/`, which git ignores. Both run Athena
+Three scripts produce the inputs of the simulation in `inputs/`, which git ignores. They run Athena
 25.0.62 from CVMFS inside the AlmaLinux 9 container of ATLAS, with `apptainer`, and need no CERN
 account.
 
 ```bash
 scripts/dump_geometry.sh        # the geometry database ATLAS-P2-RUN4-05-00-00
 scripts/export_lar_alignment.sh # the LAr alignment of the reference
+scripts/export_emec_data.sh     # the parameters of the EMEC wheels
 ```
+
+The database keeps the 16 EMEC wheel shapes only by name; Athena builds them from parameters of the
+ATLAS geometry database, which the third script exports with the same Athena function.
 
 The reference applies the LAr alignment to the geometry before building it in Geant4. A GeoModel
 database keeps only the nominal position of each alignable volume, so lorentzet applies the
 alignment itself, from the exported table.
+
+## Build and run
+
+lorentzet is built against the software of the reference: the compiler, Geant4 10.6.3, GeoModel,
+CLHEP, Eigen and ROOT of Athena 25.0.62 on CVMFS, inside the AlmaLinux 9 container of ATLAS.
+
+```bash
+scripts/build.sh                                         # builds in build/
+scripts/run.sh build/lorentzet-geometry                  # builds the Geant4 geometry
+scripts/run.sh build/lorentzet-geometry --overlaps LAr:: # and checks the LAr for overlaps
+```
+
+`lorentzet-geometry` reads the inputs, applies the LAr alignment and converts the GeoModel tree to
+Geant4 with the code of the Athena simulation (`ExtParameterisedVolumeBuilder` of Geo2G4, in
+`third_party/athena`). On 2026-12-22, on a 32-core machine, it built 69 303 logical and 870 209
+physical volumes in 4.3 s with 0.86 GB of memory. The overlap check of the 138 769 LAr volumes
+finds 128 overlaps, all in the ATLAS geometry itself (cryostat cylinders, feedthrough envelopes, dead
+material sectors and the FCal cable troughs and gaps), which the reference simulates as they are.
 
 ## Contributing
 

@@ -19,7 +19,9 @@ The organization owner responsible for the project is named in [`CODEOWNERS`](CO
 scripts/check.sh
 ```
 
-It runs what CI runs, in the same order. It is green before every push.
+It runs what CI runs, in the same order. It is green before every push. It needs `apptainer`, CVMFS
+with the repositories `atlas.cern.ch`, `atlas-condb.cern.ch` and `sft.cern.ch`, Node.js, ShellCheck
+and shfmt.
 
 ## Where the truth lives
 
@@ -28,7 +30,7 @@ It runs what CI runs, in the same order. It is green before every push.
 | What the project does and how to use it | [`README.md`](README.md) |
 | How to set up and open a pull request | [`CONTRIBUTING.md`](https://github.com/nipscernlab/.github/blob/main/CONTRIBUTING.md) |
 | What changed in each version | [`CHANGELOG.md`](CHANGELOG.md) |
-| Which files come from Athena, and from which release | [`NOTICE`](NOTICE) |
+| Which files come from Athena, and how they are changed | [`NOTICE`](NOTICE), [`scripts/import_athena.sh`](scripts/import_athena.sh) |
 | Every external input and its public location | [`SOURCES.md`](SOURCES.md) |
 | What is planned | [the issues](https://github.com/nipscernlab/lorentzet/issues) |
 
@@ -81,8 +83,12 @@ If any of these fails, the agent does not merge and says why.
    do not enter, not even as a test reference.
 2. The geometry database is not committed. A script downloads it from CVMFS; the script is the
    record of which file was used.
-3. Code taken from Athena keeps its copyright notice and is listed in [`NOTICE`](NOTICE), with the
-   Athena release it comes from.
+3. Code taken from Athena lives in `third_party/athena`, copied from the reference release by
+   `scripts/import_athena.sh`, which lists every file. It keeps its copyright notice and is not
+   edited by hand: a change is a patch in `third_party/athena/patches`, applied by the script, with
+   every changed line marked `lorentzet:` and the patch described in [`NOTICE`](NOTICE). CI checks
+   that the directory is exactly what the script produces. The directory is third-party code, so it
+   is excluded from the formatter and the linter.
 4. When Athena settles a choice, follow Athena and say so in the commit body, with the file and
    release. A deliberate difference from Athena is opened as an issue before it is implemented.
 5. Each language added to the repository brings its formatter and linter, from the
