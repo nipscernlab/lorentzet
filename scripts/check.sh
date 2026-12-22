@@ -7,7 +7,7 @@ top=$(git rev-parse --show-toplevel)
 cd "${top}"
 
 require() {
-    if ! command -v "${1}" > /dev/null 2>&1; then
+    if ! command -v "${1}" >/dev/null 2>&1; then
         echo "check.sh: ${1} is not installed; see AGENTS.md" >&2
         exit 1
     fi
