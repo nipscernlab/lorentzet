@@ -1,0 +1,137 @@
+diff -ruN a/Simulation/G4Utilities/Geo2G4/src/Geo2G4SolidFactory.cxx b/Simulation/G4Utilities/Geo2G4/src/Geo2G4SolidFactory.cxx
+--- a/Simulation/G4Utilities/Geo2G4/src/Geo2G4SolidFactory.cxx	2026-12-22 18:24:41.209794667 -0300
++++ b/Simulation/G4Utilities/Geo2G4/src/Geo2G4SolidFactory.cxx	2026-12-22 18:24:41.225794692 -0300
+@@ -5,7 +5,6 @@
+ #include "Geo2G4SolidFactory.h"
+ #include "LArWheelSolid.h"
+ #include "LArWheelSliceSolid.h"
+-#include "LArWheelSolidDDProxy.h"
+ 
+ 
+ #include "GeoModelKernel/GeoShape.h"
+@@ -30,17 +29,11 @@
+ #include "GeoModelKernel/GeoShapeSubtraction.h"
+ 
+ 
+-#include "GaudiKernel/ISvcLocator.h"
+-#include "GaudiKernel/Bootstrap.h"
+-#include "GeoModelInterfaces/IGeoModelSvc.h"
+-#include "RDBAccessSvc/IRDBRecord.h"
+-#include "RDBAccessSvc/IRDBRecordset.h"
+-#include "RDBAccessSvc/IRDBAccessSvc.h"
+-#include "GeoModelUtilities/DecodeVersionKey.h"
++// lorentzet: the EMEC parameters come from inputs/emec_data.txt.
++#include "lorentzet/athena/EmecDataStore.h"
+ 
+ 
+ #include "GeoSpecialShapes/EMECData.h"
+-#include "GeoSpecialShapes/toEMECData.h"
+ 
+ 
+ 
+@@ -144,8 +137,7 @@
+ };
+ 
+ Geo2G4SolidFactory::Geo2G4SolidFactory() :
+-    AthMessaging("Geo2G4SolidFactory"),
+-    m_detStore( "StoreGateSvc/DetectorStore", "Geo2G4SolidFactory" )
++    AthMessaging("Geo2G4SolidFactory")
+ {
+ }
+ 
+@@ -514,29 +506,10 @@
+ 
+ 
+ 
+-        ISvcLocator* svcLocator = Gaudi::svcLocator();
+-        // Access the GeoModelSvc:
+-        SmartIF<IGeoModelSvc> geoModel{svcLocator->service ("GeoModelSvc")};
+-        if ( !geoModel ) {
+-          G4Exception(
+-                      "Geo2G4SolidFactory", "AccessGeoModel", FatalException,
+-                      "Build cannot access GeoModelSvc");
+-        }
+-        SmartIF<IGeoDbTagSvc> geoDbTagSvc{svcLocator->service ("GeoDbTagSvc")};
+-        if ( !geoDbTagSvc ) {
+-          G4Exception(
+-                      "Geo2G4SolidFactory", "AccessDbTagSvc", FatalException,
+-                      "Build cannot access DbTagSvc");
+-        }
+-        // Access the geometry database:
+-        SmartIF<IRDBAccessSvc> pAccessSvc{svcLocator->service(geoDbTagSvc->getParamSvcName())};
+-        if ( !pAccessSvc ) {
+-          G4Exception(
+-                      "Geo2G4SolidFactory", "AccessAccessSvc", FatalException,
+-                      "Build cannot access AccessSvc");
+-        }
+-        DecodeVersionKey larVersionKey(geoModel, "LAr");
+-        EMECData emecData=toEMECData(pAccessSvc,larVersionKey);
++        // lorentzet: Athena reads EMECData with toEMECData() from the geometry
++        // database; lorentzet reads the same values, exported by
++        // scripts/export_emec_data.sh.
++        const EMECData& emecData = lorentzet::athena::emecData();
+ 
+ 
+  
+@@ -582,12 +555,8 @@
+ 
+         LArWheelSolid * theLWS = new LArWheelSolid(name, wheelType, zside,nullptr, &emecData);
+ 
+-        LArWheelSolidDDProxy * theLWS_p = new LArWheelSolidDDProxy(theLWS);
+-        // ownership is passed to detStore
+-        if ( m_detStore->record(theLWS_p,  name).isFailure() ) {
+-          ATH_MSG_WARNING("Can't store proxy for LArWheelSolid to the DetectorStore");
+-                delete theLWS_p;
+-        }
++        // lorentzet: Athena keeps a proxy in the detector store here.
++
+         return theLWS;
+ }
+ 
+@@ -595,11 +564,7 @@
+ {
+   LArWheelSliceSolid *theLWS = new LArWheelSliceSolid(customShape->asciiData(),&emecData);
+ 
+-    LArWheelSolidDDProxy *theLWS_p = new LArWheelSolidDDProxy(theLWS);
+-    // ownership is passed to detStore
+-    if(m_detStore->record(theLWS_p, theLWS->GetName()).isFailure()){
+-        ATH_MSG_WARNING("Can't store proxy for LArWheelSolid to the DetectorStore");
+-        delete theLWS_p;
+-    }
++    // lorentzet: Athena keeps a proxy in the detector store here.
++
+     return theLWS;
+ }
+diff -ruN a/Simulation/G4Utilities/Geo2G4/src/Geo2G4SolidFactory.h b/Simulation/G4Utilities/Geo2G4/src/Geo2G4SolidFactory.h
+--- a/Simulation/G4Utilities/Geo2G4/src/Geo2G4SolidFactory.h	2026-12-22 18:24:41.209794667 -0300
++++ b/Simulation/G4Utilities/Geo2G4/src/Geo2G4SolidFactory.h	2026-12-22 18:24:41.225794692 -0300
+@@ -8,11 +8,8 @@
+ #include <map>
+ #include <string>
+ 
+-#include "GaudiKernel/ServiceHandle.h"
+-
+ #include "AthenaBaseComps/AthMessaging.h"
+ #include "CxxUtils/checker_macros.h"
+-#include "StoreGate/StoreGateSvc.h"
+ #include "LArWheelSolid_type.h"
+ 
+ class G4VSolid;
+@@ -22,7 +19,6 @@
+ class Geo2G4SolidFactory : public AthMessaging
+ {
+ public:
+-  	typedef ServiceHandle<StoreGateSvc> StoreGateSvc_t;
+   	typedef std::pair<LArWheelSolid_t, int> LArWheelSolidDef_t;
+   	typedef std::map<std::string,  LArWheelSolidDef_t> LArWheelSolid_typemap;
+ 
+@@ -34,8 +30,7 @@
+    G4VSolid* createLArWheelSliceSolid ATLAS_NOT_THREAD_SAFE (const GeoUnidentifiedShape* ,const EMECData &emecData) const;
+ 
+    static const LArWheelSolid_typemap s_lwsTypes;
+-   /// Pointer to StoreGate (detector store by default)
+-   StoreGateSvc_t m_detStore;
++   // lorentzet: no detector store outside Athena.
+ };
+ 
+ #endif

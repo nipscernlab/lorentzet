@@ -1,0 +1,74 @@
+cmake_minimum_required(VERSION 3.24)
+project(lorentzet LANGUAGES CXX)
+
+# The compiler, Geant4, GeoModel, CLHEP, Eigen and ROOT are those of Athena 25.0.62 on CVMFS;
+# scripts/build.sh sets them up inside the AlmaLinux 9 container of ATLAS (SOURCES.md).
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+find_package(Geant4 10.6.3 EXACT REQUIRED CONFIG)
+find_package(GeoModelCore REQUIRED CONFIG)
+find_package(GeoModelIO REQUIRED CONFIG)
+find_package(Eigen3 REQUIRED CONFIG)
+find_package(Boost REQUIRED CONFIG COMPONENTS headers)
+# The Gaudi headers that the Athena code includes (GaudiKernel/PhysicalConstants.h) are those of
+# AthenaExternals, installed next to Geant4.
+get_filename_component(ATHENA_EXTERNALS "${Geant4_DIR}/../.." ABSOLUTE)
+# Only the matrix decomposition of ROOT is used, in the polynomial fit of the EMEC wheels, so its
+# libraries come from root-config rather than from the ROOT CMake package and its dependencies.
+find_program(ROOT_CONFIG root-config REQUIRED)
+execute_process(COMMAND ${ROOT_CONFIG} --incdir OUTPUT_VARIABLE ROOT_INCLUDE_DIR
+    OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+execute_process(COMMAND ${ROOT_CONFIG} --libdir OUTPUT_VARIABLE ROOT_LIBRARY_DIR
+    OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+add_library(lorentzet_root INTERFACE)
+target_include_directories(lorentzet_root SYSTEM INTERFACE ${ROOT_INCLUDE_DIR})
+target_link_libraries(lorentzet_root INTERFACE
+    ${ROOT_LIBRARY_DIR}/libMatrix.so ${ROOT_LIBRARY_DIR}/libMathCore.so
+    ${ROOT_LIBRARY_DIR}/libCore.so)
+
+# Athena code, as scripts/import_athena.sh copies and patches it (third_party/athena, NOTICE).
+# PORTABLE_LAR_SHAPE is the switch Athena provides to build its LAr shapes without Gaudi.
+set(ATHENA ${CMAKE_CURRENT_SOURCE_DIR}/third_party/athena)
+file(GLOB ATHENA_SOURCES CONFIGURE_DEPENDS
+    ${ATHENA}/Simulation/G4Utilities/Geo2G4/src/*.cxx
+    ${ATHENA}/Simulation/G4Utilities/GeoMaterial2G4/src/*.cxx
+    ${ATHENA}/DetectorDescription/GeoModel/GeoSpecialShapes/src/*.cxx
+    ${ATHENA}/DetectorDescription/GeoModel/GeoSpecialShapes/src/LArWheelCalculator_Impl/*.cxx
+    ${ATHENA}/DetectorDescription/GeoModel/GeoModelUtilities/src/*.cxx)
+add_library(lorentzet_athena STATIC ${ATHENA_SOURCES} src/lorentzet/athena/EmecDataStore.cxx)
+target_compile_definitions(lorentzet_athena PUBLIC PORTABLE_LAR_SHAPE)
+# In the portable build the LAr wheel headers use ATLAS_NOT_THREAD_SAFE without including the
+# header that defines it, so that header of Athena is included first in every file.
+target_compile_options(lorentzet_athena PUBLIC -include CxxUtils/checker_macros.h)
+target_include_directories(lorentzet_athena PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/compat
+    ${ATHENA}/Simulation/G4Utilities/Geo2G4/src
+    ${ATHENA}/Simulation/G4Utilities/GeoMaterial2G4
+    ${ATHENA}/DetectorDescription/GeoModel/GeoSpecialShapes
+    ${ATHENA}/DetectorDescription/GeoModel/GeoModelUtilities
+    ${ATHENA}/DetectorDescription/GeoPrimitives
+    ${ATHENA}/Event/EventPrimitives
+    ${ATHENA}/Control/CxxUtils)
+target_link_libraries(lorentzet_athena PUBLIC
+    ${Geant4_LIBRARIES}
+    GeoModelCore::GeoModelKernel
+    Eigen3::Eigen
+    Boost::headers
+    lorentzet_root)
+target_include_directories(lorentzet_athena SYSTEM PUBLIC
+    ${Geant4_INCLUDE_DIRS}
+    ${ATHENA_EXTERNALS}/include/Gaudi)
+
+add_library(lorentzet_geometry STATIC
+    src/lorentzet/geometry/AtlasGeometry.cxx
+    src/lorentzet/geometry/LArAlignment.cxx)
+target_link_libraries(lorentzet_geometry PUBLIC
+    lorentzet_athena
+    GeoModelIO::GeoModelRead
+    GeoModelIO::GeoModelDBManager)
+
+add_executable(lorentzet-geometry src/apps/lorentzet_geometry.cxx)
+target_link_libraries(lorentzet-geometry PRIVATE lorentzet_geometry)

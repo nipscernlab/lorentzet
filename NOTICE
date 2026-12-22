@@ -1,10 +1,22 @@
 lorentzet
 Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
 
-This product will include code from Athena, the ATLAS experiment software
+This product includes code from Athena, the ATLAS experiment software
 (https://gitlab.cern.ch/atlas/athena), Copyright CERN for the benefit of the
-ATLAS collaboration, released under the Apache License 2.0. Each file taken
-from Athena keeps its original copyright notice and is listed below with the
-Athena release it was taken from.
+ATLAS collaboration, released under the Apache License 2.0.
 
-Files taken from Athena: none yet.
+The files of third_party/athena are copied from Athena release 25.0.62 by
+scripts/import_athena.sh, which lists each of them with its path in the
+Athena repository. Each keeps its original copyright notice. The script then
+applies the patches of third_party/athena/patches, which change them for use
+outside Athena; every changed line is marked with a "lorentzet:" comment:
+
+  0001-sincos-poly-with-root.patch
+      the polynomial fit of LArWheelCalculator uses ROOT, as in Athena,
+      also in the portable build (sincos_poly.cxx)
+  0002-emec-data-without-detector-store.patch
+      Geo2G4SolidFactory reads EMECData from the table exported from Athena
+      instead of the geometry database, and keeps no detector store proxy
+  0003-materials-without-detector-store.patch
+      ExtParameterisedVolumeBuilder and Geo2G4LogicalVolumeFactory do not
+      use the detector store

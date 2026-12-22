@@ -31,6 +31,25 @@ shfmt --diff ${shell_files}
 echo "== Public sources"
 scripts/check_sources.sh
 
+echo "== Athena code"
+# third_party/athena must be exactly what the import script produces from the public Athena
+# repository and the patches; this also checks that every file still downloads anonymously.
+scripts/import_athena.sh
+git diff --exit-code -- third_party/athena
+
+echo "== C++ build"
+scripts/build.sh
+
+clang=/cvmfs/sft.cern.ch/lcg/releases/clang/22.1.5-9c029/x86_64-el9/bin
+cxx_files=$(git ls-files 'src/*.cxx' 'src/*.h')
+cxx_sources=$(git ls-files 'src/*.cxx')
+echo "== C++ format"
+# shellcheck disable=SC2086 # one file per word
+scripts/run.sh "${clang}/clang-format" --dry-run --Werror ${cxx_files}
+echo "== C++ lint"
+# shellcheck disable=SC2086
+scripts/run.sh "${clang}/clang-tidy" -p build --quiet ${cxx_sources}
+
 echo "== Commit messages"
 base=$(git merge-base origin/main HEAD)
 # commitlint resolves its configuration from the working tree, so it is

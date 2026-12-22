@@ -1,0 +1,53 @@
+diff -ruN a/Simulation/G4Utilities/Geo2G4/src/ExtParameterisedVolumeBuilder.cxx b/Simulation/G4Utilities/Geo2G4/src/ExtParameterisedVolumeBuilder.cxx
+--- a/Simulation/G4Utilities/Geo2G4/src/ExtParameterisedVolumeBuilder.cxx	2026-12-22 18:24:41.233794705 -0300
++++ b/Simulation/G4Utilities/Geo2G4/src/ExtParameterisedVolumeBuilder.cxx	2026-12-22 18:24:41.253794736 -0300
+@@ -14,16 +14,13 @@
+ #include "G4PVParameterised.hh"
+ #include "globals.hh"
+ 
+-#include "SimHelpers/ServiceAccessor.h"
+ 
+ #include "GeoModelKernel/GeoAccessVolAndSTAction.h"
+ #include "GeoModelKernel/GeoVolumeCursor.h"
+ #include "GeoModelKernel/GeoMaterial.h"
+ #include "GeoModelKernel/GeoLogVol.h"
+ #include "GeoModelKernel/GeoSerialTransformer.h"
+-#include "GeoModelInterfaces/StoredMaterialManager.h"
+ 
+-#include "StoreGate/StoreGateSvc.h"
+ #include <iostream>
+ #include <format>
+ 
+@@ -253,17 +250,8 @@
+ 
+ void ExtParameterisedVolumeBuilder::getMatEther()
+ {
+-  SmartIF<IService> smartDetStore = Gaudi::svcLocator()->service("DetectorStore");
+-  StoreGateSvc *pDetStore = dynamic_cast<StoreGateSvc*>(smartDetStore.get());
+-  if (!pDetStore) {
+-    ATH_MSG_ERROR ( "ExtParameterisedVolumeBuilder: Unable to access Detector Store" );
+-  }
+-  else {
+-    StoredMaterialManager* theMaterialManager = pDetStore->tryRetrieve<StoredMaterialManager>("MATERIALS");
+-    if (theMaterialManager) {
+-      m_matEther = theMaterialManager->getMaterial("special::Ether");
+-      m_matHypUr = theMaterialManager->getMaterial("special::HyperUranium");
+-    }
+-  }
++  // lorentzet: Athena reads these two materials from the detector store,
++  // but the builder recognises them by name (special::Ether and
++  // special::HyperUranium), so the pointers are not needed.
+   m_getMatEther = false;
+ }
+diff -ruN a/Simulation/G4Utilities/Geo2G4/src/Geo2G4LogicalVolumeFactory.cxx b/Simulation/G4Utilities/Geo2G4/src/Geo2G4LogicalVolumeFactory.cxx
+--- a/Simulation/G4Utilities/Geo2G4/src/Geo2G4LogicalVolumeFactory.cxx	2026-12-22 18:24:41.233794705 -0300
++++ b/Simulation/G4Utilities/Geo2G4/src/Geo2G4LogicalVolumeFactory.cxx	2026-12-22 18:24:41.253794736 -0300
+@@ -11,7 +11,7 @@
+ #include "G4LogicalVolume.hh"
+ #include "G4Material.hh"
+ 
+-#include "SimHelpers/ServiceAccessor.h"
++// lorentzet: SimHelpers/ServiceAccessor.h is not needed outside Athena.
+ 
+ Geo2G4LogicalVolumeFactory::Geo2G4LogicalVolumeFactory()
+ {
