@@ -17,8 +17,9 @@ and CI checks each of them with no credentials on every pull request.
 
 ## Status
 
-The repository builds the Geant4 geometry of the reference with its alignment. Sensitive detectors,
-hits and the output file are still to come. Work is planned and tracked in the [issues](https://github.com/nipscernlab/lorentzet/issues).
+The repository builds the Geant4 world of the reference, with its alignment and its volume names.
+Sensitive detectors, hits and the output file are still to come. Work is planned and tracked in the
+[issues](https://github.com/nipscernlab/lorentzet/issues).
 
 ## Reference
 
@@ -33,7 +34,7 @@ Three scripts produce the inputs of the simulation in `inputs/`, which git ignor
 account.
 
 ```bash
-scripts/dump_geometry.sh        # the geometry database ATLAS-P2-RUN4-05-00-00
+scripts/dump_geometry.sh        # the geometry database ATLAS-P2-RUN4-05-00-00, with the PLR
 scripts/export_lar_alignment.sh # the LAr alignment of the reference
 scripts/export_emec_data.sh     # the parameters of the EMEC wheels
 ```
@@ -51,17 +52,40 @@ lorentzet is built against the software of the reference: the compiler, Geant4 1
 CLHEP, Eigen and ROOT of Athena 25.0.62 on CVMFS, inside the AlmaLinux 9 container of ATLAS.
 
 ```bash
-scripts/build.sh                                         # builds in build/
-scripts/run.sh build/lorentzet-geometry                  # builds the Geant4 geometry
-scripts/run.sh build/lorentzet-geometry --overlaps LAr:: # and checks the LAr for overlaps
+scripts/build.sh                                            # builds in build/
+scripts/run.sh build/lorentzet-geometry --tree 2            # builds the world, prints its top
+scripts/run.sh build/lorentzet-geometry --overlaps LArMgr:: # checks the LAr for overlaps
 ```
 
-`lorentzet-geometry` reads the inputs, applies the LAr alignment and converts the GeoModel tree to
-Geant4 with the code of the Athena simulation (`ExtParameterisedVolumeBuilder` of Geo2G4, in
-`third_party/athena`). On 2026-12-22, on a 32-core machine, it built 69 303 logical and 870 209
-physical volumes in 4.3 s with 0.86 GB of memory. The overlap check of the 138 769 LAr volumes
-finds 128 overlaps, all in the ATLAS geometry itself (cryostat cylinders, feedthrough envelopes, dead
-material sectors and the FCal cable troughs and gaps), which the reference simulates as they are.
+`lorentzet-geometry` reads the inputs, applies the LAr alignment and builds the world as the Athena
+simulation does for Run 4: the `Atlas` envelope holds the `MUONQ02`, `ITK` and `CALO` envelopes and
+the beam pipe, each detector is converted from the tree tops of its GeoModel manager with the code
+of the Athena simulation (`ExtParameterisedVolumeBuilder` of Geo2G4, in `third_party/athena`), and
+every volume takes the name of its detector as a prefix, as in Athena (`LArMgr::LAr::EMB::STAC`):
+
+```text
+Atlas::Atlas
+  MUONQ02::MUONQ02
+    Muon::MuonSys
+  ITK::ITK
+    ITkPixel::ITkPixel      (with the PLR inside it)
+    ITkStrip::ITkStrip
+    HGTD::HGTD
+  CALO::CALO
+    LArMgr::LArMgr          (LAr barrel and the two end-cap cryostats)
+    Tile::Tile              (central barrel and the two end-caps)
+  BeamPipe::BeamPipe
+```
+
+On 2026-12-22, on a 32-core machine, it built 69 315 logical and 870 378 physical volumes in 3.5 s
+with 0.87 GB of memory (`--tree DEPTH` prints the hierarchy).
+
+The overlap check finds overlaps that come from the ATLAS geometry and the envelope dimensions of
+Athena, which the reference uses as they are: 128 inside the LAr (cryostat cylinders, feedthrough
+envelopes, dead material sectors and the FCal cable troughs and gaps), the `LArMgr` envelope out of
+`CALO` by 7.3 cm near z = -3546 mm, `Muon::MuonSys` out of `MUONQ02` by 1 cm, and 2 µm between
+`ITkPixel` and `HGTD`. The reference log runs no overlap check, so that these are the same in Athena
+is an inference from the same code, configuration and inputs.
 
 ## Contributing
 

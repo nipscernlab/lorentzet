@@ -1,7 +1,8 @@
 // lorentzet-geometry: builds the Geant4 geometry of the reference simulation and reports on it.
 //
-// Usage: lorentzet-geometry [--inputs DIR] [--overlaps PREFIX] [--points N]
+// Usage: lorentzet-geometry [--inputs DIR] [--tree DEPTH] [--overlaps PREFIX] [--points N]
 //   --inputs    directory with the inputs of scripts/ (default: inputs)
+//   --tree      print the placed volumes down to DEPTH levels below the world
 //   --overlaps  check for overlaps the placed volumes whose name starts with PREFIX
 //   --points    points per volume for the overlap check (default: 1000, as Geant4)
 // The exit status is 0 when the geometry builds and no overlap is found, 1 otherwise.
@@ -13,6 +14,7 @@
 #include <vector>
 
 #include "G4GeometryManager.hh"
+#include "G4LogicalVolume.hh"
 #include "G4LogicalVolumeStore.hh"
 #include "G4PhysicalVolumeStore.hh"
 #include "G4VPhysicalVolume.hh"
@@ -25,6 +27,7 @@ struct Options {
     std::string inputs = "inputs";
     std::string overlapPrefix;
     int points = 1000;
+    int treeDepth = -1;
 };
 
 Options parse(const std::vector<std::string> &arguments) {
@@ -38,11 +41,27 @@ Options parse(const std::vector<std::string> &arguments) {
             options.overlapPrefix = arguments[++i];
         } else if (argument == "--points" && hasValue) {
             options.points = std::stoi(arguments[++i]);
+        } else if (argument == "--tree" && hasValue) {
+            options.treeDepth = std::stoi(arguments[++i]);
         } else {
             throw std::invalid_argument("unknown or incomplete option " + argument);
         }
     }
     return options;
+}
+
+// Prints each placed volume with its logical volume and copy number, indented by depth.
+void printTree(const G4VPhysicalVolume &volume, int depth, int maxDepth) {
+    std::cout << std::string(static_cast<std::size_t>(2 * depth), ' ') << volume.GetName() << " ["
+              << volume.GetLogicalVolume()->GetName() << ", copy " << volume.GetCopyNo() << "]\n";
+    if (depth == maxDepth) {
+        return;
+    }
+    const G4LogicalVolume &logical = *volume.GetLogicalVolume();
+    // Geant4 10.6 counts daughters in std::size_t and indexes them with G4int.
+    for (std::size_t i = 0; i < logical.GetNoDaughters(); ++i) {
+        printTree(*logical.GetDaughter(static_cast<G4int>(i)), depth + 1, maxDepth);
+    }
 }
 
 double secondsSince(std::chrono::steady_clock::time_point start) {
@@ -67,6 +86,10 @@ int main(int argc, char **argv) {
         std::cout << "Geant4 world " << world->GetName() << " built in " << secondsSince(start)
                   << " s: " << G4LogicalVolumeStore::GetInstance()->size() << " logical volumes, "
                   << G4PhysicalVolumeStore::GetInstance()->size() << " physical volumes\n";
+
+        if (options.treeDepth >= 0) {
+            printTree(*world, 0, options.treeDepth);
+        }
 
         int overlaps = 0;
         if (!options.overlapPrefix.empty()) {

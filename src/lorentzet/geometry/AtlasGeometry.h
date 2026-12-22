@@ -2,8 +2,8 @@
 //
 // The GeoModel tree comes from the database that scripts/dump_geometry.sh writes; the LAr alignment
 // and the EMEC wheel parameters come from the tables of scripts/export_lar_alignment.sh and
-// scripts/export_emec_data.sh. The conversion to Geant4 is the one of the Athena simulation:
-// ExtParameterisedVolumeBuilder of Geo2G4, in third_party/athena.
+// scripts/export_emec_data.sh. The world is built as the Athena simulation builds it
+// (AtlasWorld.h), with ExtParameterisedVolumeBuilder of Geo2G4, in third_party/athena.
 #ifndef LORENTZET_GEOMETRY_ATLASGEOMETRY_H
 #define LORENTZET_GEOMETRY_ATLASGEOMETRY_H
 
@@ -33,7 +33,7 @@ class AtlasGeometry {
     // Reads the inputs and applies the LAr alignment; throws std::runtime_error on failure.
     explicit AtlasGeometry(const GeometryInputs &inputs);
 
-    // Converts the GeoModel tree to Geant4 and places the world. Geant4 owns the volumes.
+    // Builds the Geant4 world of the reference from the GeoModel tree. Geant4 owns the volumes.
     G4VPhysicalVolume *buildWorld() const;
 
     // For each LAr alignment key, the number of alignable transforms it was applied to.
