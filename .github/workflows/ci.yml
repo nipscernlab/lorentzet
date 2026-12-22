@@ -30,7 +30,7 @@ jobs:
       # CERN proxy, key or account.
       - uses: cvmfs-contrib/github-action-cvmfs@d705955b32075b4b0178f3a0160b6fe527483cf8 # v5.7
         with:
-          cvmfs_repositories: atlas.cern.ch
+          cvmfs_repositories: atlas.cern.ch,atlas-condb.cern.ch
           cvmfs_client_profile: single
 
       - name: Install shfmt

@@ -17,14 +17,29 @@ and CI checks each of them with no credentials on every pull request.
 
 ## Status
 
-The repository holds its rules and its continuous integration. No simulation code has been written
-yet. Work is planned and tracked in the [issues](https://github.com/nipscernlab/lorentzet/issues).
+The repository holds its rules, its continuous integration and the scripts that produce its inputs.
+No simulation code has been written yet. Work is planned and tracked in the [issues](https://github.com/nipscernlab/lorentzet/issues).
 
 ## Reference
 
 The reference is the Athena 25.0.62 simulation of Run 4: the geometry `ATLAS-P2-RUN4-05-00-00`, the
 simulation flavour `FullG4MT_QS` and the conditions `OFLCOND-MC21-SDR-RUN4-05`. The detector
 geometry is not stored in this repository. It is read from the public geometry database on CVMFS.
+
+## Inputs
+
+Two scripts produce the inputs of the simulation in `inputs/`, which git ignores. Both run Athena
+25.0.62 from CVMFS inside the AlmaLinux 9 container of ATLAS, with `apptainer`, and need no CERN
+account.
+
+```bash
+scripts/dump_geometry.sh        # the geometry database ATLAS-P2-RUN4-05-00-00
+scripts/export_lar_alignment.sh # the LAr alignment of the reference
+```
+
+The reference applies the LAr alignment to the geometry before building it in Geant4. A GeoModel
+database keeps only the nominal position of each alignable volume, so lorentzet applies the
+alignment itself, from the exported table.
 
 ## Contributing
 
