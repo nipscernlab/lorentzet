@@ -3,11 +3,12 @@
 # Each tool is pinned to the version CI uses.
 set -euo pipefail
 
-cd "$(git rev-parse --show-toplevel)"
+top=$(git rev-parse --show-toplevel)
+cd "${top}"
 
 require() {
-    if ! command -v "$1" > /dev/null 2>&1; then
-        echo "check.sh: $1 is not installed; see AGENTS.md" >&2
+    if ! command -v "${1}" > /dev/null 2>&1; then
+        echo "check.sh: ${1} is not installed; see AGENTS.md" >&2
         exit 1
     fi
 }
