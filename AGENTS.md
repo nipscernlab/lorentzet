@@ -29,6 +29,7 @@ It runs what CI runs, in the same order. It is green before every push.
 | How to set up and open a pull request | [`CONTRIBUTING.md`](https://github.com/nipscernlab/.github/blob/main/CONTRIBUTING.md) |
 | What changed in each version | [`CHANGELOG.md`](CHANGELOG.md) |
 | Which files come from Athena, and from which release | [`NOTICE`](NOTICE) |
+| Every external input and its public location | [`SOURCES.md`](SOURCES.md) |
 | What is planned | [the issues](https://github.com/nipscernlab/lorentzet/issues) |
 
 <!-- The sections from here to "Rules of this repository" are kept as the nipscernlab
@@ -74,9 +75,10 @@ If any of these fails, the agent does not merge and says why.
 1. Public sources only. Every number, file and piece of code taken from ATLAS comes from a source
    that anyone can reach without a CERN account: the Athena repository on
    `gitlab.cern.ch/atlas/athena`, the CVMFS repository `atlas.cern.ch`, or a public document. The
-   commit that brings it in, and the file or script that uses it, give the path to that source.
-   Samples from the grid or Rucio, files on EOS and anything read through a CERN login do not
-   enter, not even as a test reference.
+   commit that brings it in, and the file or script that uses it, give the path to that source,
+   and the same pull request adds its row to [`SOURCES.md`](SOURCES.md), which CI checks with no
+   credentials. Samples from the grid or Rucio, files on EOS and anything read through a CERN login
+   do not enter, not even as a test reference.
 2. The geometry database is not committed. A script downloads it from CVMFS; the script is the
    record of which file was used.
 3. Code taken from Athena keeps its copyright notice and is listed in [`NOTICE`](NOTICE), with the

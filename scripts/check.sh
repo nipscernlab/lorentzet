@@ -28,6 +28,9 @@ shellcheck ${shell_files}
 # shellcheck disable=SC2086
 shfmt --diff ${shell_files}
 
+echo "== Public sources"
+scripts/check_sources.sh
+
 echo "== Commit messages"
 base=$(git merge-base origin/main HEAD)
 # commitlint resolves its configuration from the working tree, so it is

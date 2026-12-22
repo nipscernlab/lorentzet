@@ -6,8 +6,14 @@ simulation, Athena, for Run 4, in content and in file format, so that they can f
 the ATLAS hits outside the ATLAS software.
 
 It is built only from what anyone can obtain without a CERN account: the open source code of
-Athena, the public CVMFS repository `atlas.cern.ch` and public documents. Each input names the
-public path to it, so that a person outside the collaboration can reproduce every step.
+Athena, the public CVMFS repository `atlas.cern.ch` and public documents, so that a person outside
+the collaboration can reproduce every step.
+
+## Public inputs
+
+Everything lorentzet uses can be obtained from outside the ATLAS collaboration, with no login, no
+password and no certificate. [`SOURCES.md`](SOURCES.md) lists every input with its public location,
+and CI checks each of them with no credentials on every pull request.
 
 ## Status
 
