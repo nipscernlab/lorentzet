@@ -1,2 +1,34 @@
 # lorentzet
-Geant4 simulation of the ATLAS calorimeters up to the hits, as close as possible to Athena, built from public sources only
+
+lorentzet is a Geant4 simulation of the ATLAS calorimeters that stops at the hits: the energy and
+time deposited in each calorimeter cell. Its aim is to produce hits that match those of the ATLAS
+simulation, Athena, for Run 4, in content and in file format, so that they can feed tools built for
+the ATLAS hits outside the ATLAS software.
+
+It is built only from what anyone can obtain without a CERN account: the open source code of
+Athena, the public CVMFS repository `atlas.cern.ch` and public documents. Each input names the
+public path to it, so that a person outside the collaboration can reproduce every step.
+
+## Status
+
+The repository holds its rules and its continuous integration. No simulation code has been written
+yet. Work is planned and tracked in the [issues](https://github.com/nipscernlab/lorentzet/issues).
+
+## Reference
+
+The reference is the Athena 25.0.62 simulation of Run 4: the geometry `ATLAS-P2-RUN4-05-00-00`, the
+simulation flavour `FullG4MT_QS` and the conditions `OFLCOND-MC21-SDR-RUN4-05`. The detector
+geometry is not stored in this repository. It is read from the public geometry database on CVMFS.
+
+## Contributing
+
+Read [`AGENTS.md`](AGENTS.md) before any change. It lists the local check, which runs what CI runs:
+
+```bash
+scripts/check.sh
+```
+
+## Licence
+
+Apache License 2.0, in [`LICENSE`](LICENSE), the licence of Athena. Code taken from Athena keeps
+its copyright notice and is listed in [`NOTICE`](NOTICE).
