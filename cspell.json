@@ -26,6 +26,10 @@
     "YANC",
     "Rucio",
     "almalinux",
-    "atlasmt"
+    "atlasmt",
+    "apptainer",
+    "alignable",
+    "condb",
+    "IOVDEP"
   ]
 }
