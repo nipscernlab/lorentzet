@@ -8,7 +8,8 @@
 #
 # Usage: scripts/dump_geometry.sh
 # Needs apptainer on the host and CVMFS mounted at /cvmfs.
-# Writes inputs/geometry-ATLAS-P2-RUN4-05-00-00-sim.db and its log.
+# Writes inputs/geometry-ATLAS-P2-RUN4-05-00-00-sim.db and its log. The database includes the PLR,
+# which the reference simulates and the DumpGeo command line leaves out.
 set -euo pipefail
 
 readonly release=25.0.62
@@ -60,6 +61,12 @@ flags.lock()
 
 cfg = MainServicesCfg(flags)
 configureGeometry(flags, cfg)
+# configureGeometry of DumpGeo 25.0.62 leaves the PLR out, while the reference simulates it; the
+# simulation adds it with this configuration (PLRGeoDetectorToolCfg of G4GeometryToolConfig).
+if flags.Detector.GeometryPLR:
+    from PLRGeoModelXml.PLR_GeoModelConfig import PLR_GeometryCfg
+
+    cfg.merge(PLR_GeometryCfg(flags))
 # The reference sets the conditions time at initialisation from the run
 # override of its event selector (IOVDbSvc: "Setting run/LB/time from
 # EventSelector override in initialize", then [350000,1 : 1000000000]), and
