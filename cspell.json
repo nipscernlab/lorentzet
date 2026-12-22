@@ -1,0 +1,29 @@
+{
+  "version": "0.2",
+  "language": "en-GB",
+  "ignorePaths": [
+    "LICENSE",
+    "NOTICE",
+    "node_modules/**",
+    ".git/**"
+  ],
+  "words": [
+    "lorentzet",
+    "nipscernlab",
+    "CVMFS",
+    "Geant4",
+    "GeoModel",
+    "OFLCOND",
+    "SDR",
+    "lucianomaf",
+    "shfmt",
+    "markdownlint",
+    "actionlint",
+    "commitlint",
+    "codeowners",
+    "Juiz",
+    "SAPHO",
+    "YANC",
+    "Rucio"
+  ]
+}

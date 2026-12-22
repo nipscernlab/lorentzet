@@ -1,0 +1,10 @@
+{
+  // STYLE.md and GUIDELINES.md section 6: lines of at most 100 characters.
+  "config": {
+    "default": true,
+    "MD013": { "line_length": 100, "tables": false, "code_blocks": false }
+  },
+  "globs": ["**/*.md"],
+  // CLAUDE.md is the single line @AGENTS.md that GUIDELINES.md section 3 asks for.
+  "ignores": ["LICENSE", "CLAUDE.md", "node_modules/**"]
+}
