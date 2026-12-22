@@ -1,0 +1,9 @@
+# Build trees.
+build/
+
+# Inputs downloaded by scripts, such as the geometry database from CVMFS.
+# They are never committed: the script that fetches them is the record.
+inputs/
+
+# Tools run by scripts/check.sh.
+node_modules/

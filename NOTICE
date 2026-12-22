@@ -1,0 +1,10 @@
+lorentzet
+Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+
+This product will include code from Athena, the ATLAS experiment software
+(https://gitlab.cern.ch/atlas/athena), Copyright CERN for the benefit of the
+ATLAS collaboration, released under the Apache License 2.0. Each file taken
+from Athena keeps its original copyright notice and is listed below with the
+Athena release it was taken from.
+
+Files taken from Athena: none yet.
