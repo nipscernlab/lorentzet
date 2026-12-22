@@ -2,8 +2,8 @@ name: CI
 
 # Section 6 of the nipscernlab guidelines: CI runs on every pull request and
 # runs what scripts/check.sh runs. The repository holds no simulation code yet,
-# so the checks are the documents, the shell scripts, the commit messages and
-# the workflow files. Each language added later brings its own job.
+# so the checks are the documents, the shell scripts, the public inputs, the
+# commit messages and the workflow files. Each language added later brings its own job.
 
 on:
   pull_request:
@@ -24,6 +24,14 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
+
+      # Issue #3: scripts/check.sh checks every input of SOURCES.md with no
+      # credentials. The runner mounts CVMFS as any outside user would, with no
+      # CERN proxy, key or account.
+      - uses: cvmfs-contrib/github-action-cvmfs@d705955b32075b4b0178f3a0160b6fe527483cf8 # v5.7
+        with:
+          cvmfs_repositories: atlas.cern.ch
+          cvmfs_client_profile: single
 
       - name: Install shfmt
         env:
