@@ -18,10 +18,10 @@ and CI checks each of them with no credentials on every pull request.
 ## Status
 
 The repository builds the Geant4 world of the reference, with its alignment, volume names, regions
-and production cuts, and produces the LAr and Tile hits with the sensitive detectors of Athena. The
-physics options and magnetic field of the reference, its fast simulation, the output file and the
-reading of EVNT are still to come. Work is planned and tracked in the
-[issues](https://github.com/nipscernlab/lorentzet/issues).
+and production cuts, produces the LAr and Tile hits with the sensitive detectors of Athena and
+writes them in the classes of the ATLAS HITS files. The physics options and magnetic field of the
+reference, its fast simulation and the reading of EVNT are still to come. Work is planned and
+tracked in the [issues](https://github.com/nipscernlab/lorentzet/issues).
 
 ## Reference
 
@@ -122,6 +122,32 @@ The Tile hits come from the Tile sensitive detector and calculator of Athena (`T
 Athena builds (`scripts/export_tile_lookup.sh`), and are kept in a `TileHitVector` named
 `TileHitVec`, as in Athena. A 50 GeV muon leaves 40 to 85 MeV of Tile hits, a 50 GeV electron below
 2 MeV. `scripts/test_tile.sh` checks this and that the calculator is configured as in the reference.
+
+## Hits file
+
+```bash
+scripts/run.sh build/lorentzet-simulate --particle e- --eta 0.35 --events 10 --output e.HITS.root
+scripts/run.sh build/lorentzet-read-hits e.HITS.root   # with ROOT and the Athena converters
+scripts/run_python.sh python scripts/read_hits.py e.HITS.root   # with uproot, no ROOT or Athena
+```
+
+With `--output`, `lorentzet-simulate` writes the hits of each event in the persistent classes of
+the ATLAS HITS files, `LArHitContainer_p2` and `TileHitVector_p1`, filled by the converters of
+Athena. They are in the tree `CollectionTree`, one entry per event, in the branches
+`LArHitContainer_p2_LArHitEMB`, `LArHitContainer_p2_LArHitEMEC`, `LArHitContainer_p2_LArHitFCAL`,
+`LArHitContainer_p2_LArHitHEC` and `TileHitVector_p1_TileHitVec`, with the class layouts, the
+compression and the flush interval of the ATLAS files. Each branch is split into one sub-branch per
+member, so that uproot reads the file into NumPy arrays without ROOT. ROOT reads it by the same
+names, and the dictionary that the build makes (`liblorentzet_hits_dict.so` with its rootmap) gives
+it the classes.
+
+A LAr hit holds the `CaloCell_ID` hash of its cell, stored as the difference from the previous hit,
+its energy in MeV packed to 18 bits and its time in ns packed to 16 bits, as Athena packs them.
+`scripts/read_hits.py` shows how to unpack them in Python. A Tile hit holds the identifier of its
+PMT and its energies and times. The truth record and the event information of the ATLAS files will
+come with the reading of EVNT; until then entry N is the N-th event of the particle gun.
+`scripts/test_hits_file.sh` checks the layout, that the Athena converters read back the hits written
+and that uproot reads the same hits.
 
 ## Contributing
 

@@ -17,6 +17,7 @@
 #include <utility>
 #include <vector>
 
+#include "CaloIdentifier/CaloCell_ID.h"
 #include "CaloIdentifier/LArEM_ID.h"
 #include "CaloIdentifier/LArFCAL_ID.h"
 #include "CaloIdentifier/LArHEC_ID.h"
@@ -57,6 +58,10 @@ struct Tables {
     std::unordered_map<std::uint64_t, Identifier::value_type> em;
     std::unordered_map<std::uint64_t, Identifier::value_type> hec;
     std::unordered_map<std::uint64_t, Identifier::value_type> fcal;
+    // The cells in the order of the CaloCell_ID hash, and that hash for each cell.
+    std::vector<Identifier::value_type> caloCells;
+    std::unordered_map<Identifier::value_type, unsigned int> caloHashes;
+    CaloCell_ID caloCellId;
     std::map<std::pair<std::string, int>, double, std::less<>> parameters;
     std::string larTag;
     std::string larNode;
@@ -101,6 +106,8 @@ void readCells(const std::string &path, Tables &tables) {
     std::string line;
     std::size_t number = 0;
     bool checks = false;
+    // The cells of each helper by their hash in that helper: EM, HEC and FCAL.
+    std::array<std::vector<std::optional<Identifier::value_type>>, 3> byHash;
     while (std::getline(input, line)) {
         ++number;
         if (line.empty() || line[0] == '#') {
@@ -133,9 +140,29 @@ void readCells(const std::string &path, Tables &tables) {
         if (!key || !table.emplace(*key, compact).second) {
             throw malformed(path, number);
         }
+        auto &cells = byHash.at(kind == "em" ? 0 : kind == "hec" ? 1 : 2);
+        if (hash >= cells.size()) {
+            cells.resize(hash + 1);
+        }
+        if (cells.at(hash)) {
+            throw malformed(path, number);
+        }
+        cells.at(hash) = compact;
     }
     if (!checks || tables.em.empty() || tables.hec.empty() || tables.fcal.empty()) {
         throw std::runtime_error("LAr tables: " + path + " is incomplete");
+    }
+    // CaloCell_ID numbers the cells of LArEM_ID, LArHEC_ID and LArFCAL_ID one after the other, each
+    // helper from the end of the previous one (CaloCell_Base_ID::initialize in Athena), so the hash
+    // of every helper has to run over all its cells with no gap.
+    for (const auto &cells : byHash) {
+        for (const auto &cell : cells) {
+            if (!cell) {
+                throw std::runtime_error("LAr tables: " + path + " has a gap in the cell hashes");
+            }
+            tables.caloHashes.emplace(*cell, static_cast<unsigned int>(tables.caloCells.size()));
+            tables.caloCells.push_back(*cell);
+        }
     }
 }
 
@@ -285,6 +312,7 @@ void loadLArTables(const std::string &cellsPath, const std::string &geometryPath
     readGeometry(geometryPath, *tables);
     declareService<HECDetectorManager>("", tables->hecManager.get());
     declareService<FCAL_ChannelMap>("", tables->fcalMap.get());
+    declareService<CaloCell_ID>("CaloCell_ID", &tables->caloCellId);
     tablesSlot() = std::move(tables);
 }
 
@@ -312,6 +340,18 @@ Identifier LArFCAL_ID::channel_id(int pos_neg, int module, int eta, int phi) con
     return lorentzet::athena::find(lorentzet::athena::loaded().fcal,
                                    lorentzet::athena::cellKey({pos_neg, module, eta, phi}),
                                    "LArFCAL_ID");
+}
+
+IdentifierHash CaloCell_ID::calo_cell_hash(const Identifier cellId) const {
+    const auto &hashes = lorentzet::athena::loaded().caloHashes;
+    const auto found = hashes.find(cellId.get_compact());
+    return found == hashes.end() ? IdentifierHash() : IdentifierHash(found->second);
+}
+
+Identifier CaloCell_ID::cell_id(const IdentifierHash caloHash) const {
+    const auto &cells = lorentzet::athena::loaded().caloCells;
+    const unsigned int hash = caloHash;
+    return hash < cells.size() ? Identifier(cells[hash]) : Identifier();
 }
 
 const LArGeo::VDetectorParameters *LArGeo::VDetectorParameters::GetInstance() {

@@ -30,3 +30,14 @@ between 10 and 300 MeV of Tile hits in every event, as a minimum ionising partic
 three samples does, and the electrons, which shower in the LAr, below 10 MeV. These bounds check the
 sensitive detector, not the agreement with Athena, which the validation against the reference does
 ([issue #9](https://github.com/nipscernlab/lorentzet/issues/9)).
+
+`scripts/test_hits_file.sh` writes hits files of three events of 50 GeV electrons at eta 0.35 and
+3.8 and 50 GeV pions at eta 2.0, which fill every collection.
+[`reference/hits_file_layout.txt`](reference/hits_file_layout.txt) holds the layout of the file as
+`scripts/read_hits.py --layout` prints it: the tree, its compression and flush interval, the
+branches with their classes, and the version, checksum and members of each class. The class
+checksums are those that ROOT computes from the Athena headers, the same as in the HITS file of the
+reference; the branches are split, where the ATLAS files are not (`docs/reproduce.md`, D29). The
+Athena converters must read back the same number of hits in every collection and event, with the
+same energy within the precision of the 18 bit packing, uproot must read exactly what the Athena
+converters read, and every LAr hit must carry the hash of a cell of its calorimeter.

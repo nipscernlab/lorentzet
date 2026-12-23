@@ -27,4 +27,9 @@ outside Athena; every changed line is marked with a "lorentzet:" comment:
 The Athena files that are not patched use, outside Athena, the replacements
 of the Athena and Gaudi interfaces they include, in src/compat; each says
 which interface it replaces and why. Among them are the LAr calculators and
-sensitive detector, which are not patched.
+sensitive detector, which are not patched, and the persistent classes and
+converters of the hits file (LArSimEventTPCnv, TileSimEventTPCnv), with the
+compressor of CxxUtils. src/compat/AthenaPoolCnvSvc/T_AthenaPoolTPConverter.h
+repeats the conversion functions of T_AtlasHitsVectorCnv of TPTools, and
+expand_energies and expand_times in scripts/read_hits.py write in Python the
+unpacking of Compressor::expandToFloat and Compressor::expandFromUStoFloat.

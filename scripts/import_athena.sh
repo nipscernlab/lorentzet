@@ -176,6 +176,20 @@ files=(
     LArCalorimeter/LArSimEvent/LArSimEvent/LArHit.h
     LArCalorimeter/LArSimEvent/LArSimEvent/LArHitContainer.h
     LArCalorimeter/LArSimEvent/src/LArHitContainer.cxx
+    # The persistent classes of the hits files and the converters that fill them.
+    LArCalorimeter/LArCnv/LArSimEventTPCnv/LArSimEventTPCnv/LArHitContainer_p2.h
+    LArCalorimeter/LArCnv/LArSimEventTPCnv/LArSimEventTPCnv/LArHitContainerCnv_p2.h
+    LArCalorimeter/LArCnv/LArSimEventTPCnv/src/LArHitContainerCnv_p2.cxx
+    TileCalorimeter/TileSvc/TileSimEventTPCnv/TileSimEventTPCnv/TileHit_p1.h
+    TileCalorimeter/TileSvc/TileSimEventTPCnv/TileSimEventTPCnv/TileHitVector_p1.h
+    TileCalorimeter/TileSvc/TileSimEventTPCnv/TileSimEventTPCnv/TileHitCnv_p1.h
+    TileCalorimeter/TileSvc/TileSimEventTPCnv/TileSimEventTPCnv/TileHitVectorCnv_p1.h
+    TileCalorimeter/TileSvc/TileSimEventTPCnv/src/TileHitCnv_p1.cxx
+    TileCalorimeter/TileSvc/TileSimEventTPCnv/src/TileHitVectorCnv_p1.cxx
+    Control/CxxUtils/CxxUtils/Compressor.h
+    Control/CxxUtils/Root/Compressor.cxx
+    DetectorDescription/Identifier/Identifier/IdentifierHash.h
+    DetectorDescription/Identifier/Identifier/IdentifierHash.icc
     # Helpers the files above include.
     DetectorDescription/GeoModel/GeoModelUtilities/GeoModelUtilities/GeoExtendedMaterial.h
     DetectorDescription/GeoModel/GeoModelUtilities/GeoModelUtilities/GeoMPVEntry.h

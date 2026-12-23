@@ -1,9 +1,10 @@
 // lorentzet-simulate: simulates single particles in the world of the reference and reports the
-// calorimeter hits of each event (LAr and Tile).
+// calorimeter hits of each event (LAr and Tile); with --output it also writes them to a hits file
+// in the classes of the ATLAS HITS files (lorentzet/io/HitsFile.h).
 //
 // Usage: lorentzet-simulate [--inputs DIR] [--particle NAME] [--energy GEV] [--eta ETA]
-//                           [--phi PHI] [--events N] [--seed SEED]
-//   defaults: inputs, pi-, 50 GeV, eta 0.35, phi 0.1, 10 events, seed 1
+//                           [--phi PHI] [--events N] [--seed SEED] [--output FILE]
+//   defaults: inputs, pi-, 50 GeV, eta 0.35, phi 0.1, 10 events, seed 1, no hits file
 // The particle starts at the origin. The physics list is FTFP_BERT_ATL, as in the reference; the
 // physics options, the magnetic field and the fast simulation models of the reference are not yet
 // part of lorentzet.
@@ -33,6 +34,7 @@
 #include "lorentzet/athena/LArTables.h"
 #include "lorentzet/athena/TileLookupLoader.h"
 #include "lorentzet/geometry/AtlasGeometry.h"
+#include "lorentzet/io/HitsFile.h"
 #include "lorentzet/simulation/LArHitsCollector.h"
 #include "lorentzet/simulation/TileHitsCollector.h"
 
@@ -46,6 +48,7 @@ struct Options {
     double phi = 0.1;
     int events = 10;
     long seed = 1;
+    std::string output;
 };
 
 Options parse(const std::vector<std::string> &arguments) {
@@ -70,6 +73,8 @@ Options parse(const std::vector<std::string> &arguments) {
             options.events = std::stoi(value);
         } else if (argument == "--seed") {
             options.seed = std::stol(value);
+        } else if (argument == "--output") {
+            options.output = value;
         } else {
             throw std::invalid_argument("unknown option " + argument);
         }
@@ -143,8 +148,8 @@ class ParticleGun : public G4VUserPrimaryGeneratorAction {
 class EventAction : public G4UserEventAction {
   public:
     EventAction(lorentzet::simulation::LArHitsCollector &lar,
-                lorentzet::simulation::TileHitsCollector &tile)
-        : m_lar(lar), m_tile(tile) {}
+                lorentzet::simulation::TileHitsCollector &tile, lorentzet::io::HitsFileWriter *file)
+        : m_lar(lar), m_tile(tile), m_file(file) {}
 
     void EndOfEventAction(const G4Event *event) override {
         const auto containers = m_lar.endEvent();
@@ -166,11 +171,15 @@ class EventAction : public G4UserEventAction {
         }
         std::cout << "event " << event->GetEventID() << ": " << hits.size() << " Tile hits, energy "
                   << energy / CLHEP::MeV << " MeV\n";
+        if (m_file != nullptr) {
+            m_file->write(containers, hits);
+        }
     }
 
   private:
     lorentzet::simulation::LArHitsCollector &m_lar;
     lorentzet::simulation::TileHitsCollector &m_tile;
+    lorentzet::io::HitsFileWriter *m_file;
 };
 
 } // namespace
@@ -188,15 +197,22 @@ int main(int argc, char **argv) {
         auto collections = std::make_shared<HitCollectionMap>();
         lorentzet::simulation::LArHitsCollector lar(collections);
         lorentzet::simulation::TileHitsCollector tile(collections);
+        std::unique_ptr<lorentzet::io::HitsFileWriter> file;
+        if (!options.output.empty()) {
+            file = std::make_unique<lorentzet::io::HitsFileWriter>(options.output);
+        }
 
         auto *runManager = new G4RunManager();
         runManager->SetUserInitialization(new DetectorConstruction(geometry, lar, tile));
         G4PhysListFactory factory;
         runManager->SetUserInitialization(factory.GetReferencePhysList("FTFP_BERT_ATL"));
         runManager->SetUserAction(new ParticleGun(options, collections, lar, tile));
-        runManager->SetUserAction(new EventAction(lar, tile));
+        runManager->SetUserAction(new EventAction(lar, tile, file.get()));
         runManager->Initialize();
         runManager->BeamOn(options.events);
+        if (file) {
+            file->close();
+        }
         std::cout << "LAr fields without a cell in the identifier tables: "
                   << lorentzet::athena::larIdentifierMisses() << '\n';
         // The run manager is not deleted: its destructor cleans the volume stores, which the

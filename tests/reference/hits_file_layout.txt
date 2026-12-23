@@ -1,0 +1,14 @@
+tree CollectionTree 'CollectionTree'
+compression 201
+auto flush 10
+branch LArHitContainer_p2_LArHitEMB LArHitContainer_p2 split 99
+branch LArHitContainer_p2_LArHitEMEC LArHitContainer_p2 split 99
+branch LArHitContainer_p2_LArHitFCAL LArHitContainer_p2 split 99
+branch LArHitContainer_p2_LArHitHEC LArHitContainer_p2 split 99
+branch TileHitVector_p1_TileHitVec TileHitVector_p1 split 99
+class LArHitContainer_p2 version 1 checksum 447425214
+  vector<unsigned int> m_channelHash, vector<unsigned int> m_energy, vector<unsigned short> m_time, string m_name
+class TileHitVector_p1 version 1 checksum 968357688
+  vector<TileHit_p1> m_cont, string m_name
+class TileHit_p1 version 1 checksum 1930735928
+  unsigned int m_channelID, vector<float> m_energy, vector<float> m_time
