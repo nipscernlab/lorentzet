@@ -64,6 +64,7 @@ target_include_directories(lorentzet_athena SYSTEM PUBLIC
 
 add_library(lorentzet_geometry STATIC
     src/lorentzet/geometry/AtlasGeometry.cxx
+    src/lorentzet/geometry/AtlasRegions.cxx
     src/lorentzet/geometry/AtlasWorld.cxx
     src/lorentzet/geometry/LArAlignment.cxx)
 target_link_libraries(lorentzet_geometry PUBLIC

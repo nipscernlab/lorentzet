@@ -17,8 +17,9 @@ and CI checks each of them with no credentials on every pull request.
 
 ## Status
 
-The repository builds the Geant4 world of the reference, with its alignment and its volume names.
-Sensitive detectors, hits and the output file are still to come. Work is planned and tracked in the
+The repository builds the Geant4 world of the reference, with its alignment, volume names, regions
+and production cuts. The physics list, sensitive detectors, hits and the output file are still to
+come. Work is planned and tracked in the
 [issues](https://github.com/nipscernlab/lorentzet/issues).
 
 ## Reference
@@ -77,8 +78,15 @@ Atlas::Atlas
   BeamPipe::BeamPipe
 ```
 
-On 2026-12-22, on a 32-core machine, it built 69 315 logical and 870 378 physical volumes in 3.5 s
-with 0.87 GB of memory (`--tree DEPTH` prints the hierarchy).
+It then creates the physics regions with their production cuts and sets the voxel densities, as
+`RegionCreator` and `VoxelDensityTool` of Athena do for the reference: ITkPixel, ITkStrip, HGTD,
+BeampipeFwdCut, EMB, EMEC, HEC, FCAL, FCALPara, FCAL2Para, PreSampLAr, DeadMaterial and the three
+drift wall regions of the muon system. `scripts/test_geometry.sh` checks the result against the log
+of the reference (`tests/README.md`): the volume names that the region lists do not find and the
+voxel densities set are the same, line by line.
+
+On 2026-12-22, on a 32-core machine, it built 69 315 logical and 870 378 physical volumes, with the
+regions, in 4.3 s with 0.87 GB of memory (`--tree DEPTH` prints the hierarchy).
 
 The overlap check finds overlaps that come from the ATLAS geometry and the envelope dimensions of
 Athena, which the reference uses as they are: 128 inside the LAr (cryostat cylinders, feedthrough

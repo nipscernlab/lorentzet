@@ -53,6 +53,11 @@
     "MUONQ",
     "CALO",
     "STAC",
-    "HGTD"
+    "HGTD",
+    "Beampipe",
+    "FCALPara",
+    "PreSampLAr",
+    "voxel",
+    "FCAL"
   ]
 }

@@ -75,7 +75,7 @@ int main(int argc, char **argv) {
         const Options options = parse(std::vector<std::string>(argv + 1, argv + argc));
         const auto start = std::chrono::steady_clock::now();
 
-        const lorentzet::geometry::AtlasGeometry geometry(
+        lorentzet::geometry::AtlasGeometry geometry(
             lorentzet::geometry::GeometryInputs::inDirectory(options.inputs));
         std::cout << "GeoModel tree read and aligned in " << secondsSince(start) << " s\n";
         for (const auto &[key, count] : geometry.alignedKeys()) {
@@ -87,6 +87,9 @@ int main(int argc, char **argv) {
                   << " s: " << G4LogicalVolumeStore::GetInstance()->size() << " logical volumes, "
                   << G4PhysicalVolumeStore::GetInstance()->size() << " physical volumes\n";
 
+        for (const auto &[region, volumes] : geometry.regionVolumes()) {
+            std::cout << "  region " << region << ": " << volumes << " logical volume(s)\n";
+        }
         if (options.treeDepth >= 0) {
             printTree(*world, 0, options.treeDepth);
         }
