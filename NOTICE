@@ -26,4 +26,5 @@ outside Athena; every changed line is marked with a "lorentzet:" comment:
 
 The Athena files that are not patched use, outside Athena, the replacements
 of the Athena and Gaudi interfaces they include, in src/compat; each says
-which interface it replaces and why.
+which interface it replaces and why. Among them are the LAr calculators and
+sensitive detector, which are not patched.

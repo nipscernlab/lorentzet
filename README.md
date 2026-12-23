@@ -18,9 +18,9 @@ and CI checks each of them with no credentials on every pull request.
 ## Status
 
 The repository builds the Geant4 world of the reference, with its alignment, volume names, regions
-and production cuts, and produces the Tile hits with the Tile sensitive detector of Athena. The LAr
-hits, the physics options and magnetic field of the reference, the output file and the reading of
-EVNT are still to come. Work is planned and tracked in the
+and production cuts, and produces the LAr and Tile hits with the sensitive detectors of Athena. The
+physics options and magnetic field of the reference, its fast simulation, the output file and the
+reading of EVNT are still to come. Work is planned and tracked in the
 [issues](https://github.com/nipscernlab/lorentzet/issues).
 
 ## Reference
@@ -31,7 +31,7 @@ geometry is not stored in this repository. It is read from the public geometry d
 
 ## Inputs
 
-Three scripts produce the inputs of the simulation in `inputs/`, which git ignores. They run Athena
+Five scripts produce the inputs of the simulation in `inputs/`, which git ignores. They run Athena
 25.0.62 from CVMFS inside the AlmaLinux 9 container of ATLAS, with `apptainer`, and need no CERN
 account.
 
@@ -40,6 +40,7 @@ scripts/dump_geometry.sh        # the geometry database ATLAS-P2-RUN4-05-00-00, 
 scripts/export_lar_alignment.sh # the LAr alignment of the reference
 scripts/export_emec_data.sh     # the parameters of the EMEC wheels
 scripts/export_tile_lookup.sh   # the Tile lookup and the Tile PMT identifiers
+scripts/export_lar_tables.sh    # the LAr cell identifiers and the LAr data of the calculators
 ```
 
 The database keeps the 16 EMEC wheel shapes only by name; Athena builds them from parameters of the
@@ -97,19 +98,30 @@ envelopes, dead material sectors and the FCal cable troughs and gaps), the `LArM
 `ITkPixel` and `HGTD`. The reference log runs no overlap check, so that these are the same in Athena
 is an inference from the same code, configuration and inputs.
 
-## Tile hits
+## Calorimeter hits
 
 ```bash
 scripts/run.sh build/lorentzet-simulate --particle pi- --energy 50 --eta 0.35 --events 10
 ```
 
 `lorentzet-simulate` shoots single particles from the origin through the world of the reference
-with the physics list `FTFP_BERT_ATL` and reports the Tile hits of each event. The hits come from
-the Tile sensitive detector and calculator of Athena (`TileGeoG4SD`, `TileGeoG4SDCalc`, in
-`third_party/athena`), with the Tile lookup that `TileGeoG4LookupBuilder` of Athena builds
-(`scripts/export_tile_lookup.sh`), and are kept in a `TileHitVector` named `TileHitVec`, as in
-Athena. A 50 GeV muon leaves 40 to 85 MeV of Tile hits, a 50 GeV electron below 2 MeV.
-`scripts/test_tile.sh` checks this and that the calculator is configured as in the reference.
+with the physics list `FTFP_BERT_ATL` and reports the LAr and Tile hits of each event.
+
+The LAr hits come from the LAr sensitive detector and calculators of Athena (`LArG4SimpleSD` with
+the EMB, EMEC, HEC and FCAL calculators, in `third_party/athena`), attached to the volumes and
+configured as `LArG4SDToolConfig` does for the reference, and are kept in the collections
+`LArHitEMB`, `LArHitEMEC`, `LArHitHEC` and `LArHitFCAL`, as in Athena. Each hit carries the
+identifier of its cell, taken from the identifiers of the Athena helpers
+(`scripts/export_lar_tables.sh`). A 50 GeV electron leaves about 9 GeV of hits in the EMB, 5 GeV in
+the EMEC and 0.55 GeV in the FCAL, the visible fraction of each sampling calorimeter.
+`scripts/test_lar.sh` checks this, that every hit finds its cell and that the calculators report the
+same constants and maps as in the reference.
+
+The Tile hits come from the Tile sensitive detector and calculator of Athena (`TileGeoG4SD`,
+`TileGeoG4SDCalc`, in `third_party/athena`), with the Tile lookup that `TileGeoG4LookupBuilder` of
+Athena builds (`scripts/export_tile_lookup.sh`), and are kept in a `TileHitVector` named
+`TileHitVec`, as in Athena. A 50 GeV muon leaves 40 to 85 MeV of Tile hits, a 50 GeV electron below
+2 MeV. `scripts/test_tile.sh` checks this and that the calculator is configured as in the reference.
 
 ## Contributing
 

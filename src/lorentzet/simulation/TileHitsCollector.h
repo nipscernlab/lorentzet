@@ -21,8 +21,9 @@ namespace lorentzet::simulation {
 
 class TileHitsCollector {
   public:
-    // Loads nothing: the Tile lookup must be loaded (athena::loadTileLookup) before.
-    TileHitsCollector();
+    // Loads nothing: the Tile lookup must be loaded (athena::loadTileLookup) before. The hit
+    // collections are those of the event, which the Geant4 event information must reach.
+    explicit TileHitsCollector(std::shared_ptr<HitCollectionMap> collections);
     ~TileHitsCollector();
     TileHitsCollector(const TileHitsCollector &) = delete;
     TileHitsCollector &operator=(const TileHitsCollector &) = delete;
@@ -30,7 +31,7 @@ class TileHitsCollector {
     // Attaches the sensitive detector to the Tile::Scintillator volumes; returns how many.
     int attach();
 
-    // Opens the hit collection of a new event and makes it reachable from the calculator.
+    // Opens the hit collection of a new event.
     void beginEvent();
 
     // Closes the event: moves the cell hits into the collection, which stays valid until the
@@ -39,7 +40,7 @@ class TileHitsCollector {
 
   private:
     std::unique_ptr<TileGeoG4SDCalc> m_calculator;
-    HitCollectionMap m_collections;
+    std::shared_ptr<HitCollectionMap> m_collections;
     TileHitVectorBuilder *m_hits = nullptr;
 };
 

@@ -39,11 +39,21 @@ file(GLOB ATHENA_SOURCES CONFIGURE_DEPENDS
     ${ATHENA}/DetectorDescription/GeoModel/GeoModelUtilities/src/*.cxx
     ${ATHENA}/TileCalorimeter/TileG4/TileGeoG4SD/src/*.cc
     ${ATHENA}/TileCalorimeter/TileSimEvent/src/*.cxx
+    ${ATHENA}/LArCalorimeter/LArG4/LArG4Code/src/*.cc
+    ${ATHENA}/LArCalorimeter/LArG4/LArG4Barrel/src/*.cxx
+    ${ATHENA}/LArCalorimeter/LArG4/LArG4EC/src/*.cc
+    ${ATHENA}/LArCalorimeter/LArG4/LArG4HEC/src/*.cc
+    ${ATHENA}/LArCalorimeter/LArG4/LArG4FCAL/src/*.cc
+    ${ATHENA}/LArCalorimeter/LArGeoModel/LArReadoutGeometry/src/*.cxx
+    ${ATHENA}/LArCalorimeter/LArSimEvent/src/*.cxx
     ${ATHENA}/DetectorDescription/Identifier/src/*.cxx)
 add_library(lorentzet_athena STATIC ${ATHENA_SOURCES}
     src/lorentzet/athena/EmecDataStore.cxx
+    src/lorentzet/athena/LArTables.cxx
     src/lorentzet/athena/TileLookupLoader.cxx)
 target_compile_definitions(lorentzet_athena PUBLIC PORTABLE_LAR_SHAPE)
+# LArG4Code builds LArG4Identifier without its ROOT dictionary, as Athena does (LARG4NOROOT).
+target_compile_definitions(lorentzet_athena PRIVATE LARG4NOROOT)
 # In the portable build the LAr wheel headers use ATLAS_NOT_THREAD_SAFE without including the
 # header that defines it, so that header of Athena is included first in every file.
 target_compile_options(lorentzet_athena PUBLIC -include CxxUtils/checker_macros.h)
@@ -61,6 +71,16 @@ target_include_directories(lorentzet_athena PUBLIC
     ${ATHENA}/TileCalorimeter/TileG4/TileGeoG4SD/src
     ${ATHENA}/TileCalorimeter/TileG4/TileG4Interfaces
     ${ATHENA}/TileCalorimeter/TileSimEvent
+    ${ATHENA}/LArCalorimeter/LArG4/LArG4Code
+    ${ATHENA}/LArCalorimeter/LArG4/LArG4Barrel/src
+    ${ATHENA}/LArCalorimeter/LArG4/LArG4EC
+    ${ATHENA}/LArCalorimeter/LArG4/LArG4EC/src
+    ${ATHENA}/LArCalorimeter/LArG4/LArG4HEC
+    ${ATHENA}/LArCalorimeter/LArG4/LArG4HEC/src
+    ${ATHENA}/LArCalorimeter/LArG4/LArG4FCAL/src
+    ${ATHENA}/LArCalorimeter/LArGeoModel/LArReadoutGeometry
+    ${ATHENA}/LArCalorimeter/LArSimEvent
+    ${ATHENA}/Control/AthenaKernel
     ${ATHENA}/DetectorDescription/Identifier)
 target_link_libraries(lorentzet_athena PUBLIC
     ${Geant4_LIBRARIES}
@@ -85,7 +105,9 @@ target_link_libraries(lorentzet_geometry PUBLIC
 add_executable(lorentzet-geometry src/apps/lorentzet_geometry.cxx)
 target_link_libraries(lorentzet-geometry PRIVATE lorentzet_geometry)
 
-add_library(lorentzet_simulation STATIC src/lorentzet/simulation/TileHitsCollector.cxx)
+add_library(lorentzet_simulation STATIC
+    src/lorentzet/simulation/LArHitsCollector.cxx
+    src/lorentzet/simulation/TileHitsCollector.cxx)
 target_link_libraries(lorentzet_simulation PUBLIC lorentzet_athena)
 
 add_executable(lorentzet-simulate src/apps/lorentzet_simulate.cxx)

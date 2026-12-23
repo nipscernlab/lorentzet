@@ -2,14 +2,13 @@
 
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
-#include "G4EventManager.hh"
 #include "G4LogicalVolume.hh"
 #include "G4LogicalVolumeStore.hh"
 #include "G4SDManager.hh"
 #include "AthenaBaseComps/AthService.h"
-#include "MCTruth/AtlasG4EventUserInfo.h"
 #include "TileGeoG4SD.hh"
 #include "TileGeoG4SD/TileHitVectorBuilder.hh"
 #include "TileGeoG4SDCalc.hh"
@@ -27,12 +26,15 @@ std::unique_ptr<TileGeoG4SDCalc> makeCalculator() {
     athena::configure("OutputCollectionNames",
                       std::vector<std::string>{std::string(collectionName)});
     athena::configure("DoCalibHitParticleID", false);
-    return std::make_unique<TileGeoG4SDCalc>("TileGeoG4SDCalc", nullptr);
+    auto calculator = std::make_unique<TileGeoG4SDCalc>("TileGeoG4SDCalc", nullptr);
+    athena::clearConfiguration();
+    return calculator;
 }
 
 } // namespace
 
-TileHitsCollector::TileHitsCollector() : m_calculator(makeCalculator()) {
+TileHitsCollector::TileHitsCollector(std::shared_ptr<HitCollectionMap> collections)
+    : m_calculator(makeCalculator()), m_collections(std::move(collections)) {
     if (m_calculator->initialize().isFailure()) {
         throw std::runtime_error("TileGeoG4SDCalc failed to initialise");
     }
@@ -59,13 +61,11 @@ void TileHitsCollector::beginEvent() {
     // same each time, and ResetCells leaves it in its initial state at the end of every event, so
     // lorentzet makes them once and empties the hits before each event.
     if (m_hits == nullptr) {
-        m_hits = m_collections.Emplace<TileHitVectorBuilder>(collectionName, collectionName,
-                                                             m_calculator->GetLookupBuilder());
+        m_hits = m_collections->Emplace<TileHitVectorBuilder>(collectionName, collectionName,
+                                                              m_calculator->GetLookupBuilder());
     } else {
         m_hits->Clear();
     }
-    // The event owns its user information and deletes it with the event.
-    G4EventManager::GetEventManager()->SetUserInformation(new AtlasG4EventUserInfo(&m_collections));
 }
 
 const TileHitVector &TileHitsCollector::endEvent() {

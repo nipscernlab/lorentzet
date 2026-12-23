@@ -1,0 +1,22 @@
+EMBCalculator Use Birks_LAr_density=1.396, Birksk=0.05832
+EMBPresamplerCa... Use Birks_LAr_density=1.396, Birksk=0.05832
+EMECNegBackOute... Use Birks_LAr_density=1.396, Birksk=0.05832
+EMECNegInnerWhe... Use Birks_LAr_density=1.396, Birksk=0.05832
+EMECNegOuterWhe... Use Birks_LAr_density=1.396, Birksk=0.05832
+EMECPosBackOute... Use Birks_LAr_density=1.396, Birksk=0.05832
+EMECPosInnerWhe... Use Birks_LAr_density=1.396, Birksk=0.05832
+EMECPosOuterWhe... Use Birks_LAr_density=1.396, Birksk=0.05832
+EMECPresamplerC... Use Birks_LAr_density=1.396, Birksk=0.05832
+Eta Map read  Nbins 126 24 bin size*1000 100 97.3913 X range  0 12.5 Y range  0 2.24
+Eta Map read  Nbins 421 45 bin size*1000 0.0297625 48.2954 X range  0 0.0125002 Y range  0.1025 2.2275
+Eta Map read  Nbins 51 45 bin size*1000 0.0312549 48.2954 X range  0 0.00156275 Y range  0.1025 2.2275
+FCAL1Calculator Use Birks_LAr_density=1.396, Birksk=0.0486
+FCAL2Calculator Use Birks_LAr_density=1.396, Birksk=0.0486
+FCAL3Calculator Use Birks_LAr_density=1.396, Birksk=0.0486
+HECWheelCalculator Use Birks_LAr_density=1.396, Birksk=0.0486
+fileLocation /cvmfs/atlas.cern.ch/repo/sw/software/25.0/atlas/offline/ReleaseData/v20/LArG4Barrel/deta_middle.map
+fileLocation /cvmfs/atlas.cern.ch/repo/sw/software/25.0/atlas/offline/ReleaseData/v20/LArG4Barrel/deta_strip.map
+fileLocation /cvmfs/atlas.cern.ch/repo/sw/software/25.0/atlas/offline/ReleaseData/v20/LArG4Barrel/eta_trans.map
+filename deta_middle.map
+filename deta_strip.map
+filename eta_trans.map

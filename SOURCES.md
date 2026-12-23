@@ -26,4 +26,6 @@ that answers an anonymous request.
 | LCG release of Athena 25.0.62 | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/sw/lcg/releases/LCG_109a_ATLAS_5` | CLHEP, Eigen, Boost, XercesC and ROOT, as Athena 25.0.62 uses them |
 | Clang 22.1.5 | cvmfs | `/cvmfs/sft.cern.ch/lcg/releases/clang/22.1.5-9c029/x86_64-el9` | `clang-format` and `clang-tidy` |
 | Tile attenuation lengths | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/Athena/25.0.62/InstallArea/x86_64-el9-gcc14-opt/share/TileAttenuation.dat` | The Tile calculator, through `DATAPATH` |
+| LAr EMB current and eta maps | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/atlas/offline/ReleaseData/v20/LArG4Barrel` | The EMB calculators, through `ATLASCALDATA` |
+| LAr EMEC field and high voltage maps | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/atlas/offline/ReleaseData/v20/LArG4EC` | The EMEC calculators, through `ATLASCALDATA` |
 | Tile optical ratios | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/Athena/25.0.62/InstallArea/x86_64-el9-gcc14-opt/share/TileOpticalRatio.dat` | The Tile calculator, through `DATAPATH` |

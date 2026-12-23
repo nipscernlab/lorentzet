@@ -73,6 +73,15 @@
     "Scin",
     "DATAPATH",
     "Calib",
-    "FTFP"
+    "FTFP",
+    "ATLASCALDATA",
+    "EMBHV",
+    "EMECHV",
+    "FCALHV",
+    "HECHV",
+    "HVEMEC",
+    "NOROOT",
+    "LARG",
+    "Presampler"
   ]
 }

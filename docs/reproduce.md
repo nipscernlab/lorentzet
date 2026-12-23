@@ -5,7 +5,7 @@ done the way it is. Every place where lorentzet could not simply run Athena code
 Athena source that settles it, so that a later change of Athena release can be redone step by step.
 Everything here needs no CERN account; [`SOURCES.md`](../SOURCES.md) lists every input.
 
-## From zero to the geometry test
+## From zero to the hits tests
 
 On a Linux machine with `apptainer` and CVMFS (`atlas.cern.ch`, `atlas-condb.cern.ch`,
 `sft.cern.ch`):
@@ -15,8 +15,12 @@ git clone https://github.com/nipscernlab/lorentzet.git && cd lorentzet
 scripts/dump_geometry.sh        # inputs/geometry-ATLAS-P2-RUN4-05-00-00-sim.db, with the PLR
 scripts/export_lar_alignment.sh # inputs/lar_alignment.txt
 scripts/export_emec_data.sh     # inputs/emec_data.txt
+scripts/export_tile_lookup.sh   # inputs/tile_lookup.txt
+scripts/export_lar_tables.sh    # inputs/lar_cells.txt and inputs/lar_geometry.txt
 scripts/build.sh                # build/
 scripts/test_geometry.sh        # compares with the log of the reference
+scripts/test_lar.sh             # LAr hits
+scripts/test_tile.sh            # Tile hits
 ```
 
 `scripts/check.sh` runs the same steps and every other check; CI runs it on each pull request, on a
@@ -31,7 +35,7 @@ conditions `OFLCOND-MC21-SDR-RUN4-05`, `preInclude Campaigns.MC23PhaseIISimulati
 ## Decisions, in the order of the build
 
 Each entry says what lorentzet does, why, and where in Athena the answer comes from. The numbers
-D1 to D20 are stable, so that commits and issues can refer to them.
+D1 to D26 are stable, so that commits and issues can refer to them.
 
 ### Inputs
 
@@ -132,6 +136,47 @@ D1 to D20 are stable, so that commits and issues can refer to them.
   the reference (its Geant4 commands, the neutron time cut, the step limitation, the extra
   particles), the magnetic field and the fast simulation models are not yet part of lorentzet.
 
+### LAr hits
+
+- D21. **The LAr data of the calculators is exported by running the Athena services.** The LAr
+  sensitive detector and calculators read the identifier helpers (`CaloIdManager`), the LAr detector
+  parameters (`LArGeo::RAL`), the HEC blocks of `HECDetectorManager`, the FCAL tube map
+  (`FCAL_ChannelMap`) and three tables of the geometry database (`EmecSamplingSep`, `EmecGeometry`,
+  `PresamplerPosition`). `scripts/export_lar_tables.sh` builds the LAr geometry with Athena 25.0.62
+  and writes them: the 173 312 EM, 5 632 HEC and 3 524 FCAL cells, each with its compact identifier
+  and checked to round trip through `channel_id`; the parameters that the EMB calculators read; the
+  HEC blocks and radial segments; the 30 685 FCAL tubes in the order of their copy numbers; the rows
+  with the keys the calculators use. That job does not read the LAr alignment, which these data do
+  not depend on (D4 covers it).
+- D22. **The cell identifiers come from the exported table** (decision of 2026-12-23: importing
+  `CaloIdentifier` with its dictionary gives the same numbers at a much larger cost). The helpers of
+  the reference run without checks (`do_checks` is 0 in the export), so for fields that make no
+  cell Athena would still pack an identifier, while lorentzet throws `LArID_Exception` and the
+  sensitive detector drops the hit. lorentzet counts these cases; the test requires none.
+- D23. **The LAr calculators and sensitive detector are imported unpatched.** `src/compat` adds the
+  interfaces they include: services found by name and interface, as Gaudi does, property update
+  handlers called once the component is made and before it is initialised, as Gaudi calls them when
+  the job options set the property (the EMEC calculators choose their wheel this way), the rows of
+  the geometry database, `DecodeVersionKey`, `LArGeo::VDetectorParameters`, `CaloIdManager` and the
+  HEC manager from the tables, and `AthenaHitsVector`. `FCAL_ChannelMap` is the Athena class,
+  filled with its `add_tube` from the table and checked tube by tube. `LArG4Identifier` is built
+  without ROOT, with `LARG4NOROOT`, as Athena builds it.
+- D24. **The LAr high voltage of the conditions database is not provided.** The reference runs the
+  four calculators with it off (`EMBHVEnable`, `EMECHVEnable`, `HECHVEnable`, `FCALHVEnable`); the
+  EMEC calculators read their high voltage map from file (`HVEMECMap_v02.dat`). The managers that
+  the switched off code names are declarations whose members throw.
+- D25. **The calculators take the properties of `LArG4SDToolConfig` with `CalibrationRun` off**, the
+  setting of the reference log: the Birks constant 0.0486 of the HEC and FCAL, the out of time cuts
+  of 300 ns in the EMEC and 2.5 ns in the FCAL, the wheel and side of each EMEC calculator, the FCAL
+  module of each FCAL calculator, the default charge collection correction of the EMEC; the other
+  properties keep their declared defaults. The maps come from `ReleaseData/v20` through
+  `ATLASCALDATA`, as in the reference log, and the calculator messages are those of that log.
+- D26. **The hit collections of an event are opened before Geant4 processes it**, in the primary
+  generator action, with one collection map for the LAr and the Tile. Geant4 initialises the
+  sensitive detectors before the begin of event action of the user, and Athena opens the
+  collections before it hands the event to Geant4, so each LAr sensitive detector registers its
+  part of the collection in the order of the tools, as in Athena.
+
 ## Known differences and open checks
 
 - **ITk alignment:** the reference reads `/Indet/Align`; lorentzet applies the LAr alignment only.
@@ -140,9 +185,10 @@ D1 to D20 are stable, so that commits and issues can refer to them.
   `MUONQ02` by 1 cm and 2 µm between `ITkPixel` and `HGTD` follow from the Athena configuration;
   that the reference has them too is an inference, since its log runs no overlap check.
 - **Not yet built:** the physics options of the reference, the magnetic field, the fast simulation
-  models of `BeampipeFwdCut` and of the FCal frozen showers (whether their libraries are public is
-  not yet checked), the LAr sensitive detectors, the hits file and the reading of EVNT
-  ([issues](https://github.com/nipscernlab/lorentzet/issues)).
+  models of `BeampipeFwdCut` and of the FCal frozen showers (their shower libraries are public, in
+  `GroupData/LArG4ShowerLibData/MC23_v2` on `atlas.cern.ch`), the hits file and the reading of EVNT
+  ([issues](https://github.com/nipscernlab/lorentzet/issues)). Until the frozen showers exist, the
+  FCAL hits are those of the full Geant4 shower.
 
 - **Random numbers** differ from Athena, so the hits are compared in distribution, never event by
   event.

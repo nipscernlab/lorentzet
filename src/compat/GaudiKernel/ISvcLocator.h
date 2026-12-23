@@ -1,8 +1,25 @@
-// Replacement for the Gaudi header of the same name, which the Athena Tile calculator includes but
-// does not use outside its service base (AthenaBaseComps/AthService.h).
+// Replacement for the Gaudi header of the same name: the service locator returns the services
+// that lorentzet makes (GaudiKernel/SmartIF.h).
 #ifndef LORENTZET_COMPAT_ISVCLOCATOR_H
 #define LORENTZET_COMPAT_ISVCLOCATOR_H
 
-class ISvcLocator;
+#include <string>
+
+#include "GaudiKernel/SmartIF.h"
+
+class ISvcLocator {
+  public:
+    lorentzet::athena::ServiceName service(const std::string &name) const {
+        return {name};
+    }
+};
+
+// The service locator of the process, which Gaudi declares with ISvcLocator.
+namespace Gaudi {
+inline ISvcLocator *svcLocator() {
+    static ISvcLocator locator;
+    return &locator;
+}
+} // namespace Gaudi
 
 #endif

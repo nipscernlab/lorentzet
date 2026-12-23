@@ -13,6 +13,16 @@ ones that do not, they check the volume names, the regions and the voxel densiti
 
 The test also checks that each of the 20 LAr alignment keys is applied to exactly one transform.
 
+`scripts/test_lar.sh` simulates 50 GeV electrons from the origin at eta 0.35, 2.0 and 3.8, into the
+EMB, the EMEC and the FCAL, and 50 GeV pions at eta 2.0, into the HEC, with `lorentzet-simulate`.
+[`reference/lar_calculators.txt`](reference/lar_calculators.txt) holds the messages of the LAr
+calculators in the log of the reference: the Birks constant of each calculator and the eta maps of
+the EMB, sorted, with the component names shortened as Athena prints them. Every hit must find its
+cell in the identifier tables, and each calorimeter must hold, in every event, hits of a total
+energy within bounds set around the visible fraction of a shower in it (6 to 14 GeV in the EMB, 3
+to 7.5 GeV in the EMEC, 0.3 to 1 GeV in the FCAL, 10 MeV to 5 GeV for pions in the HEC). Like those
+of the Tile test, these bounds check the sensitive detectors, not the agreement with Athena.
+
 `scripts/test_tile.sh` simulates 50 GeV muons and electrons from the origin at eta 0.35 with
 `lorentzet-simulate`. [`reference/tile_calculator.txt`](reference/tile_calculator.txt) holds the
 Birks constants that `TileGeoG4SDCalc` reports in the log of the reference. The muons must leave
