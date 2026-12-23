@@ -52,7 +52,7 @@ scripts/run.sh "${clang}/clang-tidy" -p build --quiet ${cxx_sources}
 
 echo "== Python"
 # Ruff of the public LCG view on CVMFS (scripts/run_python.sh), with ruff.toml.
-python_files=$(git ls-files *.py)
+python_files=$(git ls-files '*.py')
 # shellcheck disable=SC2086 # one file per word
 scripts/run_python.sh ruff format --check ${python_files}
 # shellcheck disable=SC2086
