@@ -31,8 +31,8 @@ if awk '/^INFO +: [^ ]+ Use Birks/ {
             sub(/^INFO +: [^ ]+ /, "")
             print name " " $0
         }
-        /^(filename|fileLocation|Eta Map read) / { print }' build/test_lar_emb.log |
-    LC_ALL=C sort | diff -u tests/reference/lar_calculators.txt -; then
+        /^(filename|fileLocation|Eta Map read) / { print }' build/test_lar_emb.log \
+    | LC_ALL=C sort | diff -u tests/reference/lar_calculators.txt -; then
     echo "ok: LAr calculators configured as in the reference"
 else
     fail "LAr calculators differ from the reference (diff above)"
