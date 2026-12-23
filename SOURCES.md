@@ -25,3 +25,5 @@ that answers an anonymous request.
 | GCC 14.2.0 | cvmfs | `/cvmfs/sft.cern.ch/lcg/releases/gcc/14.2.0-2f0a0/x86_64-el9` | The compiler, as Athena 25.0.62 sets it up |
 | LCG release of Athena 25.0.62 | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/sw/lcg/releases/LCG_109a_ATLAS_5` | CLHEP, Eigen, Boost, XercesC and ROOT, as Athena 25.0.62 uses them |
 | Clang 22.1.5 | cvmfs | `/cvmfs/sft.cern.ch/lcg/releases/clang/22.1.5-9c029/x86_64-el9` | `clang-format` and `clang-tidy` |
+| Tile attenuation lengths | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/Athena/25.0.62/InstallArea/x86_64-el9-gcc14-opt/share/TileAttenuation.dat` | The Tile calculator, through `DATAPATH` |
+| Tile optical ratios | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/Athena/25.0.62/InstallArea/x86_64-el9-gcc14-opt/share/TileOpticalRatio.dat` | The Tile calculator, through `DATAPATH` |

@@ -10,12 +10,16 @@
 
 #include "PortableMsgStream/PortableMsgStream.h"
 
-using MsgStream = PortableMsgStream;
+// A class, not an alias, because Athena headers declare "class MsgStream;".
+class MsgStream : public PortableMsgStream {
+  public:
+    using PortableMsgStream::PortableMsgStream;
+};
 
 class AthMessaging {
   public:
     explicit AthMessaging(const std::string &name)
-        : m_stream(std::make_unique<PortableMsgStream>(name + " ")) {}
+        : m_stream(std::make_unique<MsgStream>(name + " ")) {}
 
     static bool msgLvl(MSG::Level level) {
         return level >= MSG::INFO;
@@ -25,12 +29,12 @@ class AthMessaging {
         return *m_stream;
     }
 
-    MsgStream &msg(MSG::Level level) const {
+    PortableMsgStream &msg(MSG::Level level) const {
         return *m_stream << level;
     }
 
   private:
-    std::unique_ptr<PortableMsgStream> m_stream;
+    std::unique_ptr<MsgStream> m_stream;
 };
 
 // x is a chain of stream insertions, as in the Athena macros, so it cannot be parenthesised.

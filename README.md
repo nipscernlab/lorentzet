@@ -18,8 +18,9 @@ and CI checks each of them with no credentials on every pull request.
 ## Status
 
 The repository builds the Geant4 world of the reference, with its alignment, volume names, regions
-and production cuts. The physics list, sensitive detectors, hits and the output file are still to
-come. Work is planned and tracked in the
+and production cuts, and produces the Tile hits with the Tile sensitive detector of Athena. The LAr
+hits, the physics options and magnetic field of the reference, the output file and the reading of
+EVNT are still to come. Work is planned and tracked in the
 [issues](https://github.com/nipscernlab/lorentzet/issues).
 
 ## Reference
@@ -38,6 +39,7 @@ account.
 scripts/dump_geometry.sh        # the geometry database ATLAS-P2-RUN4-05-00-00, with the PLR
 scripts/export_lar_alignment.sh # the LAr alignment of the reference
 scripts/export_emec_data.sh     # the parameters of the EMEC wheels
+scripts/export_tile_lookup.sh   # the Tile lookup and the Tile PMT identifiers
 ```
 
 The database keeps the 16 EMEC wheel shapes only by name; Athena builds them from parameters of the
@@ -94,6 +96,20 @@ envelopes, dead material sectors and the FCal cable troughs and gaps), the `LArM
 `CALO` by 7.3 cm near z = -3546 mm, `Muon::MuonSys` out of `MUONQ02` by 1 cm, and 2 µm between
 `ITkPixel` and `HGTD`. The reference log runs no overlap check, so that these are the same in Athena
 is an inference from the same code, configuration and inputs.
+
+## Tile hits
+
+```bash
+scripts/run.sh build/lorentzet-simulate --particle pi- --energy 50 --eta 0.35 --events 10
+```
+
+`lorentzet-simulate` shoots single particles from the origin through the world of the reference
+with the physics list `FTFP_BERT_ATL` and reports the Tile hits of each event. The hits come from
+the Tile sensitive detector and calculator of Athena (`TileGeoG4SD`, `TileGeoG4SDCalc`, in
+`third_party/athena`), with the Tile lookup that `TileGeoG4LookupBuilder` of Athena builds
+(`scripts/export_tile_lookup.sh`), and are kept in a `TileHitVector` named `TileHitVec`, as in
+Athena. A 50 GeV muon leaves 40 to 85 MeV of Tile hits, a 50 GeV electron below 2 MeV.
+`scripts/test_tile.sh` checks this and that the calculator is configured as in the reference.
 
 ## Contributing
 

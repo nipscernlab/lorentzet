@@ -24,6 +24,10 @@ cat >"${top}/build/build_inside.sh" <<INSIDE
 set -e
 unset KRB5CCNAME X509_USER_PROXY
 export HOME=/w/build/home
+# The /tmp of a contained apptainer session is small, and linking against the Geant4 of the
+# release, built with link-time optimisation, writes large temporary files.
+mkdir -p /w/build/tmp
+export TMPDIR=/w/build/tmp
 # asetup writes .asetup.save where it runs, so it runs in build/.
 cd /w/build
 export ATLAS_LOCAL_ROOT_BASE=/cvmfs/atlas.cern.ch/repo/ATLASLocalRootBase

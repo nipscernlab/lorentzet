@@ -7,5 +7,6 @@ Checks: >
   -bugprone-easily-swappable-parameters
 WarningsAsErrors: '*'
 # Tightened from '.*': the Athena code in third_party/athena is third-party code, excluded as
-# section 6 of the guidelines says, so only the headers of lorentzet itself are checked.
-HeaderFilterRegex: '.*/src/.*'
+# section 6 of the guidelines says, so only the headers of lorentzet itself are checked (the
+# Athena directories have src/ directories of their own, hence the full prefixes).
+HeaderFilterRegex: '.*/src/(apps|compat|lorentzet)/.*'

@@ -65,6 +65,14 @@
     "Algs",
     "Endcap",
     "Indet",
-    "EVNT"
+    "EVNT",
+    "Birks",
+    "Birksk",
+    "eta",
+    "Descr",
+    "Scin",
+    "DATAPATH",
+    "Calib",
+    "FTFP"
   ]
 }
