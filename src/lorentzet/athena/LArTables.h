@@ -3,8 +3,8 @@
 // parameters, the HEC longitudinal blocks, the FCAL tube map and the rows of the geometry database
 // that the LAr calculators read (lar_geometry.txt). Loading them provides the lorentzet
 // replacements of those Athena services: the LAr identifier helpers, LArGeo::VDetectorParameters,
-// the HECDetectorManager and the FCAL_ChannelMap of the detector store, IRDBAccessSvc and
-// DecodeVersionKey for the LAr.
+// the HECDetectorManager and the FCAL_ChannelMap of the detector store, the CaloCell_ID hash of the
+// LAr cells, IRDBAccessSvc and DecodeVersionKey for the LAr.
 #ifndef LORENTZET_ATHENA_LARTABLES_H
 #define LORENTZET_ATHENA_LARTABLES_H
 

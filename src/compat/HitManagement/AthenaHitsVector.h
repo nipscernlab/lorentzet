@@ -41,8 +41,21 @@ template <typename T> class AthenaHitsVector {
     void push_back(std::unique_ptr<T> hit) {
         m_hits.push_back(std::move(hit));
     }
+    // Takes ownership of the hit, as the Athena vector does.
+    void push_back(T *hit) {
+        m_hits.emplace_back(hit);
+    }
     void Clear() {
         m_hits.clear();
+    }
+    void clear() {
+        m_hits.clear();
+    }
+    void reserve(size_type size) {
+        m_hits.reserve(size);
+    }
+    void setName(const std::string &name) {
+        m_name = name;
     }
     size_type size() const {
         return m_hits.size();

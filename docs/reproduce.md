@@ -21,6 +21,7 @@ scripts/build.sh                # build/
 scripts/test_geometry.sh        # compares with the log of the reference
 scripts/test_lar.sh             # LAr hits
 scripts/test_tile.sh            # Tile hits
+scripts/test_hits_file.sh       # hits file
 ```
 
 `scripts/check.sh` runs the same steps and every other check; CI runs it on each pull request, on a
@@ -35,7 +36,7 @@ conditions `OFLCOND-MC21-SDR-RUN4-05`, `preInclude Campaigns.MC23PhaseIISimulati
 ## Decisions, in the order of the build
 
 Each entry says what lorentzet does, why, and where in Athena the answer comes from. The numbers
-D1 to D26 are stable, so that commits and issues can refer to them.
+D1 to D31 are stable, so that commits and issues can refer to them.
 
 ### Inputs
 
@@ -177,6 +178,42 @@ D1 to D26 are stable, so that commits and issues can refer to them.
   collections before it hands the event to Geant4, so each LAr sensitive detector registers its
   part of the collection in the order of the tools, as in Athena.
 
+### Hits file
+
+- D27. **The hits file keeps the persistent classes and branch names of the ATLAS HITS files.** The
+  classes `LArHitContainer_p2`, `TileHitVector_p1` and `TileHit_p1` come unpatched from the Athena
+  headers of `LArSimEventTPCnv` and `TileSimEventTPCnv`, and their ROOT dictionary is made by
+  `genreflex` with the class identifiers of the Athena selection files, as Athena makes it. Their
+  versions and checksums are those of the HITS file of the reference, and the branches are named as
+  there, the class name and the collection name joined by an underscore.
+- D28. **The Athena converters fill them, unpatched.** `LArHitContainerCnv_p2` sorts the hits by the
+  `CaloCell_ID` hash of their cell, stores each hash as the difference from the previous one, packs
+  the energies to 18 bits and the times to 16 bits with the `Compressor` of `CxxUtils`;
+  `TileHitVectorCnv_p1` copies the Tile hits. `src/compat` gives them the conversion functions of
+  `TPTools` and a `CaloCell_ID` from the LAr tables: `CaloCell_Base_ID::initialize` numbers the
+  cells of `LArEM_ID`, `LArHEC_ID` and `LArFCAL_ID` one after the other, each from the end of the
+  previous one, so the hash of a cell is its hash in its helper plus the cells of the helpers
+  before. The Tile and mini FCAL cells come after the LAr ones and no LAr hit reaches them. The hash
+  ranges of the reference HITS file are the same (EM below 173 312, HEC from 173 312, FCAL from
+  178 944 to 182 467).
+- D29. **Each class is split into one branch per member** (decision of 2026-12-23, so that the
+  hits read in Python without ROOT). The ATLAS files write each collection whole (split level 0),
+  and uproot 5.6 reads neither those LAr nor those Tile branches; split level 99 is read by uproot
+  and by ROOT under the same class and branch names. A ROOT reader of ATLAS HITS files reads the
+  lorentzet files; a reader written with uproot for the lorentzet files does not read the ATLAS
+  files.
+- D30. **The tree and its settings are those of the reference file, without the POOL bookkeeping.**
+  `CollectionTree`, titled as its name, LZMA compression at level 1 (ROOT setting 201), baskets
+  flushed every 10 events. The trees that only Athena reads (`##Params`, `##Links`,
+  `POOLContainer`, `POOLContainerForm`, `POOLCollectionTree`, `MetaData`) are not written, since
+  opening the file in Athena is not an aim of lorentzet (issue #7).
+- D31. **Only the calorimeter collections are written for now.** In Athena the event information
+  (`EventInfo`) and the truth record (`TruthEvent`) of the HITS file come from the input EVNT, so
+  they come with the reading of EVNT (issue #8); until then entry N is the N-th event of the
+  particle gun. The other collections of the reference file are of other detectors (ITk, HGTD, PLR,
+  muon chambers), of track records at the calorimeter and muon system boundaries
+  (`CaloEntryLayer`, `MuonEntryLayer`, `MuonExitLayer`) or of truth jets.
+
 ## Known differences and open checks
 
 - **ITk alignment:** the reference reads `/Indet/Align`; lorentzet applies the LAr alignment only.
@@ -186,7 +223,8 @@ D1 to D26 are stable, so that commits and issues can refer to them.
   that the reference has them too is an inference, since its log runs no overlap check.
 - **Not yet built:** the physics options of the reference, the magnetic field, the fast simulation
   models of `BeampipeFwdCut` and of the FCal frozen showers (their shower libraries are public, in
-  `GroupData/LArG4ShowerLibData/MC23_v2` on `atlas.cern.ch`), the hits file and the reading of EVNT
+  `GroupData/LArG4ShowerLibData/MC23_v2` on `atlas.cern.ch`), the reading of EVNT with the event
+  information and truth record of the hits file
   ([issues](https://github.com/nipscernlab/lorentzet/issues)). Until the frozen showers exist, the
   FCAL hits are those of the full Geant4 shower.
 

@@ -1,0 +1,43 @@
+/*
+  Copyright (C) 2002-2026 CERN for the benefit of the ATLAS collaboration
+*/
+
+
+constexpr IdentifierHash::IdentifierHash(value_type value)  : m_value(value) {}
+
+constexpr IdentifierHash::operator value_type() const  { return m_value; }
+constexpr IdentifierHash::value_type IdentifierHash::value() const  { return m_value; }
+
+constexpr bool IdentifierHash::is_valid() const  { return m_value != m_max_value; }
+
+constexpr IdentifierHash& IdentifierHash::operator=(value_type value)  {
+    m_value = value;
+    return *this;
+}
+
+constexpr IdentifierHash& IdentifierHash::operator+=(value_type value)  {
+    m_value += value;
+    return *this;
+}
+
+constexpr IdentifierHash& IdentifierHash::operator-=(value_type value)  {
+    m_value = (m_value > value) ? m_value - value : 0;
+    return *this;
+}
+
+
+
+inline MsgStream& 
+operator << (MsgStream& f, const IdentifierHash& id){
+  f << id.value();
+  return f;
+}
+
+inline std::ostream& 
+operator << (std::ostream& os, const IdentifierHash& id){
+  os << id.value();
+  return os;
+}
+
+
+

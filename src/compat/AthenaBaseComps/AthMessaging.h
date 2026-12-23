@@ -14,6 +14,10 @@
 class MsgStream : public PortableMsgStream {
   public:
     using PortableMsgStream::PortableMsgStream;
+    // Makes the stream operators of PortableMsgStream better matches than the free operators that
+    // Athena defines for MsgStream (IdentifierHash.icc), which would make "log << MSG::DEBUG"
+    // ambiguous.
+    using PortableMsgStream::operator<<;
 };
 
 class AthMessaging {

@@ -82,6 +82,12 @@
     "HVEMEC",
     "NOROOT",
     "LARG",
-    "Presampler"
+    "Presampler",
+    "genreflex",
+    "rootmap",
+    "uproot",
+    "Compressor",
+    "LZMA",
+    "liblorentzet"
   ]
 }

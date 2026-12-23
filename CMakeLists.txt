@@ -15,18 +15,20 @@ find_package(Boost REQUIRED CONFIG COMPONENTS headers)
 # The Gaudi headers that the Athena code includes (GaudiKernel/PhysicalConstants.h) are those of
 # AthenaExternals, installed next to Geant4.
 get_filename_component(ATHENA_EXTERNALS "${Geant4_DIR}/../.." ABSOLUTE)
-# Only the matrix decomposition of ROOT is used, in the polynomial fit of the EMEC wheels, so its
-# libraries come from root-config rather than from the ROOT CMake package and its dependencies.
+# ROOT serves the matrix decomposition in the polynomial fit of the EMEC wheels and the hits file;
+# its libraries come from root-config rather than from the ROOT CMake package and its dependencies.
 find_program(ROOT_CONFIG root-config REQUIRED)
 execute_process(COMMAND ${ROOT_CONFIG} --incdir OUTPUT_VARIABLE ROOT_INCLUDE_DIR
     OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
 execute_process(COMMAND ${ROOT_CONFIG} --libdir OUTPUT_VARIABLE ROOT_LIBRARY_DIR
     OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+execute_process(COMMAND ${ROOT_CONFIG} --bindir OUTPUT_VARIABLE ROOT_BINARY_DIR
+    OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
 add_library(lorentzet_root INTERFACE)
 target_include_directories(lorentzet_root SYSTEM INTERFACE ${ROOT_INCLUDE_DIR})
 target_link_libraries(lorentzet_root INTERFACE
     ${ROOT_LIBRARY_DIR}/libMatrix.so ${ROOT_LIBRARY_DIR}/libMathCore.so
-    ${ROOT_LIBRARY_DIR}/libCore.so)
+    ${ROOT_LIBRARY_DIR}/libTree.so ${ROOT_LIBRARY_DIR}/libRIO.so ${ROOT_LIBRARY_DIR}/libCore.so)
 
 # Athena code, as scripts/import_athena.sh copies and patches it (third_party/athena, NOTICE).
 # PORTABLE_LAR_SHAPE is the switch Athena provides to build its LAr shapes without Gaudi.
@@ -46,6 +48,9 @@ file(GLOB ATHENA_SOURCES CONFIGURE_DEPENDS
     ${ATHENA}/LArCalorimeter/LArG4/LArG4FCAL/src/*.cc
     ${ATHENA}/LArCalorimeter/LArGeoModel/LArReadoutGeometry/src/*.cxx
     ${ATHENA}/LArCalorimeter/LArSimEvent/src/*.cxx
+    ${ATHENA}/LArCalorimeter/LArCnv/LArSimEventTPCnv/src/*.cxx
+    ${ATHENA}/TileCalorimeter/TileSvc/TileSimEventTPCnv/src/*.cxx
+    ${ATHENA}/Control/CxxUtils/Root/*.cxx
     ${ATHENA}/DetectorDescription/Identifier/src/*.cxx)
 add_library(lorentzet_athena STATIC ${ATHENA_SOURCES}
     src/lorentzet/athena/EmecDataStore.cxx
@@ -80,6 +85,8 @@ target_include_directories(lorentzet_athena PUBLIC
     ${ATHENA}/LArCalorimeter/LArG4/LArG4FCAL/src
     ${ATHENA}/LArCalorimeter/LArGeoModel/LArReadoutGeometry
     ${ATHENA}/LArCalorimeter/LArSimEvent
+    ${ATHENA}/LArCalorimeter/LArCnv/LArSimEventTPCnv
+    ${ATHENA}/TileCalorimeter/TileSvc/TileSimEventTPCnv
     ${ATHENA}/Control/AthenaKernel
     ${ATHENA}/DetectorDescription/Identifier)
 target_link_libraries(lorentzet_athena PUBLIC
@@ -110,5 +117,34 @@ add_library(lorentzet_simulation STATIC
     src/lorentzet/simulation/TileHitsCollector.cxx)
 target_link_libraries(lorentzet_simulation PUBLIC lorentzet_athena)
 
+# The ROOT dictionary of the persistent classes of the hits file, made by genreflex from the Athena
+# headers, as Athena makes it (issue #7). The library, its rootmap and the pcm file next to it let
+# ROOT read the hits files with these classes.
+set(HITS_DICT ${CMAKE_CURRENT_BINARY_DIR}/lorentzet_hits_dict.cxx)
+add_custom_command(OUTPUT ${HITS_DICT}
+    COMMAND ${ROOT_BINARY_DIR}/genreflex
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/lorentzet/io/HitsDict.h
+        --select=${CMAKE_CURRENT_SOURCE_DIR}/src/lorentzet/io/selection.xml
+        --output ${HITS_DICT}
+        --rootmap=liblorentzet_hits_dict.rootmap --rootmap-lib=liblorentzet_hits_dict.so
+        -I${ATHENA}/LArCalorimeter/LArCnv/LArSimEventTPCnv
+        -I${ATHENA}/TileCalorimeter/TileSvc/TileSimEventTPCnv
+    DEPENDS src/lorentzet/io/HitsDict.h src/lorentzet/io/selection.xml
+    WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+    VERBATIM)
+add_library(lorentzet_hits_dict SHARED ${HITS_DICT})
+target_include_directories(lorentzet_hits_dict PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/lorentzet/io
+    ${ATHENA}/LArCalorimeter/LArCnv/LArSimEventTPCnv
+    ${ATHENA}/TileCalorimeter/TileSvc/TileSimEventTPCnv)
+target_link_libraries(lorentzet_hits_dict PRIVATE lorentzet_root)
+
+add_library(lorentzet_io STATIC src/lorentzet/io/HitsFile.cxx)
+target_link_libraries(lorentzet_io PUBLIC lorentzet_athena lorentzet_hits_dict)
+
 add_executable(lorentzet-simulate src/apps/lorentzet_simulate.cxx)
-target_link_libraries(lorentzet-simulate PRIVATE lorentzet_geometry lorentzet_simulation)
+target_link_libraries(lorentzet-simulate PRIVATE lorentzet_geometry lorentzet_simulation
+    lorentzet_io)
+
+add_executable(lorentzet-read-hits src/apps/lorentzet_read_hits.cxx)
+target_link_libraries(lorentzet-read-hits PRIVATE lorentzet_io)

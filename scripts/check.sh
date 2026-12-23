@@ -50,6 +50,14 @@ echo "== C++ lint"
 # shellcheck disable=SC2086
 scripts/run.sh "${clang}/clang-tidy" -p build --quiet ${cxx_sources}
 
+echo "== Python"
+# Ruff of the public LCG view on CVMFS (scripts/run_python.sh), with ruff.toml.
+python_files=$(git ls-files *.py)
+# shellcheck disable=SC2086 # one file per word
+scripts/run_python.sh ruff format --check ${python_files}
+# shellcheck disable=SC2086
+scripts/run_python.sh ruff check ${python_files}
+
 echo "== Geometry"
 # Inputs that are missing are produced from CVMFS and the public conditions, as in CI, where they
 # are always produced; delete inputs/ to produce them again after a change of these scripts.
@@ -65,6 +73,9 @@ scripts/test_lar.sh
 
 echo "== Tile hits"
 scripts/test_tile.sh
+
+echo "== Hits file"
+scripts/test_hits_file.sh
 
 echo "== Commit messages"
 base=$(git merge-base origin/main HEAD)
