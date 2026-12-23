@@ -25,6 +25,8 @@ apptainer exec --cleanenv --contain --no-home -B /cvmfs -B "${top}:/w" "${image}
     bash -c '
         unset KRB5CCNAME X509_USER_PROXY
         export HOME=/w/build/home
+        mkdir -p /w/build/tmp
+        export TMPDIR=/w/build/tmp
         cd /w/build
         export ATLAS_LOCAL_ROOT_BASE=/cvmfs/atlas.cern.ch/repo/ATLASLocalRootBase
         source "${ATLAS_LOCAL_ROOT_BASE}/user/atlasLocalSetup.sh" -q

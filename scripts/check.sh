@@ -56,7 +56,11 @@ echo "== Geometry"
 [[ -s inputs/geometry-ATLAS-P2-RUN4-05-00-00-sim.db ]] || scripts/dump_geometry.sh
 [[ -s inputs/lar_alignment.txt ]] || scripts/export_lar_alignment.sh
 [[ -s inputs/emec_data.txt ]] || scripts/export_emec_data.sh
+[[ -s inputs/tile_lookup.txt ]] || scripts/export_tile_lookup.sh
 scripts/test_geometry.sh
+
+echo "== Tile hits"
+scripts/test_tile.sh
 
 echo "== Commit messages"
 base=$(git merge-base origin/main HEAD)

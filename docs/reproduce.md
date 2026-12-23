@@ -31,7 +31,7 @@ conditions `OFLCOND-MC21-SDR-RUN4-05`, `preInclude Campaigns.MC23PhaseIISimulati
 ## Decisions, in the order of the build
 
 Each entry says what lorentzet does, why, and where in Athena the answer comes from. The numbers
-D1 to D15 are stable, so that commits and issues can refer to them.
+D1 to D20 are stable, so that commits and issues can refer to them.
 
 ### Inputs
 
@@ -101,6 +101,37 @@ D1 to D15 are stable, so that commits and issues can refer to them.
   `RegionCreator` does. The test compares their messages with the reference log.
   ([#16](https://github.com/nipscernlab/lorentzet/pull/16))
 
+### Tile hits
+
+- D16. **The Tile lookup is exported by running the Athena builder.** The Tile sensitive detector
+  maps each scintillator to its cell with `TileGeoG4LookupBuilder`, which reads the Tile tables of
+  the geometry database, `TileDetDescrManager` and `TileID`. `scripts/export_tile_lookup.sh` runs
+  that builder of Athena 25.0.62 (exported by `libAtlasGeant4Lib`) and writes its sections, samples,
+  cells, the cell of each scintillator, the PMT counts of C10, D4 and E5, the compact identifier of
+  the 9856 Tile PMTs (each checked against `TileID::pmt_id`) and the U-shape of `TileDetectorTool`.
+  Patch 0004 makes the builder load that table; the loader repeats the last steps of the Athena
+  build (`ScinToCell`, `AddModuleToCell`) and stops if the scintillator to cell map differs from the
+  table.
+- D17. **The Tile sensitive detector and calculator are imported unpatched.** `src/compat` replaces
+  the Athena and Gaudi interfaces they include: the service base with its properties and handles,
+  `StoreGateSvc` and `TileID` from the table, `IGeoModelSvc` and `TileDetectorTool` for the U-shape,
+  `PathResolver` through `DATAPATH` (where Athena finds `TileAttenuation.dat` and
+  `TileOpticalRatio.dat`), the hit collections of the event, `AtlasHitsVector`, `CLASS_DEF` and a
+  `TileCablingService` that throws in the functions the simulation does not call. The calculator
+  takes the properties of `TileGeoG4SDCalcCfg` for collisions (`OutputCollectionNames` `TileHitVec`,
+  `DoCalibHitParticleID` off) and its declared defaults otherwise; it reports the same Birks
+  constants as the reference log.
+- D18. **One lookup for the job.** Athena makes a new `TileHitVectorBuilder` and lookup for every
+  event and never frees the old cells; `ResetCells` returns the lookup to its initial state at the
+  end of every event, so lorentzet makes them once.
+- D19. **Temporary files go to `build/tmp`.** The Geant4 of the release is built with link-time
+  optimisation, and linking a program with its physics writes more temporary data than the `/tmp` of
+  a contained apptainer session holds.
+- D20. **The physics list is `FTFP_BERT_ATL` from `G4PhysListFactory`, with its own default cut**,
+  as in Athena, where `PhysicsListSvc` sets no general cut (`GeneralCut` 0). The physics options of
+  the reference (its Geant4 commands, the neutron time cut, the step limitation, the extra
+  particles), the magnetic field and the fast simulation models are not yet part of lorentzet.
+
 ## Known differences and open checks
 
 - **ITk alignment:** the reference reads `/Indet/Align`; lorentzet applies the LAr alignment only.
@@ -108,10 +139,11 @@ D1 to D15 are stable, so that commits and issues can refer to them.
 - **Envelope overlaps:** the `LArMgr` envelope out of `CALO` by 7.3 cm, `Muon::MuonSys` out of
   `MUONQ02` by 1 cm and 2 µm between `ITkPixel` and `HGTD` follow from the Athena configuration;
   that the reference has them too is an inference, since its log runs no overlap check.
-- **Not yet built:** the physics list, the magnetic field, the fast simulation models of
-  `BeampipeFwdCut` and of the FCal frozen showers (whether their libraries are public is not yet
-  checked), the sensitive detectors, the hits file and the reading of EVNT
+- **Not yet built:** the physics options of the reference, the magnetic field, the fast simulation
+  models of `BeampipeFwdCut` and of the FCal frozen showers (whether their libraries are public is
+  not yet checked), the LAr sensitive detectors, the hits file and the reading of EVNT
   ([issues](https://github.com/nipscernlab/lorentzet/issues)).
+
 - **Random numbers** differ from Athena, so the hits are compared in distribution, never event by
   event.
 

@@ -4,7 +4,8 @@
 # tables of the geometry database (TileDddbManager), the cell dimensions and the cell elements of
 # TileDetDescrManager, and the TileID helper. This script runs that same builder of Athena 25.0.62
 # (libAtlasGeant4Lib) and writes what it builds, with the identifier of every Tile PMT from TileID,
-# so that lorentzet loads the same lookup without the Athena services.
+# and the U-shape of the scintillator response from TileDetectorTool, so that lorentzet loads the
+# same lookup without the Athena services.
 #
 # Usage: scripts/export_tile_lookup.sh
 # Needs apptainer on the host and CVMFS mounted at /cvmfs.
@@ -79,6 +80,7 @@ class ExportTileLookup(PyAthena.Alg):
             "# scin KEY INDEX SAMPLE CELL (cell of each scintillator, -1 for none)",
             "# npmt NAME SIDE then 64 numbers of PMTs per module",
             "# pmt SECTION SIDE MODULE TOWER SAMPLE PMT COMPACT_ID",
+            "# ushape VALUE (TileDetectorTool::uShape, read by TileGeoG4SDCalc)",
         ]
         TileSections = cppyy.gbl.TileDddbManager.TileSections
         for key, name in SECTIONS.items():
@@ -126,6 +128,16 @@ class ExportTileLookup(PyAthena.Alg):
             if tile_id.pmt_id(*fields) != pmt:
                 raise RuntimeError(f"TileID does not round trip for {fields}")
             lines.append(f"pmt {ints(fields)} {pmt.get_compact()}")
+
+        cppyy.include("TileGeoModel/TileDetectorTool.h")
+        cppyy.cppdef(
+            "int lorentzetTileUshape(IGeoModelSvc* service) {"
+            " const auto* tool = dynamic_cast<const TileDetectorTool*>("
+            " service->getTool(\\"TileDetectorTool\\"));"
+            " return tool ? tool->uShape() : 0; }"
+        )
+        geo_model = PyAthena.py_svc("GeoModelSvc", iface="IGeoModelSvc")
+        lines.append(f"ushape {cppyy.gbl.lorentzetTileUshape(geo_model)}")
 
         with open("tile_lookup.txt", "w") as handle:
             handle.write("\\n".join(lines) + "\\n")

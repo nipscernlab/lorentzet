@@ -20,3 +20,10 @@ outside Athena; every changed line is marked with a "lorentzet:" comment:
   0003-materials-without-detector-store.patch
       ExtParameterisedVolumeBuilder and Geo2G4LogicalVolumeFactory do not
       use the detector store
+  0004-tile-lookup-from-table.patch
+      TileGeoG4LookupBuilder takes the Tile lookup from the table exported
+      from Athena instead of the geometry database
+
+The Athena files that are not patched use, outside Athena, the replacements
+of the Athena and Gaudi interfaces they include, in src/compat; each says
+which interface it replaces and why.

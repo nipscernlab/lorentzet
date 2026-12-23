@@ -12,3 +12,11 @@ of Athena 25.0.62 with the configuration of tag s4676 (`FullG4MT_QS`, `ATLAS-P2-
 ones that do not, they check the volume names, the regions and the voxel densities at once.
 
 The test also checks that each of the 20 LAr alignment keys is applied to exactly one transform.
+
+`scripts/test_tile.sh` simulates 50 GeV muons and electrons from the origin at eta 0.35 with
+`lorentzet-simulate`. [`reference/tile_calculator.txt`](reference/tile_calculator.txt) holds the
+Birks constants that `TileGeoG4SDCalc` reports in the log of the reference. The muons must leave
+between 10 and 300 MeV of Tile hits in every event, as a minimum ionising particle that crosses the
+three samples does, and the electrons, which shower in the LAr, below 10 MeV. These bounds check the
+sensitive detector, not the agreement with Athena, which the validation against the reference does
+([issue #9](https://github.com/nipscernlab/lorentzet/issues/9)).

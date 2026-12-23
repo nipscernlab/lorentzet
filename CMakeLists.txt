@@ -36,8 +36,13 @@ file(GLOB ATHENA_SOURCES CONFIGURE_DEPENDS
     ${ATHENA}/Simulation/G4Utilities/GeoMaterial2G4/src/*.cxx
     ${ATHENA}/DetectorDescription/GeoModel/GeoSpecialShapes/src/*.cxx
     ${ATHENA}/DetectorDescription/GeoModel/GeoSpecialShapes/src/LArWheelCalculator_Impl/*.cxx
-    ${ATHENA}/DetectorDescription/GeoModel/GeoModelUtilities/src/*.cxx)
-add_library(lorentzet_athena STATIC ${ATHENA_SOURCES} src/lorentzet/athena/EmecDataStore.cxx)
+    ${ATHENA}/DetectorDescription/GeoModel/GeoModelUtilities/src/*.cxx
+    ${ATHENA}/TileCalorimeter/TileG4/TileGeoG4SD/src/*.cc
+    ${ATHENA}/TileCalorimeter/TileSimEvent/src/*.cxx
+    ${ATHENA}/DetectorDescription/Identifier/src/*.cxx)
+add_library(lorentzet_athena STATIC ${ATHENA_SOURCES}
+    src/lorentzet/athena/EmecDataStore.cxx
+    src/lorentzet/athena/TileLookupLoader.cxx)
 target_compile_definitions(lorentzet_athena PUBLIC PORTABLE_LAR_SHAPE)
 # In the portable build the LAr wheel headers use ATLAS_NOT_THREAD_SAFE without including the
 # header that defines it, so that header of Athena is included first in every file.
@@ -51,7 +56,12 @@ target_include_directories(lorentzet_athena PUBLIC
     ${ATHENA}/DetectorDescription/GeoModel/GeoModelUtilities
     ${ATHENA}/DetectorDescription/GeoPrimitives
     ${ATHENA}/Event/EventPrimitives
-    ${ATHENA}/Control/CxxUtils)
+    ${ATHENA}/Control/CxxUtils
+    ${ATHENA}/TileCalorimeter/TileG4/TileGeoG4SD
+    ${ATHENA}/TileCalorimeter/TileG4/TileGeoG4SD/src
+    ${ATHENA}/TileCalorimeter/TileG4/TileG4Interfaces
+    ${ATHENA}/TileCalorimeter/TileSimEvent
+    ${ATHENA}/DetectorDescription/Identifier)
 target_link_libraries(lorentzet_athena PUBLIC
     ${Geant4_LIBRARIES}
     GeoModelCore::GeoModelKernel
@@ -74,3 +84,9 @@ target_link_libraries(lorentzet_geometry PUBLIC
 
 add_executable(lorentzet-geometry src/apps/lorentzet_geometry.cxx)
 target_link_libraries(lorentzet-geometry PRIVATE lorentzet_geometry)
+
+add_library(lorentzet_simulation STATIC src/lorentzet/simulation/TileHitsCollector.cxx)
+target_link_libraries(lorentzet_simulation PUBLIC lorentzet_athena)
+
+add_executable(lorentzet-simulate src/apps/lorentzet_simulate.cxx)
+target_link_libraries(lorentzet-simulate PRIVATE lorentzet_geometry lorentzet_simulation)

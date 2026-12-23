@@ -77,6 +77,30 @@ files=(
     DetectorDescription/GeoModel/GeoSpecialShapes/src/LArWheelCalculator_Impl/WheelFanCalculator.h
     DetectorDescription/GeoModel/GeoSpecialShapes/src/LArWheelCalculator_Impl/sincos_poly.cxx
     DetectorDescription/GeoModel/GeoSpecialShapes/PortableMsgStream/PortableMsgStream.h
+    # The Tile sensitive detector and its calculator, as the simulation uses them.
+    TileCalorimeter/TileG4/TileGeoG4SD/TileGeoG4SD/TileGeoG4Lookup.hh
+    TileCalorimeter/TileG4/TileGeoG4SD/TileGeoG4SD/TileGeoG4LookupBuilder.hh
+    TileCalorimeter/TileG4/TileGeoG4SD/TileGeoG4SD/TileHitVectorBuilder.hh
+    TileCalorimeter/TileG4/TileGeoG4SD/TileGeoG4SD/TileSDOptions.h
+    TileCalorimeter/TileG4/TileGeoG4SD/src/TileGeoG4Lookup.cc
+    TileCalorimeter/TileG4/TileGeoG4SD/src/TileGeoG4LookupBuilder.cc
+    TileCalorimeter/TileG4/TileGeoG4SD/src/TileGeoG4SD.cc
+    TileCalorimeter/TileG4/TileGeoG4SD/src/TileGeoG4SD.hh
+    TileCalorimeter/TileG4/TileGeoG4SD/src/TileGeoG4SDCalc.cc
+    TileCalorimeter/TileG4/TileGeoG4SD/src/TileGeoG4SDCalc.hh
+    TileCalorimeter/TileG4/TileG4Interfaces/TileG4Interfaces/ITileCalculator.h
+    # The Tile hits and the identifiers they carry.
+    TileCalorimeter/TileSimEvent/TileSimEvent/TileHit.h
+    TileCalorimeter/TileSimEvent/TileSimEvent/TileHitVector.h
+    TileCalorimeter/TileSimEvent/TileSimEvent/TileSimHit.h
+    TileCalorimeter/TileSimEvent/src/TileHit.cxx
+    TileCalorimeter/TileSimEvent/src/TileSimHit.cxx
+    DetectorDescription/Identifier/Identifier/HWIdentifier.h
+    DetectorDescription/Identifier/Identifier/Identifier.h
+    DetectorDescription/Identifier/Identifier/Identifier.icc
+    DetectorDescription/Identifier/Identifier/Identifier32.h
+    DetectorDescription/Identifier/src/Identifier.cxx
+    DetectorDescription/Identifier/src/Identifier32.cxx
     # Helpers the files above include.
     DetectorDescription/GeoModel/GeoModelUtilities/GeoModelUtilities/GeoExtendedMaterial.h
     DetectorDescription/GeoModel/GeoModelUtilities/GeoModelUtilities/GeoMPVEntry.h
