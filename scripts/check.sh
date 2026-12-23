@@ -57,7 +57,11 @@ echo "== Geometry"
 [[ -s inputs/lar_alignment.txt ]] || scripts/export_lar_alignment.sh
 [[ -s inputs/emec_data.txt ]] || scripts/export_emec_data.sh
 [[ -s inputs/tile_lookup.txt ]] || scripts/export_tile_lookup.sh
+[[ -s inputs/lar_cells.txt && -s inputs/lar_geometry.txt ]] || scripts/export_lar_tables.sh
 scripts/test_geometry.sh
+
+echo "== LAr hits"
+scripts/test_lar.sh
 
 echo "== Tile hits"
 scripts/test_tile.sh

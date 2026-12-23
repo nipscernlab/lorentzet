@@ -101,6 +101,81 @@ files=(
     DetectorDescription/Identifier/Identifier/Identifier32.h
     DetectorDescription/Identifier/src/Identifier.cxx
     DetectorDescription/Identifier/src/Identifier32.cxx
+    # The LAr sensitive detectors and calculators, as the simulation uses them.
+    LArCalorimeter/LArG4/LArG4Code/LArG4Code/EnergySpot.h
+    LArCalorimeter/LArG4/LArG4Code/LArG4Code/ILArCalculatorSvc.h
+    LArCalorimeter/LArG4/LArG4Code/LArG4Code/ILArCalibCalculatorSvc.h
+    LArCalorimeter/LArG4/LArG4Code/LArG4Code/LArCalculatorSvcImp.h
+    LArCalorimeter/LArG4/LArG4Code/LArG4Code/LArG4BirksLaw.h
+    LArCalorimeter/LArG4/LArG4Code/LArG4Code/LArG4EnumDefs.h
+    LArCalorimeter/LArG4/LArG4Code/LArG4Code/LArG4Identifier.h
+    LArCalorimeter/LArG4/LArG4Code/LArG4Code/LArG4SimpleSD.h
+    LArCalorimeter/LArG4/LArG4Code/LArG4Code/LArHitContainerBuilder.h
+    LArCalorimeter/LArG4/LArG4Code/LArG4Code/LArVG4DetectorParameters.h
+    LArCalorimeter/LArG4/LArG4Code/LArG4Code/VolumeUtils.h
+    LArCalorimeter/LArG4/LArG4Code/src/LArG4BirksLaw.cc
+    LArCalorimeter/LArG4/LArG4Code/src/LArG4Identifier.cc
+    LArCalorimeter/LArG4/LArG4Code/src/LArG4SimpleSD.cc
+    LArCalorimeter/LArG4/LArG4Code/src/LArHitContainerBuilder.cc
+    LArCalorimeter/LArG4/LArG4Code/src/VolumeUtils.cc
+    LArCalorimeter/LArG4/LArG4Barrel/src/AccMap.cxx
+    LArCalorimeter/LArG4/LArG4Barrel/src/AccMap.h
+    LArCalorimeter/LArG4/LArG4Barrel/src/CurrMap.cxx
+    LArCalorimeter/LArG4/LArG4Barrel/src/CurrMap.h
+    LArCalorimeter/LArG4/LArG4Barrel/src/ILArBarrelGeometry.h
+    LArCalorimeter/LArG4/LArG4Barrel/src/ILArBarrelPresamplerGeometry.h
+    LArCalorimeter/LArG4/LArG4Barrel/src/LArBarrelCalculator.cxx
+    LArCalorimeter/LArG4/LArG4Barrel/src/LArBarrelCalculator.h
+    LArCalorimeter/LArG4/LArG4Barrel/src/LArBarrelGeometry.cxx
+    LArCalorimeter/LArG4/LArG4Barrel/src/LArBarrelGeometry.h
+    LArCalorimeter/LArG4/LArG4Barrel/src/LArBarrelPresamplerCalculator.cxx
+    LArCalorimeter/LArG4/LArG4Barrel/src/LArBarrelPresamplerCalculator.h
+    LArCalorimeter/LArG4/LArG4Barrel/src/LArBarrelPresamplerGeometry.cxx
+    LArCalorimeter/LArG4/LArG4Barrel/src/LArBarrelPresamplerGeometry.h
+    LArCalorimeter/LArG4/LArG4Barrel/src/LArBarrelSampling.h
+    LArCalorimeter/LArG4/LArG4Barrel/src/LArCoudeAbsorbers.cxx
+    LArCalorimeter/LArG4/LArG4Barrel/src/LArCoudeAbsorbers.h
+    LArCalorimeter/LArG4/LArG4Barrel/src/LArCoudeElectrodes.cxx
+    LArCalorimeter/LArG4/LArG4Barrel/src/LArCoudeElectrodes.h
+    LArCalorimeter/LArG4/LArG4Barrel/src/LArCoudes.cxx
+    LArCalorimeter/LArG4/LArG4Barrel/src/LArCoudes.h
+    LArCalorimeter/LArG4/LArG4Barrel/src/LArStraightAbsorbers.cxx
+    LArCalorimeter/LArG4/LArG4Barrel/src/LArStraightAbsorbers.h
+    LArCalorimeter/LArG4/LArG4Barrel/src/LArStraightElectrodes.cxx
+    LArCalorimeter/LArG4/LArG4Barrel/src/LArStraightElectrodes.h
+    LArCalorimeter/LArG4/LArG4Barrel/src/MapEta.cxx
+    LArCalorimeter/LArG4/LArG4Barrel/src/MapEta.h
+    LArCalorimeter/LArG4/LArG4Barrel/src/PhysicalVolumeAccessor.cxx
+    LArCalorimeter/LArG4/LArG4Barrel/src/PhysicalVolumeAccessor.h
+    LArCalorimeter/LArG4/LArG4Barrel/src/PresParameterDef.h
+    LArCalorimeter/LArG4/LArG4Barrel/src/PsMap.cxx
+    LArCalorimeter/LArG4/LArG4Barrel/src/PsMap.h
+    LArCalorimeter/LArG4/LArG4EC/LArG4EC/IECPresamplerGeometry.h
+    LArCalorimeter/LArG4/LArG4EC/LArG4EC/PresamplerGeometry.h
+    LArCalorimeter/LArG4/LArG4EC/src/BarretteEnergyCalculator.cc
+    LArCalorimeter/LArG4/LArG4EC/src/EnergyCalculator.cc
+    LArCalorimeter/LArG4/LArG4EC/src/EnergyCalculator.h
+    LArCalorimeter/LArG4/LArG4EC/src/GapAdjustments.cc
+    LArCalorimeter/LArG4/LArG4EC/src/GetCurrent1.cc
+    LArCalorimeter/LArG4/LArG4EC/src/HVHelper.cc
+    LArCalorimeter/LArG4/LArG4EC/src/HVHelper.h
+    LArCalorimeter/LArG4/LArG4EC/src/LArEMECChargeCollection.cc
+    LArCalorimeter/LArG4/LArG4EC/src/LArEndcapPresamplerCalculator.cc
+    LArCalorimeter/LArG4/LArG4EC/src/LArEndcapPresamplerCalculator.h
+    LArCalorimeter/LArG4/LArG4EC/src/PresamplerGeometry.cc
+    LArCalorimeter/LArG4/LArG4HEC/LArG4HEC/IHECGeometry.h
+    LArCalorimeter/LArG4/LArG4HEC/src/HECGeometry.cc
+    LArCalorimeter/LArG4/LArG4HEC/src/HECGeometry.h
+    LArCalorimeter/LArG4/LArG4HEC/src/LArHECWheelCalculator.cc
+    LArCalorimeter/LArG4/LArG4HEC/src/LArHECWheelCalculator.h
+    LArCalorimeter/LArG4/LArG4FCAL/src/LArFCALCalculatorBase.cc
+    LArCalorimeter/LArG4/LArG4FCAL/src/LArFCALCalculatorBase.h
+    LArCalorimeter/LArGeoModel/LArReadoutGeometry/LArReadoutGeometry/FCAL_ChannelMap.h
+    LArCalorimeter/LArGeoModel/LArReadoutGeometry/src/FCAL_ChannelMap.cxx
+    # The LAr hits.
+    LArCalorimeter/LArSimEvent/LArSimEvent/LArHit.h
+    LArCalorimeter/LArSimEvent/LArSimEvent/LArHitContainer.h
+    LArCalorimeter/LArSimEvent/src/LArHitContainer.cxx
     # Helpers the files above include.
     DetectorDescription/GeoModel/GeoModelUtilities/GeoModelUtilities/GeoExtendedMaterial.h
     DetectorDescription/GeoModel/GeoModelUtilities/GeoModelUtilities/GeoMPVEntry.h
@@ -122,6 +197,8 @@ files=(
     Control/CxxUtils/CxxUtils/inline_hints.h
     Control/CxxUtils/CxxUtils/restrict.h
     Control/CxxUtils/CxxUtils/sincos.h
+    Control/CxxUtils/CxxUtils/trapping_fp.h
+    Control/AthenaKernel/AthenaKernel/Units.h
     Control/CxxUtils/CxxUtils/vec.h
     Control/CxxUtils/CxxUtils/vec_fb.h
 )

@@ -1,6 +1,7 @@
-// Replacement for the Athena header of the same name: finds a data file in the directories of an
-// environment variable, as PathResolver::find_file does. In the AlmaLinux 9 container with Athena
-// 25.0.62 set up (scripts/run.sh), DATAPATH holds the share directory of the release.
+// Replacement for the Athena header of the same name: finds a data file or directory in the
+// directories of an environment variable, as PathResolver does. In the AlmaLinux 9 container with
+// Athena 25.0.62 set up (scripts/run.sh), DATAPATH holds the share directory of the release and
+// ATLASCALDATA the data directories of the release, among them ReleaseData/v20.
 #ifndef LORENTZET_COMPAT_PATHRESOLVER_H
 #define LORENTZET_COMPAT_PATHRESOLVER_H
 
@@ -12,6 +13,15 @@
 class PathResolver {
   public:
     static std::string find_file(const std::string &name, const std::string &variable) {
+        return find(name, variable, false);
+    }
+    static std::string find_directory(const std::string &name, const std::string &variable) {
+        return find(name, variable, true);
+    }
+
+  private:
+    static std::string find(const std::string &name, const std::string &variable,
+                            bool directoryWanted) {
         const char *value = std::getenv(variable.c_str());
         if (value == nullptr) {
             return "";
@@ -20,7 +30,8 @@ class PathResolver {
         std::string directory;
         while (std::getline(directories, directory, ':')) {
             const std::filesystem::path candidate = std::filesystem::path(directory) / name;
-            if (std::filesystem::exists(candidate)) {
+            if (std::filesystem::exists(candidate) &&
+                std::filesystem::is_directory(candidate) == directoryWanted) {
                 return candidate.string();
             }
         }

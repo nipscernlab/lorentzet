@@ -1,5 +1,5 @@
-// lorentzet-simulate: simulates single particles in the world of the reference and reports the Tile
-// hits of each event.
+// lorentzet-simulate: simulates single particles in the world of the reference and reports the
+// calorimeter hits of each event (LAr and Tile).
 //
 // Usage: lorentzet-simulate [--inputs DIR] [--particle NAME] [--energy GEV] [--eta ETA]
 //                           [--phi PHI] [--events N] [--seed SEED]
@@ -8,6 +8,7 @@
 // physics options, the magnetic field and the fast simulation models of the reference are not yet
 // part of lorentzet.
 #include <cmath>
+#include <cstddef>
 #include <cstdlib>
 #include <exception>
 #include <iostream>
@@ -25,10 +26,14 @@
 #include "G4UserEventAction.hh"
 #include "G4VUserDetectorConstruction.hh"
 #include "G4VUserPrimaryGeneratorAction.hh"
+#include "LArSimEvent/LArHit.h"
+#include "MCTruth/AtlasG4EventUserInfo.h"
 #include "TileSimEvent/TileHit.h"
 
+#include "lorentzet/athena/LArTables.h"
 #include "lorentzet/athena/TileLookupLoader.h"
 #include "lorentzet/geometry/AtlasGeometry.h"
+#include "lorentzet/simulation/LArHitsCollector.h"
 #include "lorentzet/simulation/TileHitsCollector.h"
 
 namespace {
@@ -75,26 +80,41 @@ Options parse(const std::vector<std::string> &arguments) {
 class DetectorConstruction : public G4VUserDetectorConstruction {
   public:
     DetectorConstruction(lorentzet::geometry::AtlasGeometry &geometry,
+                         lorentzet::simulation::LArHitsCollector &lar,
                          lorentzet::simulation::TileHitsCollector &tile)
-        : m_geometry(geometry), m_tile(tile) {}
+        : m_geometry(geometry), m_lar(lar), m_tile(tile) {}
 
     G4VPhysicalVolume *Construct() override {
         return m_geometry.buildWorld();
     }
 
     void ConstructSDandField() override {
+        const auto volumes = m_lar.attach();
+        for (std::size_t i = 0; i < volumes.size(); ++i) {
+            std::cout << lorentzet::simulation::LArHitsCollector::collectionNames.at(i)
+                      << " sensitive detectors attached to " << volumes.at(i)
+                      << " logical volumes\n";
+        }
         std::cout << "Tile sensitive detector attached to " << m_tile.attach()
                   << " logical volumes\n";
     }
 
   private:
     lorentzet::geometry::AtlasGeometry &m_geometry;
+    lorentzet::simulation::LArHitsCollector &m_lar;
     lorentzet::simulation::TileHitsCollector &m_tile;
 };
 
+// Makes the primary particle and opens the hit collections of the event before Geant4 processes
+// it, as Athena does before it hands the event to Geant4: the sensitive detectors find their
+// collections through the event information when Geant4 initialises them for the event.
 class ParticleGun : public G4VUserPrimaryGeneratorAction {
   public:
-    explicit ParticleGun(const Options &options) : m_gun(std::make_unique<G4ParticleGun>(1)) {
+    ParticleGun(const Options &options, std::shared_ptr<HitCollectionMap> collections,
+                lorentzet::simulation::LArHitsCollector &lar,
+                lorentzet::simulation::TileHitsCollector &tile)
+        : m_gun(std::make_unique<G4ParticleGun>(1)), m_collections(std::move(collections)),
+          m_lar(lar), m_tile(tile) {
         m_gun->SetParticleDefinition(
             G4ParticleTable::GetParticleTable()->FindParticle(options.particle));
         m_gun->SetParticleEnergy(options.energy);
@@ -107,21 +127,36 @@ class ParticleGun : public G4VUserPrimaryGeneratorAction {
 
     void GeneratePrimaries(G4Event *event) override {
         m_gun->GeneratePrimaryVertex(event);
+        m_lar.beginEvent();
+        m_tile.beginEvent();
+        // The event owns its user information and deletes it with the event.
+        event->SetUserInformation(new AtlasG4EventUserInfo(m_collections));
     }
 
   private:
     std::unique_ptr<G4ParticleGun> m_gun;
+    std::shared_ptr<HitCollectionMap> m_collections;
+    lorentzet::simulation::LArHitsCollector &m_lar;
+    lorentzet::simulation::TileHitsCollector &m_tile;
 };
 
 class EventAction : public G4UserEventAction {
   public:
-    explicit EventAction(lorentzet::simulation::TileHitsCollector &tile) : m_tile(tile) {}
-
-    void BeginOfEventAction(const G4Event * /*event*/) override {
-        m_tile.beginEvent();
-    }
+    EventAction(lorentzet::simulation::LArHitsCollector &lar,
+                lorentzet::simulation::TileHitsCollector &tile)
+        : m_lar(lar), m_tile(tile) {}
 
     void EndOfEventAction(const G4Event *event) override {
+        const auto containers = m_lar.endEvent();
+        for (std::size_t i = 0; i < containers.size(); ++i) {
+            double larEnergy = 0;
+            for (const LArHit *hit : *containers.at(i)) {
+                larEnergy += hit->energy();
+            }
+            std::cout << "event " << event->GetEventID() << ": " << containers.at(i)->size() << ' '
+                      << lorentzet::simulation::LArHitsCollector::collectionNames.at(i)
+                      << " hits, energy " << larEnergy / CLHEP::MeV << " MeV\n";
+        }
         const TileHitVector &hits = m_tile.endEvent();
         double energy = 0;
         for (const TileHit &hit : hits) {
@@ -134,6 +169,7 @@ class EventAction : public G4UserEventAction {
     }
 
   private:
+    lorentzet::simulation::LArHitsCollector &m_lar;
     lorentzet::simulation::TileHitsCollector &m_tile;
 };
 
@@ -146,17 +182,23 @@ int main(int argc, char **argv) {
 
         lorentzet::geometry::AtlasGeometry geometry(
             lorentzet::geometry::GeometryInputs::inDirectory(options.inputs));
+        lorentzet::athena::loadLArTables(options.inputs + "/lar_cells.txt",
+                                         options.inputs + "/lar_geometry.txt");
         lorentzet::athena::loadTileLookup(options.inputs + "/tile_lookup.txt");
-        lorentzet::simulation::TileHitsCollector tile;
+        auto collections = std::make_shared<HitCollectionMap>();
+        lorentzet::simulation::LArHitsCollector lar(collections);
+        lorentzet::simulation::TileHitsCollector tile(collections);
 
         auto *runManager = new G4RunManager();
-        runManager->SetUserInitialization(new DetectorConstruction(geometry, tile));
+        runManager->SetUserInitialization(new DetectorConstruction(geometry, lar, tile));
         G4PhysListFactory factory;
         runManager->SetUserInitialization(factory.GetReferencePhysList("FTFP_BERT_ATL"));
-        runManager->SetUserAction(new ParticleGun(options));
-        runManager->SetUserAction(new EventAction(tile));
+        runManager->SetUserAction(new ParticleGun(options, collections, lar, tile));
+        runManager->SetUserAction(new EventAction(lar, tile));
         runManager->Initialize();
         runManager->BeamOn(options.events);
+        std::cout << "LAr fields without a cell in the identifier tables: "
+                  << lorentzet::athena::larIdentifierMisses() << '\n';
         // The run manager is not deleted: its destructor cleans the volume stores, which the
         // assemblies of the geometry still reference until the end of the process.
         return EXIT_SUCCESS;

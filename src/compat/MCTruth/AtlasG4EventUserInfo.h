@@ -3,19 +3,23 @@
 #ifndef LORENTZET_COMPAT_ATLASG4EVENTUSERINFO_H
 #define LORENTZET_COMPAT_ATLASG4EVENTUSERINFO_H
 
+#include <memory>
+#include <utility>
+
 #include "G4VUserEventInformation.hh"
 #include "HitManagement/HitCollectionMap.h"
 
 class AtlasG4EventUserInfo : public G4VUserEventInformation {
   public:
-    explicit AtlasG4EventUserInfo(HitCollectionMap *collections) : m_collections(collections) {}
-    HitCollectionMap *GetHitCollectionMap() const {
+    explicit AtlasG4EventUserInfo(std::shared_ptr<HitCollectionMap> collections)
+        : m_collections(std::move(collections)) {}
+    std::shared_ptr<HitCollectionMap> GetHitCollectionMap() const {
         return m_collections;
     }
     void Print() const override {}
 
   private:
-    HitCollectionMap *m_collections;
+    std::shared_ptr<HitCollectionMap> m_collections;
 };
 
 #endif

@@ -27,8 +27,9 @@ else
 fi
 
 # A 50 GeV muon crosses the three Tile samples: hits in every event, between 10 and 300 MeV.
-events=$(grep -c "^event " "${muons}" || true)
-good=$(awk '/^event / && $3 > 0 && $7 > 10 && $7 < 300 {n++} END {print n + 0}' "${muons}")
+events=$(grep -c "^event .* Tile hits" "${muons}" || true)
+good=$(awk '/^event / && $4 == "Tile" && $3 > 0 && $7 > 10 && $7 < 300 {n++} END {print n + 0}' \
+    "${muons}")
 if [[ "${events}" -eq 4 && "${good}" -eq 4 ]]; then
     echo "ok: 50 GeV muons leave between 10 and 300 MeV of Tile hits"
 else
@@ -36,8 +37,8 @@ else
 fi
 
 # A 50 GeV electron showers in the LAr: below 10 MeV in the Tile.
-events=$(grep -c "^event " "${electrons}" || true)
-good=$(awk '/^event / && $7 < 10 {n++} END {print n + 0}' "${electrons}")
+events=$(grep -c "^event .* Tile hits" "${electrons}" || true)
+good=$(awk '/^event / && $4 == "Tile" && $7 < 10 {n++} END {print n + 0}' "${electrons}")
 if [[ "${events}" -eq 4 && "${good}" -eq 4 ]]; then
     echo "ok: 50 GeV electrons leave below 10 MeV of Tile hits"
 else
