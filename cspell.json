@@ -58,6 +58,13 @@
     "FCALPara",
     "PreSampLAr",
     "voxel",
-    "FCAL"
+    "FCAL",
+    "lumiblock",
+    "Gaudi",
+    "asetup",
+    "Algs",
+    "Endcap",
+    "Indet",
+    "EVNT"
   ]
 }

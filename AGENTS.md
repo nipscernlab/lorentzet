@@ -32,6 +32,7 @@ and shfmt.
 | What changed in each version | [`CHANGELOG.md`](CHANGELOG.md) |
 | Which files come from Athena, and how they are changed | [`NOTICE`](NOTICE), [`scripts/import_athena.sh`](scripts/import_athena.sh) |
 | Every external input and its public location | [`SOURCES.md`](SOURCES.md) |
+| How to rebuild everything, and why each step is done its way | [`docs/reproduce.md`](docs/reproduce.md) |
 | What is planned | [the issues](https://github.com/nipscernlab/lorentzet/issues) |
 
 <!-- The sections from here to "Rules of this repository" are kept as the nipscernlab
@@ -91,6 +92,10 @@ If any of these fails, the agent does not merge and says why.
    is excluded from the formatter and the linter.
 4. When Athena settles a choice, follow Athena and say so in the commit body, with the file and
    release. A deliberate difference from Athena is opened as an issue before it is implemented.
-5. Each language added to the repository brings its formatter and linter, from the
+5. Every decision that departs from running the Athena code as it is (a patch, a script that
+   replaces an Athena step, a structure rebuilt by hand) is recorded in
+   [`docs/reproduce.md`](docs/reproduce.md) in the same pull request, with the Athena source that
+   settles it, so that the whole repository can be rebuilt from that document.
+6. Each language added to the repository brings its formatter and linter, from the
    [reference configuration](https://github.com/nipscernlab/.github/tree/main/templates/code-style),
    into `scripts/check.sh` and CI in the same pull request.
