@@ -33,8 +33,14 @@ class AtlasGeometry {
     // Reads the inputs and applies the LAr alignment; throws std::runtime_error on failure.
     explicit AtlasGeometry(const GeometryInputs &inputs);
 
-    // Builds the Geant4 world of the reference from the GeoModel tree. Geant4 owns the volumes.
-    G4VPhysicalVolume *buildWorld() const;
+    // Builds the Geant4 world of the reference from the GeoModel tree, then its physics regions and
+    // voxel densities, in the order of G4AtlasDetectorConstruction. Geant4 owns the volumes.
+    G4VPhysicalVolume *buildWorld();
+
+    // For each physics region, the number of logical volumes assigned to it by buildWorld().
+    const std::map<std::string, int> &regionVolumes() const {
+        return m_regionVolumes;
+    }
 
     // For each LAr alignment key, the number of alignable transforms it was applied to.
     const std::map<std::string, int> &alignedKeys() const {
@@ -45,6 +51,7 @@ class AtlasGeometry {
     std::shared_ptr<GMDBManager> m_database;
     PVConstLink m_world;
     std::map<std::string, int> m_alignedKeys;
+    std::map<std::string, int> m_regionVolumes;
 };
 
 } // namespace lorentzet::geometry

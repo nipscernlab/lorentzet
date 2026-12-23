@@ -50,6 +50,14 @@ echo "== C++ lint"
 # shellcheck disable=SC2086
 scripts/run.sh "${clang}/clang-tidy" -p build --quiet ${cxx_sources}
 
+echo "== Geometry"
+# Inputs that are missing are produced from CVMFS and the public conditions, as in CI, where they
+# are always produced; delete inputs/ to produce them again after a change of these scripts.
+[[ -s inputs/geometry-ATLAS-P2-RUN4-05-00-00-sim.db ]] || scripts/dump_geometry.sh
+[[ -s inputs/lar_alignment.txt ]] || scripts/export_lar_alignment.sh
+[[ -s inputs/emec_data.txt ]] || scripts/export_emec_data.sh
+scripts/test_geometry.sh
+
 echo "== Commit messages"
 base=$(git merge-base origin/main HEAD)
 # commitlint resolves its configuration from the working tree, so it is

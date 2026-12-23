@@ -7,6 +7,7 @@
 #include "GeoModelRead/ReadGeoModel.h"
 
 #include "lorentzet/athena/EmecDataStore.h"
+#include "lorentzet/geometry/AtlasRegions.h"
 #include "lorentzet/geometry/AtlasWorld.h"
 #include "lorentzet/geometry/LArAlignment.h"
 
@@ -39,8 +40,11 @@ AtlasGeometry::AtlasGeometry(const GeometryInputs &inputs) {
     m_alignedKeys = applyLArAlignment(m_world, readLArAlignment(inputs.larAlignment));
 }
 
-G4VPhysicalVolume *AtlasGeometry::buildWorld() const {
-    return buildAtlasWorld(m_world);
+G4VPhysicalVolume *AtlasGeometry::buildWorld() {
+    G4VPhysicalVolume *world = buildAtlasWorld(m_world);
+    m_regionVolumes = createRegions();
+    setVoxelDensities();
+    return world;
 }
 
 } // namespace lorentzet::geometry

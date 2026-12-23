@@ -1,0 +1,16 @@
+No volumes matching "ITkPixel::InnerQuadMod_Sensor" found in G4 LogicalVolumeStore. ITkPixel G4PhysicsRegion may not behave as intended.
+No volumes matching "ITkPixel::OuterQuadMod_Sensor" found in G4 LogicalVolumeStore. ITkPixel G4PhysicsRegion may not behave as intended.
+No volumes matching "HGTD::HGTDSiSensor" found in G4 LogicalVolumeStore. HGTD G4PhysicsRegion may not behave as intended.
+No volumes matching "LArMgr::LAr::Endcap::Cryostat::Cone" found in G4 LogicalVolumeStore. DeadMaterial G4PhysicsRegion may not behave as intended.
+No volumes matching "DiskShieldingPlugs" found in G4 LogicalVolumeStore. DeadMaterial G4PhysicsRegion may not behave as intended.
+No volumes matching "ToroidShieldingInnerPlugs" found in G4 LogicalVolumeStore. DeadMaterial G4PhysicsRegion may not behave as intended.
+No volumes matching "ForwardShieldingMainCylinder" found in G4 LogicalVolumeStore. DeadMaterial G4PhysicsRegion may not behave as intended.
+Set VoxelDensity for Muon::MuonSys to 0.1
+Set VoxelDensity for ITkPixel::ITkPixelDetector to 0.05
+Set VoxelDensity for ITkStrip::Barrel0 to 0.05
+Set VoxelDensity for ITkStrip::Barrel1 to 0.05
+Set VoxelDensity for ITkStrip::Barrel2 to 0.05
+Set VoxelDensity for ITkStrip::Barrel3 to 0.05
+Set VoxelDensity for ITkStrip::ITkStrip_ForwardPlus to 0.05
+Set VoxelDensity for ITkStrip::ITkStrip_ForwardMinus to 0.05
+Set VoxelDensity for LArMgr::LAr::EMB::STAC to 0.5
