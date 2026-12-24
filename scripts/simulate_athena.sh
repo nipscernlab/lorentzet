@@ -23,11 +23,10 @@ top=$(git rev-parse --show-toplevel)
 work="build/simulate_athena"
 rm -rf "${top:?}/${work}"
 mkdir -p "${top}/${work}" "${top}/build/home"
-case "${evnt}" in "${top}"/*) ;; *)
+if [[ "${evnt}" != "${top}"/* ]]; then
     echo "simulate_athena.sh: ${evnt} is not inside the repository" >&2
     exit 2
-    ;;
-esac
+fi
 
 # The arguments are passed as positional parameters, and the script in single quotes is expanded
 # inside the container, not here.
