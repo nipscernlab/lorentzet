@@ -88,6 +88,13 @@
     "uproot",
     "Compressor",
     "LZMA",
-    "liblorentzet"
+    "liblorentzet",
+    "EPOS",
+    "epos",
+    "HEPMC",
+    "Beampos",
+    "SFMT",
+    "acceptlist",
+    "PDGTABLE"
   ]
 }
