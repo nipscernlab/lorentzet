@@ -198,6 +198,14 @@ files=(
     Generators/GeneratorObjectsTPCnv/GeneratorObjectsTPCnv/GenParticle_p6.h
     Generators/GeneratorObjectsTPCnv/GeneratorObjectsTPCnv/McEventCollectionCnv_p6.h
     Generators/GeneratorObjectsTPCnv/src/McEventCollectionCnv_p6.cxx
+    # The persistent classes and converter of the EVNT files of AthGeneration 21.6, which hold
+    # HepMC2 events; Athena 25.0.62 reads them with this converter.
+    Generators/GeneratorObjectsTPCnv/GeneratorObjectsTPCnv/McEventCollection_p5.h
+    Generators/GeneratorObjectsTPCnv/GeneratorObjectsTPCnv/GenEvent_p5.h
+    Generators/GeneratorObjectsTPCnv/GeneratorObjectsTPCnv/GenVertex_p5.h
+    Generators/GeneratorObjectsTPCnv/GeneratorObjectsTPCnv/GenParticle_p5.h
+    Generators/GeneratorObjectsTPCnv/GeneratorObjectsTPCnv/McEventCollectionCnv_p5.h
+    Generators/GeneratorObjectsTPCnv/src/McEventCollectionCnv_p5.cxx
     Generators/GeneratorObjectsTPCnv/src/McEventCollectionCnv_utils.h
     Generators/GeneratorObjectsTPCnv/src/HepMC3AccessStrings.h
     Generators/GeneratorObjectsTPCnv/src/HepMcDataPool.h

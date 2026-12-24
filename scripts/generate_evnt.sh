@@ -1,18 +1,16 @@
 #!/usr/bin/env bash
 # Generates the EVNT file of the reference input (issue #8): minimum bias of EPOS LHC at 14 TeV, with
 # the job option of dataset 900311 from the MCJobOptions area of CVMFS and Gen_tf of AthGeneration
-# 23.6.69, in the AlmaLinux 9 container of ATLAS. Nothing here needs a CERN account.
-#
-# The job option of 900311 uses GeV without importing it, and releases 23.6 no longer define it for
-# old job options, so the script prepends the import to a copy of it; the rest of the file is the one
-# on CVMFS.
+# 21.6.65, the release with which ATLAS validated that job option (log.generate.short of merge
+# request 1094 of mcjoboptions), in the CentOS 7 container of ATLAS. Nothing here needs a CERN
+# account.
 #
 # Usage: scripts/generate_evnt.sh EVENTS SEED
 # Writes inputs/epos900311_SEED.EVNT.root and keeps the logs in build/generate_evnt_SEED/.
 set -euo pipefail
 
-readonly release=23.6.69
-readonly image=/cvmfs/atlas.cern.ch/repo/containers/fs/singularity/x86_64-almalinux9
+readonly release=21.6.65
+readonly image=/cvmfs/atlas.cern.ch/repo/containers/fs/singularity/x86_64-centos7
 readonly job_options=/cvmfs/atlas.cern.ch/repo/sw/Generators/MCJobOptions/900xxx/900311
 readonly job_option=mc.Epos_minbias_inelastic_lowjetphoton.py
 
@@ -27,10 +25,7 @@ top=$(git rev-parse --show-toplevel)
 work="build/generate_evnt_${seed}"
 rm -rf "${top:?}/${work}"
 mkdir -p "${top}/${work}/900311" "${top}/build/home" "${top}/inputs"
-{
-    echo "from AthenaCommon.SystemOfUnits import GeV"
-    cat "${job_options}/${job_option}"
-} >"${top}/${work}/900311/${job_option}"
+cp "${job_options}/${job_option}" "${top}/${work}/900311/"
 
 # The arguments are passed as positional parameters, and the script in single quotes is expanded
 # inside the container, not here.

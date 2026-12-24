@@ -38,7 +38,7 @@ conditions `OFLCOND-MC21-SDR-RUN4-05`, `preInclude Campaigns.MC23PhaseIISimulati
 `scripts/simulate_athena.sh` runs it on any EVNT file.
 
 Its input is minimum bias of EPOS LHC at 14 TeV, the job option of dataset 900311, generated with
-`Gen_tf.py` of AthGeneration 23.6.69 and seed 3 (`scripts/generate_evnt.sh`). That EVNT file was
+`Gen_tf.py` of AthGeneration 21.6.65 and seed 3 (`scripts/generate_evnt.sh`). That EVNT file was
 made with these public tools too, so the whole chain from the generator to the HITS file of the
 reference can be redone outside the collaboration.
 
@@ -225,27 +225,40 @@ D1 to D42 are stable, so that commits and issues can refer to them.
 
 ### EVNT input
 
-- D32. **The EVNT file is generated with the public generator setup of ATLAS.** `Gen_tf.py` of
-  AthGeneration 23.6.69, with the job option of dataset 900311 from the `MCJobOptions` area of
-  CVMFS (`scripts/generate_evnt.sh`). The job option uses `GeV` without importing it, which 23.6
-  no longer allows, so the script prepends the import to a copy; the rest is the file on CVMFS. The
-  file of seed 3 holds the same events as the EVNT file that the reference simulated, event by
-  event; the bytes of the two files differ, which changes nothing that is read.
-- D33. **The generator events are read with the Athena converter, unpatched.**
-  `McEventCollectionCnv_p6` of `GeneratorObjectsTPCnv` turns `McEventCollection_p6` into HepMC3
-  events, with HepMC3 3.3.1 and HepPDT 2.06.01 of the LCG release of Athena. The ROOT dictionary is
-  made with `HEPMC3` defined, as Athena makes it, or the checksum of `GenEvent_p6` is not that of
-  the files (523694915). The converter runs in its pile-up mode, which allocates the events with
-  `new` instead of the `DataPool` of Athena, so that the collection owns them; the events are the
-  same. Writing an event back with the same converter gives the same particles and vertices
-  (`lorentzet-read-evnt --round-trip`), except the masses of massless particles, which the
-  converter keeps in single precision.
-- D34. **The event information is read without Athena and set as the simulation sets it.** The
-  static members of `xAOD::EventAuxInfo_v3` are read through the streamer information of the file
-  (`TTreeFormula`), the dynamic ones from their branches. The run number, lumiblock and time stamp
-  become 350000, 1 and 1, and the beam spot fields those of D35, as the HITS file of the reference
-  holds them; the event number, the channel number and the generator weights stay those of the
-  EVNT file.
+- D32. **The EVNT file is generated with the release with which ATLAS validated the job
+  option.** `Gen_tf.py` of AthGeneration 21.6.65, in the CentOS 7 container of ATLAS, with the job
+  option of dataset 900311 from the `MCJobOptions` area of CVMFS, unchanged
+  (`scripts/generate_evnt.sh`). The release is the one in the `log.generate.short` that the
+  validation pipeline of merge request 1094 of `atlas-physics/pmg/mcjoboptions` committed in April
+  2021, where the job option entered; that the production of the official EVNT files used it as
+  well is an inference, since only AMI, which needs a login, shows the release of a production.
+  With AthGeneration 23.6.69, 40 of 1040 events fail the energy balance of `TestHepMC` and a job
+  of 1000 events stops below the efficiency of 98% that `Gen_tf.py` demands; with 21.6.65 none
+  fails.
+- D33. **The generator events are read with the Athena converters, unpatched.** The EVNT files of
+  AthGeneration 21.6 hold HepMC2 events in `McEventCollection_p5`, which `McEventCollectionCnv_p5`
+  of `GeneratorObjectsTPCnv` in Athena 25.0.62 turns into HepMC3 events, as the reference does with
+  its input; the truth record of the HITS files is `McEventCollection_p6`, read with
+  `McEventCollectionCnv_p6`. Both use HepMC3 3.3.1 and HepPDT 2.06.01 of the LCG release of Athena.
+  The ROOT dictionary is made with `HEPMC3` defined, as Athena makes it, or the checksum of
+  `GenEvent_p6` is not that of the files (523694915). The converters run in their pile-up mode,
+  which allocates the events with `new` instead of the `DataPool` of Athena, so that the
+  collection owns them; the events are the same. Writing an event to `McEventCollection_p6` and
+  reading it back gives the same particles and vertices (`lorentzet-read-evnt --round-trip`),
+  except the masses of massless particles, which the converter keeps in single precision.
+- D34. **The event information is read without Athena and set as the simulation sets it.** In an
+  EVNT file of AthGeneration 21.6 it is `EventInfo_p4`; its members are read through the streamer
+  information of the file (`TTreeFormula`) and copied as `EventInfoCnv_p4` of `EventTPCnv` and
+  `EventInfoCnvTool` of `xAODEventInfoCnv` copy them into `xAOD::EventInfo`: the identifiers of the
+  event, the type bits, the generator fields only for simulation, and the pile-up from the lumi
+  flags, which an EVNT file leaves empty. The channel number and generator event number of those
+  files are zero, and `EventInfoCnv::massageEventInfo` of `EventAthenaPool`, in a job that modifies
+  the event identifiers as the simulation does, sets them to the run number of the file (900311)
+  and to the event number. In a HITS file the static members of `xAOD::EventAuxInfo_v3` are read
+  through the streamer information as well and the dynamic ones from their branches. The run
+  number, lumiblock and time stamp then become 350000, 1 and 1, and the beam spot fields those of
+  D35, as the HITS file of the reference holds them; the event number and the generator weights
+  stay those of the EVNT file.
 - D35. **The beam effects are the Athena tools, with the beam spot and the random numbers of the
   reference.** `BeamEffectsAlg` runs `GenEventValidityChecker` and `GenEventVertexPositioner` with
   `VertexBeamCondPositioner` (simple time smearing, width 0.175 ns), configured as in the reference

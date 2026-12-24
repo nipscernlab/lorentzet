@@ -1,5 +1,6 @@
 #include "lorentzet/input/EvntInput.h"
 
+#include <cstdint>
 #include <filesystem>
 #include <fstream>
 #include <map>
@@ -208,6 +209,16 @@ std::size_t EvntInput::events() const {
 
 void EvntInput::generate(std::size_t index, G4Event &event) {
     m_reader.read(index, m_genEvents, m_eventInfo);
+    // EventInfoCnv::massageEventInfo of EventAthenaPool, which reads the old EventInfo in a job
+    // that modifies the event identifiers, as the simulation does: a channel number of zero becomes
+    // the run number of the file, and the generator event number the event number.
+    // EventInfoCnvTool then copies both into xAOD::EventInfo for simulated events.
+    constexpr std::uint32_t isSimulation = 1;
+    if (m_reader.oldEventInfo() && m_eventInfo.mcChannelNumber == 0 &&
+        (m_eventInfo.eventTypeBitmask & isSimulation) != 0) {
+        m_eventInfo.mcChannelNumber = m_eventInfo.runNumber;
+        m_eventInfo.mcEventNumber = m_eventInfo.eventNumber;
+    }
     m_eventInfo.runNumber = referenceRunNumber;
     m_eventInfo.lumiBlock = referenceLumiBlock;
     m_eventInfo.timeStamp = referenceTimeStamp;
