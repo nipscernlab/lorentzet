@@ -6,6 +6,8 @@
 #define LORENTZET_COMPAT_ATHMESSAGING_H
 
 #include <memory>
+#include <ostream>
+#include <sstream>
 #include <string>
 
 #include "PortableMsgStream/PortableMsgStream.h"
@@ -19,6 +21,15 @@ class MsgStream : public PortableMsgStream {
     // ambiguous.
     using PortableMsgStream::operator<<;
 };
+
+// Gaudi streams take the manipulators of std::ostream, as the Athena code does with std::endl; the
+// template operator of PortableMsgStream cannot deduce an overloaded function, so this one does.
+inline PortableMsgStream &operator<<(PortableMsgStream &stream,
+                                     std::ostream &(*manipulator)(std::ostream &)) {
+    std::ostringstream text;
+    text << manipulator;
+    return stream << text.str();
+}
 
 class AthMessaging {
   public:

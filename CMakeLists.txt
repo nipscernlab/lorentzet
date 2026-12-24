@@ -54,6 +54,9 @@ file(GLOB ATHENA_SOURCES CONFIGURE_DEPENDS
     ${ATHENA}/LArCalorimeter/LArCnv/LArSimEventTPCnv/src/*.cxx
     ${ATHENA}/TileCalorimeter/TileSvc/TileSimEventTPCnv/src/*.cxx
     ${ATHENA}/Generators/GeneratorObjectsTPCnv/src/*.cxx
+    ${ATHENA}/Simulation/BeamEffects/src/*.cxx
+    ${ATHENA}/Control/AthenaKernel/src/*.cxx
+    ${ATHENA}/Simulation/Tools/AtlasCLHEP_RandomGenerators/src/*.cxx
     ${ATHENA}/Control/CxxUtils/Root/*.cxx
     ${ATHENA}/DetectorDescription/Identifier/src/*.cxx)
 add_library(lorentzet_athena STATIC ${ATHENA_SOURCES}
@@ -61,7 +64,8 @@ add_library(lorentzet_athena STATIC ${ATHENA_SOURCES}
     src/lorentzet/athena/LArTables.cxx
     src/lorentzet/athena/TileLookupLoader.cxx)
 # HEPMC3 is the switch with which the generator code of Athena uses HepMC3, as Athena 25.0.62 does.
-target_compile_definitions(lorentzet_athena PUBLIC PORTABLE_LAR_SHAPE HEPMC3)
+# DSFMT_MEXP is the period of the dSFMT generator that Athena builds with (FinddSFMT.cmake).
+target_compile_definitions(lorentzet_athena PUBLIC PORTABLE_LAR_SHAPE HEPMC3 DSFMT_MEXP=19937)
 # LArG4Code builds LArG4Identifier without its ROOT dictionary, as Athena does (LARG4NOROOT).
 target_compile_definitions(lorentzet_athena PRIVATE LARG4NOROOT)
 # In the portable build the LAr wheel headers use ATLAS_NOT_THREAD_SAFE without including the
@@ -96,6 +100,9 @@ target_include_directories(lorentzet_athena PUBLIC
     ${ATHENA}/Generators/GeneratorObjects
     ${ATHENA}/Generators/AtlasHepMC
     ${ATHENA}/Generators/TruthUtils
+    ${ATHENA}/Simulation/BeamEffects/src
+    ${ATHENA}/Simulation/Interfaces/HepMC_Interfaces
+    ${ATHENA}/Simulation/Tools/AtlasCLHEP_RandomGenerators
     ${ATHENA}/Control/AthenaKernel
     ${ATHENA}/DetectorDescription/Identifier)
 target_link_libraries(lorentzet_athena PUBLIC
@@ -104,10 +111,13 @@ target_link_libraries(lorentzet_athena PUBLIC
     Eigen3::Eigen
     Boost::headers
     ${HEPMC3_LIBRARIES}
+    ${ATHENA_EXTERNALS}/lib/libdSFMT-std.a
+    ${ATHENA_EXTERNALS}/lib/libdSFMT-sse2.a
     lorentzet_root)
 target_include_directories(lorentzet_athena SYSTEM PUBLIC
     ${Geant4_INCLUDE_DIRS}
     ${HEPMC3_INCLUDE_DIR}
+    ${ATHENA_EXTERNALS}/include
     ${ATHENA_EXTERNALS}/include/Gaudi)
 
 add_library(lorentzet_geometry STATIC
@@ -156,6 +166,9 @@ target_compile_definitions(lorentzet_hits_dict PRIVATE HEPMC3)
 target_link_libraries(lorentzet_hits_dict PRIVATE lorentzet_root)
 
 add_library(lorentzet_io STATIC src/lorentzet/io/HitsFile.cxx src/lorentzet/io/EvntFile.cxx)
+
+add_library(lorentzet_input STATIC src/lorentzet/input/BeamEffects.cxx)
+target_link_libraries(lorentzet_input PUBLIC lorentzet_athena)
 target_link_libraries(lorentzet_io PUBLIC lorentzet_athena lorentzet_hits_dict)
 
 add_executable(lorentzet-simulate src/apps/lorentzet_simulate.cxx)
@@ -166,4 +179,4 @@ add_executable(lorentzet-read-hits src/apps/lorentzet_read_hits.cxx)
 target_link_libraries(lorentzet-read-hits PRIVATE lorentzet_io)
 
 add_executable(lorentzet-read-evnt src/apps/lorentzet_read_evnt.cxx)
-target_link_libraries(lorentzet-read-evnt PRIVATE lorentzet_io)
+target_link_libraries(lorentzet-read-evnt PRIVATE lorentzet_io lorentzet_input)

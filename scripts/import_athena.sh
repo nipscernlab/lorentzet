@@ -222,6 +222,26 @@ files=(
     Generators/AtlasHepMC/AtlasHepMC/SimpleVector_fwd.h
     Generators/AtlasHepMC/AtlasHepMC/WeightContainer.h
     Generators/TruthUtils/TruthUtils/MagicNumbers.h
+    # The beam effects applied to the generator events before the simulation: the validity check and
+    # the vertex shift by the beam spot, with the random numbers that Athena seeds for them.
+    Simulation/BeamEffects/src/GenEventValidityChecker.cxx
+    Simulation/BeamEffects/src/GenEventValidityChecker.h
+    Simulation/BeamEffects/src/GenEventVertexPositioner.cxx
+    Simulation/BeamEffects/src/GenEventVertexPositioner.h
+    Simulation/BeamEffects/src/VertexBeamCondPositioner.cxx
+    Simulation/BeamEffects/src/VertexBeamCondPositioner.h
+    Simulation/Interfaces/HepMC_Interfaces/HepMC_Interfaces/IGenEventManipulator.h
+    Simulation/Interfaces/HepMC_Interfaces/HepMC_Interfaces/ILorentzVectorGenerator.h
+    Control/AthenaKernel/AthenaKernel/RNGWrapper.h
+    Control/AthenaKernel/src/RNGWrapper.cxx
+    Control/AthenaKernel/src/crc_combine.h
+    Control/CxxUtils/CxxUtils/crc64.h
+    Control/CxxUtils/Root/crc64.cxx
+    Control/CxxUtils/CxxUtils/MurmurHash2.h
+    Control/CxxUtils/Root/MurmurHash2.cxx
+    Control/CxxUtils/CxxUtils/AthUnlikelyMacros.h
+    Simulation/Tools/AtlasCLHEP_RandomGenerators/AtlasCLHEP_RandomGenerators/dSFMTEngine.h
+    Simulation/Tools/AtlasCLHEP_RandomGenerators/src/dSFMTEngine.cxx
     # Helpers the files above include.
     DetectorDescription/GeoModel/GeoModelUtilities/GeoModelUtilities/GeoExtendedMaterial.h
     DetectorDescription/GeoModel/GeoModelUtilities/GeoModelUtilities/GeoMPVEntry.h

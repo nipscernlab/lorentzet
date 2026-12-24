@@ -1,0 +1,49 @@
+// Replacement for the Gaudi header of the same name. In Athena a handle reaches the tools that the
+// job configuration attaches to a property; in lorentzet the tools are made by lorentzet, which
+// passes them to the property with lorentzet::athena::configure before it makes the tool that holds
+// the handle, as a std::vector of pointers to the interface.
+#ifndef LORENTZET_COMPAT_TOOLHANDLE_H
+#define LORENTZET_COMPAT_TOOLHANDLE_H
+
+#include <any>
+#include <initializer_list>
+#include <string>
+#include <vector>
+
+#include "AthenaBaseComps/AthService.h"
+
+template <typename T> class ToolHandleArray {
+  public:
+    using iterator = typename std::vector<T *>::const_iterator;
+
+    template <typename Owner>
+    ToolHandleArray(Owner * /*owner*/, const std::string &property,
+                    std::initializer_list<std::string> /*defaults*/) {
+        const auto &configured = lorentzet::athena::configuredProperties();
+        const auto found = configured.find(property);
+        if (found != configured.end()) {
+            m_tools = std::any_cast<std::vector<T *>>(found->second);
+        }
+    }
+
+    StatusCode retrieve() const {
+        return StatusCode::SUCCESS;
+    }
+    bool empty() const {
+        return m_tools.empty();
+    }
+    std::size_t size() const {
+        return m_tools.size();
+    }
+    iterator begin() const {
+        return m_tools.begin();
+    }
+    iterator end() const {
+        return m_tools.end();
+    }
+
+  private:
+    std::vector<T *> m_tools;
+};
+
+#endif
