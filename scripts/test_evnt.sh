@@ -45,10 +45,11 @@ scripts/run.sh build/lorentzet-simulate --evnt "${evnt}" --events "${events}" \
 scripts/run_python.sh python scripts/read_hits.py --truth build/test_evnt.root \
     2>build/test_evnt.input.err | LC_ALL=C sort >build/test_evnt.input
 
-if [[ $(grep -c '^particle ' build/test_evnt_athena.input) -gt 0 ]] \
-    && diff -u build/test_evnt_athena.input build/test_evnt.input; then
+particles=$(grep -c '^particle ' build/test_evnt_athena.input || true)
+lines=$(wc -l <build/test_evnt.input)
+if [[ ${particles} -gt 0 ]] && diff -u build/test_evnt_athena.input build/test_evnt.input; then
     echo "ok: lorentzet records the event information, the vertices and the generator particles"
-    echo "    of Athena: $(wc -l <build/test_evnt.input) identical lines"
+    echo "    of Athena: ${lines} identical lines"
 else
     fail "the input recorded by lorentzet differs from that of Athena (diff above)"
 fi
@@ -59,16 +60,18 @@ for file in test_evnt_athena test_evnt; do
     scripts/run_python.sh python scripts/read_hits.py --layout "build/${file}.root" \
         2>"build/${file}.layout.err" | grep -A1 '^class ' >"build/${file}.classes"
 done
-if [[ $(grep -c '^class ' build/test_evnt.classes) -eq 7 ]] \
-    && diff -u build/test_evnt_athena.classes build/test_evnt.classes; then
+classes=$(grep -c '^class ' build/test_evnt.classes || true)
+if [[ ${classes} -eq 7 ]] && diff -u build/test_evnt_athena.classes build/test_evnt.classes; then
     echo "ok: the classes of the hits and of the truth record are those of the Athena file"
 else
     fail "the classes of the file differ from those of the Athena file (diff above)"
 fi
 
 # lorentzet-read-hits reads the file with its truth record.
-if scripts/run.sh build/lorentzet-read-hits build/test_evnt.root >build/test_evnt.read \
-    2>build/test_evnt.read.err && [[ $(grep -c '^truth ' build/test_evnt.read) -eq ${events} ]]; then
+scripts/run.sh build/lorentzet-read-hits build/test_evnt.root >build/test_evnt.read \
+    2>build/test_evnt.read.err || true
+truths=$(grep -c '^truth ' build/test_evnt.read || true)
+if [[ ${truths} -eq ${events} ]]; then
     echo "ok: lorentzet-read-hits reads the truth record of each event"
 else
     fail "lorentzet-read-hits does not read the truth record (build/test_evnt.read)"
