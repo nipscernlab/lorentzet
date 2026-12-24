@@ -8,9 +8,12 @@
 #define LORENTZET_COMPAT_ATHSERVICE_H
 
 #include <any>
+#include <cmath>
 #include <cstdint>
 #include <functional>
+#include <limits>
 #include <map>
+#include <ostream>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -21,13 +24,17 @@
 
 class StatusCode {
   public:
-    enum Code : std::uint8_t { SUCCESS, FAILURE };
+    // RECOVERABLE is a failure that the caller may recover from, as in Gaudi.
+    enum Code : std::uint8_t { SUCCESS, FAILURE, RECOVERABLE };
     StatusCode(Code code = SUCCESS) : m_code(code) {}
     bool isSuccess() const {
         return m_code == SUCCESS;
     }
     bool isFailure() const {
         return m_code != SUCCESS;
+    }
+    bool isRecoverable() const {
+        return m_code == RECOVERABLE;
     }
     bool operator==(const StatusCode &other) const = default;
     void ignore() const {}
@@ -118,6 +125,10 @@ template <typename T> class Property : public Details::PropertyBase {
     const T &value() const {
         return m_value;
     }
+    // The owner may change the value in its own initialisation, as Gaudi allows.
+    T &value() {
+        return m_value;
+    }
     operator const T &() const {
         return m_value;
     }
@@ -126,6 +137,33 @@ template <typename T> class Property : public Details::PropertyBase {
     }
     template <typename Index> decltype(auto) operator[](Index index) const {
         return m_value[index];
+    }
+    // A property that holds a container iterates over it, as in Gaudi, and its owner may change the
+    // elements in place.
+    auto begin()
+        requires requires(T &value) { value.begin(); }
+    {
+        return m_value.begin();
+    }
+    auto end()
+        requires requires(T &value) { value.end(); }
+    {
+        return m_value.end();
+    }
+    auto begin() const
+        requires requires(const T &value) { value.begin(); }
+    {
+        return m_value.begin();
+    }
+    auto end() const
+        requires requires(const T &value) { value.end(); }
+    {
+        return m_value.end();
+    }
+    auto size() const
+        requires requires(const T &value) { value.size(); }
+    {
+        return m_value.size();
     }
     bool empty() const
         requires requires(const T &value) { value.empty(); }
@@ -149,6 +187,13 @@ template <typename T> class Property : public Details::PropertyBase {
 };
 } // namespace Gaudi
 
+// Gaudi lets std::numeric_limits take a property for its value type, as the Athena code does in the
+// default value of a property (numeric_limits<decltype(m_property)>). The standard allows this
+// specialisation for a type of the program.
+template <typename T>
+class std::numeric_limits<Gaudi::Property<T>> // NOLINT(bugprone-std-namespace-modification)
+    : public std::numeric_limits<T> {};
+
 // Gaudi lets a property stand for its value in an addition, as the Athena code does with strings.
 template <typename T, typename U>
 auto operator+(const Gaudi::Property<T> &property, const U &other)
@@ -166,6 +211,8 @@ using IntegerProperty = Gaudi::Property<int>;
 using UnsignedIntegerProperty = Gaudi::Property<unsigned int>;
 using DoubleProperty = Gaudi::Property<double>;
 using StringProperty = Gaudi::Property<std::string>;
+using DoubleArrayProperty = Gaudi::Property<std::vector<double>>;
+using StringArrayProperty = Gaudi::Property<std::vector<std::string>>;
 
 // A handle to a service. Its name is the configured value of its property, or the default type it
 // declares, as in Athena.
@@ -174,7 +221,20 @@ template <typename T> class ServiceHandle {
     template <typename Owner>
     ServiceHandle(Owner * /*owner*/, const std::string &property, const std::string &type)
         : m_name(configuredName(property, type)) {}
+    template <typename Owner>
+    ServiceHandle(Owner * /*owner*/, const std::string &property, const std::string &type,
+                  const std::string & /*doc*/)
+        : m_name(configuredName(property, type)) {}
     ServiceHandle(const std::string &type, const std::string & /*parent*/) : m_name(type) {}
+    const std::string &typeAndName() const {
+        return m_name;
+    }
+    const std::string &name() const {
+        return m_name;
+    }
+    void setName(const std::string &name) {
+        m_name = name;
+    }
     StatusCode retrieve() const {
         return get() != nullptr ? StatusCode::SUCCESS : StatusCode::FAILURE;
     }
@@ -198,9 +258,30 @@ template <typename T> class ServiceHandle {
     std::string m_name;
 };
 
+template <typename T> std::ostream &operator<<(std::ostream &out, const ServiceHandle<T> &handle) {
+    return out << handle.typeAndName();
+}
+
+namespace lorentzet::athena {
+// The old form of Gaudi property declaration, declareProperty(name, member): the member takes the
+// configured value, if there is one, when it is declared.
+template <typename T> void declareConfigured(const std::string &name, T &member) {
+    const auto &configured = configuredProperties();
+    const auto found = configured.find(name);
+    if (found != configured.end()) {
+        if constexpr (requires { member.assign(found->second); }) {
+            member.assign(found->second);
+        } else {
+            member = std::any_cast<T>(found->second);
+        }
+    }
+}
+} // namespace lorentzet::athena
+
 class AthService : public AthMessaging {
   public:
-    AthService(const std::string &name, ISvcLocator * /*locator*/) : AthMessaging(name) {}
+    AthService(const std::string &name, ISvcLocator * /*locator*/)
+        : AthMessaging(name), m_name(name) {}
     virtual ~AthService() = default;
     virtual StatusCode initialize() {
         return StatusCode::SUCCESS;
@@ -208,6 +289,16 @@ class AthService : public AthMessaging {
     virtual StatusCode finalize() {
         return StatusCode::SUCCESS;
     }
+    const std::string &name() const {
+        return m_name;
+    }
+    template <typename T>
+    void declareProperty(const std::string &property, T &member, const std::string & /*doc*/ = "") {
+        lorentzet::athena::declareConfigured(property, member);
+    }
+
+  private:
+    std::string m_name;
 };
 
 // Gaudi's extends<Base, Interfaces...>: the class derives from the base and the interfaces.

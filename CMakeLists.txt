@@ -14,6 +14,11 @@ find_package(Eigen3 REQUIRED CONFIG)
 find_package(Boost REQUIRED CONFIG COMPONENTS headers)
 # HepMC3 3.3.1 numbers itself 3.03.01 in its CMake package.
 find_package(HepMC3 3.03.01 EXACT REQUIRED CONFIG)
+# HepPDT, the particle data table of the simulation input, has no CMake package; scripts/build.sh
+# puts the one of the LCG release of Athena 25.0.62 in the prefix path.
+find_path(HEPPDT_INCLUDE_DIR HepPDT/ParticleDataTable.hh REQUIRED)
+find_library(HEPPDT_LIBRARY HepPDT REQUIRED)
+find_library(HEPPID_LIBRARY HepPID REQUIRED)
 # The Gaudi headers that the Athena code includes (GaudiKernel/PhysicalConstants.h) are those of
 # AthenaExternals, installed next to Geant4.
 get_filename_component(ATHENA_EXTERNALS "${Geant4_DIR}/../.." ABSOLUTE)
@@ -57,6 +62,13 @@ file(GLOB ATHENA_SOURCES CONFIGURE_DEPENDS
     ${ATHENA}/Simulation/BeamEffects/src/*.cxx
     ${ATHENA}/Control/AthenaKernel/src/*.cxx
     ${ATHENA}/Simulation/Tools/AtlasCLHEP_RandomGenerators/src/*.cxx
+    ${ATHENA}/Simulation/ISF/ISF_Core/ISF_Event/src/*.cxx
+    ${ATHENA}/Simulation/ISF/ISF_Core/ISF_Services/src/*.cxx
+    ${ATHENA}/Simulation/ISF/ISF_HepMC/ISF_HepMC_Tools/src/*.cxx
+    ${ATHENA}/Simulation/G4Sim/MCTruth/src/*.cxx
+    ${ATHENA}/AtlasGeometryCommon/SubDetectorEnvelopes/src/*.cxx
+    ${ATHENA}/Simulation/G4Extensions/ExtraParticles/src/*.cxx
+    ${ATHENA}/DetectorDescription/AtlasDetDescr/src/*.cxx
     ${ATHENA}/Control/CxxUtils/Root/*.cxx
     ${ATHENA}/DetectorDescription/Identifier/src/*.cxx)
 add_library(lorentzet_athena STATIC ${ATHENA_SOURCES}
@@ -103,6 +115,17 @@ target_include_directories(lorentzet_athena PUBLIC
     ${ATHENA}/Simulation/BeamEffects/src
     ${ATHENA}/Simulation/Interfaces/HepMC_Interfaces
     ${ATHENA}/Simulation/Tools/AtlasCLHEP_RandomGenerators
+    ${ATHENA}/Simulation/ISF/ISF_Core/ISF_Event
+    ${ATHENA}/Simulation/ISF/ISF_Core/ISF_Interfaces
+    ${ATHENA}/Simulation/ISF/ISF_Core/ISF_Services/src
+    ${ATHENA}/Simulation/ISF/ISF_HepMC/ISF_HepMC_Interfaces
+    ${ATHENA}/Simulation/ISF/ISF_HepMC/ISF_HepMC_Tools/src
+    ${ATHENA}/Simulation/G4Sim/MCTruth
+    ${ATHENA}/AtlasGeometryCommon/SubDetectorEnvelopes
+    ${ATHENA}/AtlasGeometryCommon/SubDetectorEnvelopes/src
+    ${ATHENA}/DetectorDescription/AtlasDetDescr
+    ${ATHENA}/Simulation/G4Extensions/ExtraParticles/src
+    ${ATHENA}/Simulation/G4Atlas/G4AtlasInterfaces
     ${ATHENA}/Control/AthenaKernel
     ${ATHENA}/DetectorDescription/Identifier)
 target_link_libraries(lorentzet_athena PUBLIC
@@ -113,10 +136,13 @@ target_link_libraries(lorentzet_athena PUBLIC
     ${HEPMC3_LIBRARIES}
     ${ATHENA_EXTERNALS}/lib/libdSFMT-std.a
     ${ATHENA_EXTERNALS}/lib/libdSFMT-sse2.a
+    ${HEPPDT_LIBRARY}
+    ${HEPPID_LIBRARY}
     lorentzet_root)
 target_include_directories(lorentzet_athena SYSTEM PUBLIC
     ${Geant4_INCLUDE_DIRS}
     ${HEPMC3_INCLUDE_DIR}
+    ${HEPPDT_INCLUDE_DIR}
     ${ATHENA_EXTERNALS}/include
     ${ATHENA_EXTERNALS}/include/Gaudi)
 
@@ -167,12 +193,13 @@ target_link_libraries(lorentzet_hits_dict PRIVATE lorentzet_root)
 
 add_library(lorentzet_io STATIC src/lorentzet/io/HitsFile.cxx src/lorentzet/io/EvntFile.cxx)
 
-add_library(lorentzet_input STATIC src/lorentzet/input/BeamEffects.cxx)
-target_link_libraries(lorentzet_input PUBLIC lorentzet_athena)
+add_library(lorentzet_input STATIC src/lorentzet/input/BeamEffects.cxx
+    src/lorentzet/input/EvntInput.cxx)
+target_link_libraries(lorentzet_input PUBLIC lorentzet_athena lorentzet_io)
 target_link_libraries(lorentzet_io PUBLIC lorentzet_athena lorentzet_hits_dict)
 
 add_executable(lorentzet-simulate src/apps/lorentzet_simulate.cxx)
-target_link_libraries(lorentzet-simulate PRIVATE lorentzet_geometry lorentzet_simulation
+target_link_libraries(lorentzet-simulate PRIVATE lorentzet_geometry lorentzet_simulation lorentzet_input
     lorentzet_io)
 
 add_executable(lorentzet-read-hits src/apps/lorentzet_read_hits.cxx)

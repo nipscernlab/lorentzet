@@ -5,11 +5,16 @@
 #ifndef LORENTZET_COMPAT_ATHMESSAGING_H
 #define LORENTZET_COMPAT_ATHMESSAGING_H
 
+#include <cstddef>
+#include <map>
 #include <memory>
 #include <ostream>
+#include <set>
 #include <sstream>
 #include <string>
+#include <vector>
 
+#include "CxxUtils/AthUnlikelyMacros.h"
 #include "PortableMsgStream/PortableMsgStream.h"
 
 // A class, not an alias, because Athena headers declare "class MsgStream;".
@@ -31,6 +36,31 @@ inline PortableMsgStream &operator<<(PortableMsgStream &stream,
     return stream << text.str();
 }
 
+// Gaudi prints standard containers in messages (GaudiKernel/SerializeSTL.h), as the Athena code
+// does in debug output.
+template <typename T>
+PortableMsgStream &operator<<(PortableMsgStream &stream, const std::vector<T> &values) {
+    std::ostringstream text;
+    text << '[';
+    for (std::size_t i = 0; i < values.size(); ++i) {
+        text << (i == 0 ? "" : ", ") << values[i];
+    }
+    text << ']';
+    return stream << text.str();
+}
+template <typename K, typename V>
+PortableMsgStream &operator<<(PortableMsgStream &stream, const std::map<K, V> &values) {
+    stream << "{";
+    bool first = true;
+    for (const auto &[key, value] : values) {
+        std::ostringstream text;
+        text << (first ? "" : ", ") << key << ": ";
+        stream << text.str() << value;
+        first = false;
+    }
+    return stream << "}";
+}
+
 class AthMessaging {
   public:
     explicit AthMessaging(const std::string &name)
@@ -39,6 +69,16 @@ class AthMessaging {
     static bool msgLvl(MSG::Level level) {
         return level >= MSG::INFO;
     }
+
+    static bool msgLevel(MSG::Level level) {
+        return msgLvl(level);
+    }
+
+    // The threshold is INFO throughout; Gaudi lets a component set its own, which is ignored.
+    static MSG::Level msgLevel() {
+        return MSG::INFO;
+    }
+    void setLevel(MSG::Level /*level*/) {}
 
     MsgStream &msg() const {
         return *m_stream;

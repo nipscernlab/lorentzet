@@ -10,7 +10,32 @@
 
 class IRDBRecordset {
   public:
+    // Iterates over the rows as pointers to records, as the Athena recordset does.
+    class const_iterator {
+      public:
+        explicit const_iterator(std::vector<IRDBRecord>::const_iterator row) : m_row(row) {}
+        const IRDBRecord *operator*() const {
+            return &*m_row;
+        }
+        const_iterator &operator++() {
+            ++m_row;
+            return *this;
+        }
+        bool operator!=(const const_iterator &other) const {
+            return m_row != other.m_row;
+        }
+
+      private:
+        std::vector<IRDBRecord>::const_iterator m_row;
+    };
+
     explicit IRDBRecordset(std::vector<IRDBRecord> rows) : m_rows(std::move(rows)) {}
+    const_iterator begin() const {
+        return const_iterator(m_rows.begin());
+    }
+    const_iterator end() const {
+        return const_iterator(m_rows.end());
+    }
     unsigned int size() const {
         return static_cast<unsigned int>(m_rows.size());
     }

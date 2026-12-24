@@ -23,7 +23,7 @@ class TTreeFormula;
 namespace lorentzet::io {
 
 // The fields of xAOD::EventInfo that the simulation reads from the EVNT file and writes to the
-// HITS file.
+// HITS file, named as the members of xAOD::EventInfo.
 struct EventInfo {
     std::uint32_t runNumber = 0;
     std::uint64_t eventNumber = 0;
@@ -35,7 +35,33 @@ struct EventInfo {
     std::vector<float> mcEventWeights;
     float actualInteractionsPerCrossing = 0;
     float averageInteractionsPerCrossing = 0;
+    // The beam spot that the simulation adds, in mm and rad; an EVNT file has none.
+    float beamPosX = 0;
+    float beamPosY = 0;
+    float beamPosZ = 0;
+    float beamPosSigmaX = 0;
+    float beamPosSigmaY = 0;
+    float beamPosSigmaZ = 0;
+    float beamPosSigmaXY = 0;
+    float beamTiltXZ = 0;
+    float beamTiltYZ = 0;
+    std::uint32_t beamStatus = 0;
 };
+
+// A summary of generator events: vertices, particles, particles of the generator (not added by
+// the simulation), stable particles and their energy.
+struct TruthSummary {
+    std::size_t vertices = 0;
+    std::size_t particles = 0;
+    std::size_t generator = 0;
+    std::size_t stable = 0;
+    double stableEnergy = 0;
+};
+
+TruthSummary summarise(const McEventCollection &genEvents);
+
+// The summary in one line, as the readers print it.
+std::string describe(const TruthSummary &summary);
 
 class EvntFileReader {
   public:

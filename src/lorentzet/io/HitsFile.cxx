@@ -26,11 +26,41 @@ std::string tileBranch() {
     return std::string("TileHitVector_p1_") + tileCollection;
 }
 
+std::string truthBranch() {
+    return std::string("McEventCollection_p6_") + truthCollection;
+}
+
+// The branches of the event information, one per field, with ROOT leaf types.
+template <typename Visitor> void eventInfoBranches(EventInfo &info, Visitor visit) {
+    visit("runNumber", &info.runNumber, "i");
+    visit("eventNumber", &info.eventNumber, "l");
+    visit("lumiBlock", &info.lumiBlock, "i");
+    visit("timeStamp", &info.timeStamp, "i");
+    visit("eventTypeBitmask", &info.eventTypeBitmask, "i");
+    visit("mcChannelNumber", &info.mcChannelNumber, "i");
+    visit("mcEventNumber", &info.mcEventNumber, "l");
+    visit("actualInteractionsPerCrossing", &info.actualInteractionsPerCrossing, "F");
+    visit("averageInteractionsPerCrossing", &info.averageInteractionsPerCrossing, "F");
+    visit("beamPosX", &info.beamPosX, "F");
+    visit("beamPosY", &info.beamPosY, "F");
+    visit("beamPosZ", &info.beamPosZ, "F");
+    visit("beamPosSigmaX", &info.beamPosSigmaX, "F");
+    visit("beamPosSigmaY", &info.beamPosSigmaY, "F");
+    visit("beamPosSigmaZ", &info.beamPosSigmaZ, "F");
+    visit("beamPosSigmaXY", &info.beamPosSigmaXY, "F");
+    visit("beamTiltXZ", &info.beamTiltXZ, "F");
+    visit("beamTiltYZ", &info.beamTiltYZ, "F");
+    visit("beamStatus", &info.beamStatus, "i");
+}
+
+constexpr const char *eventInfoPrefix = "EventInfo_";
+
 } // namespace
 
-HitsFileWriter::HitsFileWriter(const std::string &path)
+HitsFileWriter::HitsFileWriter(const std::string &path, bool withInput)
     : m_file(TFile::Open(path.c_str(), "RECREATE", "", compression)),
-      m_tile(std::make_unique<TileHitVector_p1>()), m_log("HitsFileWriter ") {
+      m_tile(std::make_unique<TileHitVector_p1>()), m_withInput(withInput),
+      m_log("HitsFileWriter ") {
     if (!m_file || m_file->IsZombie()) {
         throw std::runtime_error("hits file: cannot create " + path);
     }
@@ -45,6 +75,17 @@ HitsFileWriter::HitsFileWriter(const std::string &path)
     }
     m_tileAddress = m_tile.get();
     m_tree->Branch(tileBranch().c_str(), &m_tileAddress, basketSize, splitLevel);
+    if (m_withInput) {
+        m_truth = std::make_unique<McEventCollection_p6>();
+        m_truthAddress = m_truth.get();
+        m_tree->Branch(truthBranch().c_str(), &m_truthAddress, basketSize, splitLevel);
+        eventInfoBranches(m_info, [&](const char *field, auto *address, const char *type) {
+            const std::string name = std::string(eventInfoPrefix) + field;
+            m_tree->Branch(name.c_str(), address, (name + "/" + type).c_str());
+        });
+        m_tree->Branch((std::string(eventInfoPrefix) + "mcEventWeights").c_str(),
+                       &m_info.mcEventWeights);
+    }
 }
 
 HitsFileWriter::~HitsFileWriter() {
@@ -69,7 +110,29 @@ void HitsFileWriter::write(const std::array<const LArHitContainer *, 4> &lar,
     }
     *m_tile = TileHitVector_p1();
     m_tileCnv.transToPers(&tile, m_tile.get(), m_log);
+    if (m_withInput) {
+        throw std::runtime_error("hits file: an event without its truth record");
+    }
     m_tree->Fill();
+}
+
+void HitsFileWriter::write(const std::array<const LArHitContainer *, 4> &lar,
+                           const TileHitVector &tile, const McEventCollection &truth,
+                           const EventInfo &info) {
+    if (!m_withInput) {
+        throw std::runtime_error("hits file: the file has no truth record");
+    }
+    m_withInput = false;
+    try {
+        *m_truth = McEventCollection_p6();
+        m_truthCnv.transToPers(&truth, m_truth.get(), m_log);
+        m_info = info;
+        write(lar, tile);
+    } catch (...) {
+        m_withInput = true;
+        throw;
+    }
+    m_withInput = true;
 }
 
 void HitsFileWriter::close() {
@@ -100,6 +163,18 @@ HitsFileReader::HitsFileReader(const std::string &path)
     if (m_tree->SetBranchAddress(tileBranch().c_str(), &m_tile) < 0) {
         throw std::runtime_error("hits file: " + path + " has no branch " + tileBranch());
     }
+    if (m_tree->GetBranch(truthBranch().c_str()) != nullptr) {
+        m_tree->SetBranchAddress(truthBranch().c_str(), &m_truth);
+        eventInfoBranches(m_info, [&](const char *field, auto *address, const char * /*type*/) {
+            // The address without its type: ROOT would refuse std::uint64_t (unsigned long) for a
+            // ULong64_t leaf (unsigned long long), which has the same layout.
+            m_tree->SetBranchAddress((std::string(eventInfoPrefix) + field).c_str(),
+                                     static_cast<void *>(address));
+        });
+        m_tree->SetBranchAddress((std::string(eventInfoPrefix) + "mcEventWeights").c_str(),
+                                 &m_weights);
+        m_truthCnv.setPileup();
+    }
 }
 
 HitsFileReader::~HitsFileReader() {
@@ -108,7 +183,9 @@ HitsFileReader::~HitsFileReader() {
     for (LArHitContainer_p2 *object : m_lar) {
         delete object; // NOLINT(cppcoreguidelines-owning-memory)
     }
-    delete m_tile; // NOLINT(cppcoreguidelines-owning-memory)
+    delete m_tile;    // NOLINT(cppcoreguidelines-owning-memory)
+    delete m_truth;   // NOLINT(cppcoreguidelines-owning-memory)
+    delete m_weights; // NOLINT(cppcoreguidelines-owning-memory)
 }
 
 std::size_t HitsFileReader::events() const {
@@ -124,6 +201,16 @@ void HitsFileReader::read(std::size_t event, std::array<LArHitContainer, 4> &lar
         m_larCnv.persToTrans(m_lar.at(i), &lar.at(i), m_log);
     }
     m_tileCnv.persToTrans(m_tile, &tile, m_log);
+}
+
+void HitsFileReader::readInput(McEventCollection &truth, EventInfo &info) {
+    if (m_truth == nullptr) {
+        throw std::runtime_error("hits file: the file has no truth record");
+    }
+    truth.clear();
+    m_truthCnv.persToTrans(m_truth, &truth, m_log);
+    info = m_info;
+    info.mcEventWeights = m_weights != nullptr ? *m_weights : std::vector<float>{};
 }
 
 } // namespace lorentzet::io
