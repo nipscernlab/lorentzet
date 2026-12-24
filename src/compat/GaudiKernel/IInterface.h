@@ -3,6 +3,7 @@
 #define LORENTZET_COMPAT_IINTERFACE_H
 
 #include "GaudiKernel/IService.h"
+#include "GaudiKernel/StatusCode.h"
 
 class IInterface {
   public:

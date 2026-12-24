@@ -6,9 +6,11 @@
 //
 // With --beam-effects it applies the beam effects of the reference simulation first (BeamEffects),
 // and with --truth it reads the truth record of a HITS file instead of the generator events. Either
-// way, --vertices prints the position of the first vertex of each event.
+// way, --vertices prints the position of the first vertex of each event, and --particles the
+// barcode, PDG code, status and momentum of each particle of the generator.
 //
-// Usage: lorentzet-read-evnt [--round-trip] [--beam-effects] [--truth] [--vertices] FILE
+// Usage: lorentzet-read-evnt [--round-trip] [--beam-effects] [--truth] [--vertices] [--particles]
+// FILE
 #include <cmath>
 #include <cstddef>
 #include <cstdlib>
@@ -29,6 +31,7 @@
 #include "GeneratorObjectsTPCnv/McEventCollectionCnv_p6.h"
 #include "GeneratorObjectsTPCnv/McEventCollection_p6.h"
 #include "GaudiKernel/ThreadLocalContext.h"
+#include "TruthUtils/MagicNumbers.h"
 #include "lorentzet/input/BeamEffects.h"
 #include "lorentzet/io/EvntFile.h"
 
@@ -39,6 +42,7 @@ struct Options {
     bool beamEffects = false;
     bool truth = false;
     bool vertices = false;
+    bool particles = false;
     std::string file;
 };
 
@@ -53,6 +57,8 @@ Options parse(const std::vector<std::string> &arguments) {
             options.truth = true;
         } else if (argument == "--vertices") {
             options.vertices = true;
+        } else if (argument == "--particles") {
+            options.particles = true;
         } else if (!argument.empty() && argument.front() == '-') {
             throw std::invalid_argument("unknown option " + argument);
         } else if (options.file.empty()) {
@@ -137,25 +143,25 @@ int run(const Options &options) {
             }
             continue;
         }
-        std::size_t vertices = 0;
-        std::size_t particles = 0;
-        std::size_t stable = 0;
-        double stableEnergy = 0;
-        for (const HepMC::GenEvent *genEvent : genEvents) {
-            vertices += genEvent->vertices().size();
-            for (const auto &particle : genEvent->particles()) {
-                ++particles;
-                if (particle->status() == 1) {
-                    ++stable;
-                    stableEnergy += particle->momentum().e();
+        std::cout << "event " << event << ": run " << info.runNumber << ", event "
+                  << info.eventNumber << ", channel " << info.mcChannelNumber << ", "
+                  << genEvents.size() << " generator events, "
+                  << lorentzet::io::describe(lorentzet::io::summarise(genEvents)) << '\n';
+        if (options.particles) {
+            for (const HepMC::GenEvent *genEvent : genEvents) {
+                for (const auto &particle : genEvent->particles()) {
+                    if (HepMC::is_simulation_particle(particle)) {
+                        continue;
+                    }
+                    const auto &momentum = particle->momentum();
+                    std::cout << "particle " << event << ' ' << HepMC::barcode(particle) << ' '
+                              << particle->pdg_id() << ' ' << particle->status() << ' '
+                              << std::setprecision(9) << static_cast<float>(momentum.px()) << ' '
+                              << static_cast<float>(momentum.py()) << ' '
+                              << static_cast<float>(momentum.pz()) << std::defaultfloat << '\n';
                 }
             }
         }
-        std::cout << "event " << event << ": run " << info.runNumber << ", event "
-                  << info.eventNumber << ", channel " << info.mcChannelNumber << ", "
-                  << genEvents.size() << " generator events, " << vertices << " vertices, "
-                  << particles << " particles, " << stable << " stable, energy " << std::fixed
-                  << std::setprecision(3) << stableEnergy << " MeV" << std::defaultfloat << '\n';
         if (options.roundTrip) {
             McEventCollectionCnv_p6 converter;
             converter.setPileup();

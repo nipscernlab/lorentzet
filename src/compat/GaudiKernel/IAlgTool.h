@@ -3,6 +3,7 @@
 #define LORENTZET_COMPAT_IALGTOOL_H
 
 #include "GaudiKernel/INamedInterface.h"
+#include "GaudiKernel/StatusCode.h"
 
 class IAlgTool : virtual public INamedInterface {};
 

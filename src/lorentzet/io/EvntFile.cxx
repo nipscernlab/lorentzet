@@ -1,10 +1,15 @@
 #include "lorentzet/io/EvntFile.h"
 
 #include <array>
+#include <iomanip>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 
+#include "AtlasHepMC/GenEvent.h"
+#include "AtlasHepMC/GenParticle.h"
 #include "TFile.h"
+#include "TruthUtils/MagicNumbers.h"
 #include "TTree.h"
 #include "TTreeFormula.h"
 
@@ -20,6 +25,32 @@ constexpr std::array<const char *, 5> staticFields = {"runNumber", "eventNumber"
 constexpr const char *dynamicPrefix = "xAOD::EventAuxInfo_v3_EventInfoAuxDyn.";
 
 } // namespace
+
+TruthSummary summarise(const McEventCollection &genEvents) {
+    TruthSummary summary;
+    for (const HepMC::GenEvent *genEvent : genEvents) {
+        summary.vertices += genEvent->vertices().size();
+        for (const auto &particle : genEvent->particles()) {
+            ++summary.particles;
+            if (!HepMC::is_simulation_particle(particle)) {
+                ++summary.generator;
+            }
+            if (particle->status() == 1) {
+                ++summary.stable;
+                summary.stableEnergy += particle->momentum().e();
+            }
+        }
+    }
+    return summary;
+}
+
+std::string describe(const TruthSummary &summary) {
+    std::ostringstream text;
+    text << summary.vertices << " vertices, " << summary.particles << " particles ("
+         << summary.generator << " from the generator), " << summary.stable << " stable, energy "
+         << std::fixed << std::setprecision(3) << summary.stableEnergy << " MeV";
+    return text.str();
+}
 
 EvntFileReader::EvntFileReader(const std::string &path, const std::string &collection)
     : m_file(TFile::Open(path.c_str(), "READ")), m_log("EvntFileReader ") {

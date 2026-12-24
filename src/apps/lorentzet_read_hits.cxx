@@ -44,8 +44,16 @@ int main(int argc, char **argv) {
         lorentzet::io::HitsFileReader reader(path);
         std::array<LArHitContainer, 4> lar;
         TileHitVector tile;
+        McEventCollection truth;
+        lorentzet::io::EventInfo info;
         for (std::size_t event = 0; event < reader.events(); ++event) {
             reader.read(event, lar, tile);
+            if (reader.hasInput()) {
+                reader.readInput(truth, info);
+                std::cout << "truth " << event << ": run " << info.runNumber << ", event "
+                          << info.eventNumber << ", channel " << info.mcChannelNumber << ", "
+                          << lorentzet::io::describe(lorentzet::io::summarise(truth)) << '\n';
+            }
             for (std::size_t i = 0; i < lar.size(); ++i) {
                 double energy = 0;
                 for (const LArHit *hit : lar.at(i)) {

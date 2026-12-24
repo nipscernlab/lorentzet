@@ -242,6 +242,62 @@ files=(
     Control/CxxUtils/CxxUtils/AthUnlikelyMacros.h
     Simulation/Tools/AtlasCLHEP_RandomGenerators/AtlasCLHEP_RandomGenerators/dSFMTEngine.h
     Simulation/Tools/AtlasCLHEP_RandomGenerators/src/dSFMTEngine.cxx
+    # The conversion of the generator events into the primary particles of Geant4, as the ISF input
+    # converter of the reference does it: the filters of the generator particles, the patch of the
+    # quasi-stable particles, the preselection of the truth record and the envelopes of the regions.
+    AtlasGeometryCommon/SubDetectorEnvelopes/SubDetectorEnvelopes/IEnvelopeDefSvc.h
+    AtlasGeometryCommon/SubDetectorEnvelopes/SubDetectorEnvelopes/RZPair.h
+    AtlasGeometryCommon/SubDetectorEnvelopes/src/DetDescrDBEnvelopeSvc.cxx
+    AtlasGeometryCommon/SubDetectorEnvelopes/src/DetDescrDBEnvelopeSvc.h
+    DetectorDescription/AtlasDetDescr/AtlasDetDescr/AtlasRegion.h
+    DetectorDescription/AtlasDetDescr/AtlasDetDescr/AtlasRegionHelper.h
+    DetectorDescription/AtlasDetDescr/src/AtlasRegionHelper.cxx
+    Generators/TruthUtils/TruthUtils/AtlasPID.h
+    Generators/TruthUtils/TruthUtils/HepMCHelpers.h
+    Simulation/BeamEffects/src/ZeroLifetimePositioner.cxx
+    Simulation/BeamEffects/src/ZeroLifetimePositioner.h
+    Simulation/G4Sim/MCTruth/MCTruth/PrimaryParticleInformation.h
+    Simulation/G4Sim/MCTruth/src/PrimaryParticleInformation.cxx
+    Simulation/ISF/ISF_Core/ISF_Event/ISF_Event/ISFParticle.h
+    Simulation/ISF/ISF_Core/ISF_Event/ISF_Event/ISFParticle.icc
+    Simulation/ISF/ISF_Core/ISF_Event/ISF_Event/ISFParticleContainer.h
+    Simulation/ISF/ISF_Core/ISF_Event/ISF_Event/ParticleOrder.h
+    Simulation/ISF/ISF_Core/ISF_Event/ISF_Event/ParticleUserInformation.h
+    Simulation/ISF/ISF_Core/ISF_Event/ISF_Event/SimSvcID.h
+    Simulation/ISF/ISF_Core/ISF_Event/ISF_Event/TruthBinding.h
+    Simulation/ISF/ISF_Core/ISF_Event/ISF_Event/TruthBinding.icc
+    Simulation/ISF/ISF_Core/ISF_Event/src/ISFParticle.cxx
+    Simulation/ISF/ISF_Core/ISF_Event/src/ParticleUserInformation.cxx
+    Simulation/ISF/ISF_Core/ISF_Interfaces/ISF_Interfaces/IGenEventFilter.h
+    Simulation/ISF/ISF_Core/ISF_Interfaces/ISF_Interfaces/IGeoIDSvc.h
+    Simulation/ISF/ISF_Core/ISF_Interfaces/ISF_Interfaces/IInputConverter.h
+    Simulation/ISF/ISF_Core/ISF_Services/src/GeoIDSvc.cxx
+    Simulation/ISF/ISF_Core/ISF_Services/src/GeoIDSvc.h
+    Simulation/ISF/ISF_Core/ISF_Services/src/ISFEnvelopeDefSvc.cxx
+    Simulation/ISF/ISF_Core/ISF_Services/src/ISFEnvelopeDefSvc.h
+    Simulation/ISF/ISF_Core/ISF_Services/src/InputConverter.cxx
+    Simulation/ISF/ISF_Core/ISF_Services/src/InputConverter.h
+    Simulation/ISF/ISF_HepMC/ISF_HepMC_Interfaces/ISF_HepMC_Interfaces/IGenParticleFilter.h
+    Simulation/ISF/ISF_HepMC/ISF_HepMC_Tools/src/GenParticleGenericFilter.cxx
+    Simulation/ISF/ISF_HepMC/ISF_HepMC_Tools/src/GenParticleGenericFilter.h
+    Simulation/ISF/ISF_HepMC/ISF_HepMC_Tools/src/GenParticleInteractingFilter.cxx
+    Simulation/ISF/ISF_HepMC/ISF_HepMC_Tools/src/GenParticleInteractingFilter.h
+    Simulation/ISF/ISF_HepMC/ISF_HepMC_Tools/src/GenParticlePositionFilter.cxx
+    Simulation/ISF/ISF_HepMC/ISF_HepMC_Tools/src/GenParticlePositionFilter.h
+    Simulation/ISF/ISF_HepMC/ISF_HepMC_Tools/src/GenParticleSimAcceptList.cxx
+    Simulation/ISF/ISF_HepMC/ISF_HepMC_Tools/src/GenParticleSimAcceptList.h
+    Simulation/ISF/ISF_HepMC/ISF_HepMC_Tools/src/GenParticleSimQuasiStableFilter.cxx
+    Simulation/ISF/ISF_HepMC/ISF_HepMC_Tools/src/GenParticleSimQuasiStableFilter.h
+    Simulation/ISF/ISF_HepMC/ISF_HepMC_Tools/src/TruthPreselectionTool.cxx
+    Simulation/ISF/ISF_HepMC/ISF_HepMC_Tools/src/TruthPreselectionTool.h
+    Simulation/Interfaces/HepMC_Interfaces/HepMC_Interfaces/IZeroLifetimePatcher.h
+    # The particles of the PDG table that Geant4 does not know, added for the quasi-stable particles.
+    Simulation/G4Atlas/G4AtlasInterfaces/G4AtlasInterfaces/IPhysicsConstructor.h
+    Simulation/G4Atlas/G4AtlasInterfaces/G4AtlasInterfaces/IPhysicsOptionTool.h
+    Simulation/G4Extensions/ExtraParticles/src/CustomParticle.cxx
+    Simulation/G4Extensions/ExtraParticles/src/CustomParticle.hh
+    Simulation/G4Extensions/ExtraParticles/src/ExtraParticlesPhysicsTool.cxx
+    Simulation/G4Extensions/ExtraParticles/src/ExtraParticlesPhysicsTool.h
     # Helpers the files above include.
     DetectorDescription/GeoModel/GeoModelUtilities/GeoModelUtilities/GeoExtendedMaterial.h
     DetectorDescription/GeoModel/GeoModelUtilities/GeoModelUtilities/GeoMPVEntry.h

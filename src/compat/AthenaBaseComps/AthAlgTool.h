@@ -23,6 +23,10 @@ class AthAlgTool : public AthMessaging, virtual public IAlgTool {
     const std::string &name() const override {
         return m_name;
     }
+    template <typename T>
+    void declareProperty(const std::string &property, T &member, const std::string & /*doc*/ = "") {
+        lorentzet::athena::declareConfigured(property, member);
+    }
 
   private:
     std::string m_name;

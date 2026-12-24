@@ -1,11 +1,14 @@
-// lorentzet-simulate: simulates single particles in the world of the reference and reports the
-// calorimeter hits of each event (LAr and Tile); with --output it also writes them to a hits file
-// in the classes of the ATLAS HITS files (lorentzet/io/HitsFile.h).
+// lorentzet-simulate: simulates the events of an ATLAS EVNT file (--evnt), as the simulation of the
+// reference reads them (lorentzet/input/EvntInput.h), or single particles from the origin, in the
+// world of the reference, and reports the calorimeter hits of each event (LAr and Tile); with
+// --output it also writes them to a hits file in the classes of the ATLAS HITS files
+// (lorentzet/io/HitsFile.h), with the truth record and the event information of an EVNT input.
 //
-// Usage: lorentzet-simulate [--inputs DIR] [--particle NAME] [--energy GEV] [--eta ETA]
-//                           [--phi PHI] [--events N] [--seed SEED] [--output FILE]
-//   defaults: inputs, pi-, 50 GeV, eta 0.35, phi 0.1, 10 events, seed 1, no hits file
-// The particle starts at the origin. The physics list is FTFP_BERT_ATL, as in the reference; the
+// Usage: lorentzet-simulate [--inputs DIR] [--evnt FILE] [--particle NAME] [--energy GEV]
+//                           [--eta ETA] [--phi PHI] [--events N] [--seed SEED] [--output FILE]
+//   defaults: inputs, no EVNT file, pi-, 50 GeV, eta 0.35, phi 0.1, 10 events (all the events of
+//   an EVNT file), seed 1, no hits file
+// The physics list is FTFP_BERT_ATL with the extra particles, as in the reference; the other
 // physics options, the magnetic field and the fast simulation models of the reference are not yet
 // part of lorentzet.
 #include <cmath>
@@ -23,6 +26,7 @@
 #include "G4ParticleGun.hh"
 #include "G4ParticleTable.hh"
 #include "G4PhysListFactory.hh"
+#include "G4VModularPhysicsList.hh"
 #include "G4RunManager.hh"
 #include "G4UserEventAction.hh"
 #include "G4VUserDetectorConstruction.hh"
@@ -34,6 +38,7 @@
 #include "lorentzet/athena/LArTables.h"
 #include "lorentzet/athena/TileLookupLoader.h"
 #include "lorentzet/geometry/AtlasGeometry.h"
+#include "lorentzet/input/EvntInput.h"
 #include "lorentzet/io/HitsFile.h"
 #include "lorentzet/simulation/LArHitsCollector.h"
 #include "lorentzet/simulation/TileHitsCollector.h"
@@ -42,11 +47,12 @@ namespace {
 
 struct Options {
     std::string inputs = "inputs";
+    std::string evnt;
     std::string particle = "pi-";
     double energy = 50. * CLHEP::GeV;
     double eta = 0.35;
     double phi = 0.1;
-    int events = 10;
+    int events = -1;
     long seed = 1;
     std::string output;
 };
@@ -61,6 +67,8 @@ Options parse(const std::vector<std::string> &arguments) {
         const std::string &value = arguments[++i];
         if (argument == "--inputs") {
             options.inputs = value;
+        } else if (argument == "--evnt") {
+            options.evnt = value;
         } else if (argument == "--particle") {
             options.particle = value;
         } else if (argument == "--energy") {
@@ -145,11 +153,36 @@ class ParticleGun : public G4VUserPrimaryGeneratorAction {
     lorentzet::simulation::TileHitsCollector &m_tile;
 };
 
+// Takes the primary particles of each event from the EVNT file and opens the hit collections, as
+// ParticleGun does; the event information must exist before the input converter fills the event.
+class EvntPrimaries : public G4VUserPrimaryGeneratorAction {
+  public:
+    EvntPrimaries(lorentzet::input::EvntInput &input, std::shared_ptr<HitCollectionMap> collections,
+                  lorentzet::simulation::LArHitsCollector &lar,
+                  lorentzet::simulation::TileHitsCollector &tile)
+        : m_input(input), m_collections(std::move(collections)), m_lar(lar), m_tile(tile) {}
+
+    void GeneratePrimaries(G4Event *event) override {
+        m_lar.beginEvent();
+        m_tile.beginEvent();
+        // The event owns its user information and deletes it with the event.
+        event->SetUserInformation(new AtlasG4EventUserInfo(m_collections));
+        m_input.generate(static_cast<std::size_t>(event->GetEventID()), *event);
+    }
+
+  private:
+    lorentzet::input::EvntInput &m_input;
+    std::shared_ptr<HitCollectionMap> m_collections;
+    lorentzet::simulation::LArHitsCollector &m_lar;
+    lorentzet::simulation::TileHitsCollector &m_tile;
+};
+
 class EventAction : public G4UserEventAction {
   public:
     EventAction(lorentzet::simulation::LArHitsCollector &lar,
-                lorentzet::simulation::TileHitsCollector &tile, lorentzet::io::HitsFileWriter *file)
-        : m_lar(lar), m_tile(tile), m_file(file) {}
+                lorentzet::simulation::TileHitsCollector &tile, lorentzet::io::HitsFileWriter *file,
+                lorentzet::input::EvntInput *input)
+        : m_lar(lar), m_tile(tile), m_file(file), m_input(input) {}
 
     void EndOfEventAction(const G4Event *event) override {
         const auto containers = m_lar.endEvent();
@@ -171,7 +204,12 @@ class EventAction : public G4UserEventAction {
         }
         std::cout << "event " << event->GetEventID() << ": " << hits.size() << " Tile hits, energy "
                   << energy / CLHEP::MeV << " MeV\n";
-        if (m_file != nullptr) {
+        if (m_input != nullptr) {
+            m_input->finish();
+        }
+        if (m_file != nullptr && m_input != nullptr) {
+            m_file->write(containers, hits, m_input->truth(), m_input->eventInfo());
+        } else if (m_file != nullptr) {
             m_file->write(containers, hits);
         }
     }
@@ -180,6 +218,7 @@ class EventAction : public G4UserEventAction {
     lorentzet::simulation::LArHitsCollector &m_lar;
     lorentzet::simulation::TileHitsCollector &m_tile;
     lorentzet::io::HitsFileWriter *m_file;
+    lorentzet::input::EvntInput *m_input;
 };
 
 } // namespace
@@ -197,19 +236,35 @@ int main(int argc, char **argv) {
         auto collections = std::make_shared<HitCollectionMap>();
         lorentzet::simulation::LArHitsCollector lar(collections);
         lorentzet::simulation::TileHitsCollector tile(collections);
+        std::unique_ptr<lorentzet::input::EvntInput> input;
+        if (!options.evnt.empty()) {
+            input = std::make_unique<lorentzet::input::EvntInput>(options.evnt, options.inputs);
+        }
         std::unique_ptr<lorentzet::io::HitsFileWriter> file;
         if (!options.output.empty()) {
-            file = std::make_unique<lorentzet::io::HitsFileWriter>(options.output);
+            file =
+                std::make_unique<lorentzet::io::HitsFileWriter>(options.output, input != nullptr);
+        }
+        int events = options.events;
+        if (events < 0) {
+            events = input ? static_cast<int>(input->events()) : 10;
         }
 
         auto *runManager = new G4RunManager();
         runManager->SetUserInitialization(new DetectorConstruction(geometry, lar, tile));
         G4PhysListFactory factory;
-        runManager->SetUserInitialization(factory.GetReferencePhysList("FTFP_BERT_ATL"));
-        runManager->SetUserAction(new ParticleGun(options, collections, lar, tile));
-        runManager->SetUserAction(new EventAction(lar, tile, file.get()));
+        G4VModularPhysicsList *physics = factory.GetReferencePhysList("FTFP_BERT_ATL");
+        // The physics list owns the constructor of the extra particles.
+        physics->RegisterPhysics(lorentzet::input::makeExtraParticlesPhysics(options.inputs));
+        runManager->SetUserInitialization(physics);
+        if (input) {
+            runManager->SetUserAction(new EvntPrimaries(*input, collections, lar, tile));
+        } else {
+            runManager->SetUserAction(new ParticleGun(options, collections, lar, tile));
+        }
+        runManager->SetUserAction(new EventAction(lar, tile, file.get(), input.get()));
         runManager->Initialize();
-        runManager->BeamOn(options.events);
+        runManager->BeamOn(events);
         if (file) {
             file->close();
         }

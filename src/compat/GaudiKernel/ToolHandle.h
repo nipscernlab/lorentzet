@@ -12,17 +12,72 @@
 
 #include "AthenaBaseComps/AthService.h"
 
-template <typename T> class ToolHandleArray {
+template <typename T> class ToolHandle {
   public:
-    using iterator = typename std::vector<T *>::const_iterator;
-
+    explicit ToolHandle(T *tool = nullptr) : m_tool(tool) {}
+    // A handle declared as a member takes the tool configured for its property, a pointer to the
+    // interface.
     template <typename Owner>
-    ToolHandleArray(Owner * /*owner*/, const std::string &property,
-                    std::initializer_list<std::string> /*defaults*/) {
+    ToolHandle(Owner * /*owner*/, const std::string &property, const std::string & /*type*/,
+               const std::string & /*doc*/ = "")
+        : m_tool(nullptr) {
         const auto &configured = lorentzet::athena::configuredProperties();
         const auto found = configured.find(property);
         if (found != configured.end()) {
-            m_tools = std::any_cast<std::vector<T *>>(found->second);
+            m_tool = std::any_cast<T *>(found->second);
+        }
+    }
+    T *get() const {
+        return m_tool;
+    }
+    T *operator->() const {
+        return m_tool;
+    }
+    T &operator*() const {
+        return *m_tool;
+    }
+    explicit operator bool() const {
+        return m_tool != nullptr;
+    }
+    bool empty() const {
+        return m_tool == nullptr;
+    }
+    StatusCode retrieve() const {
+        return m_tool != nullptr ? StatusCode::SUCCESS : StatusCode::FAILURE;
+    }
+    std::string typeAndName() const {
+        return m_tool != nullptr ? m_tool->name() : std::string();
+    }
+    std::string name() const {
+        return typeAndName();
+    }
+
+  private:
+    T *m_tool;
+};
+
+template <typename T> class ToolHandleArray {
+  public:
+    using iterator = typename std::vector<ToolHandle<T>>::const_iterator;
+
+    // The old form, a member declared later with declareProperty.
+    template <typename Owner> explicit ToolHandleArray(Owner * /*owner*/) {}
+    template <typename Owner>
+    ToolHandleArray(Owner * /*owner*/, const std::string &property,
+                    std::initializer_list<std::string> /*defaults*/,
+                    const std::string & /*doc*/ = "") {
+        const auto &configured = lorentzet::athena::configuredProperties();
+        const auto found = configured.find(property);
+        if (found != configured.end()) {
+            assign(found->second);
+        }
+    }
+
+    // Takes the tools configured for the property, a std::vector of pointers to the interface.
+    void assign(const std::any &tools) {
+        m_tools.clear();
+        for (T *tool : std::any_cast<std::vector<T *>>(tools)) {
+            m_tools.emplace_back(tool);
         }
     }
 
@@ -43,7 +98,7 @@ template <typename T> class ToolHandleArray {
     }
 
   private:
-    std::vector<T *> m_tools;
+    std::vector<ToolHandle<T>> m_tools;
 };
 
 #endif
