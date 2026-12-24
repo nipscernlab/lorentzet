@@ -34,8 +34,8 @@ geometry is not stored in this repository. It is read from the public geometry d
 ## Inputs
 
 Seven scripts produce the inputs of the simulation in `inputs/`, which git ignores. They run
-Athena 25.0.62, or AthGeneration 23.6.69 for the event generation, from CVMFS inside the AlmaLinux 9
-container of ATLAS, with `apptainer`, and need no CERN account.
+Athena 25.0.62 from CVMFS inside the AlmaLinux 9 container of ATLAS, or AthGeneration 21.6.65 inside
+the CentOS 7 one for the event generation, with `apptainer`, and need no CERN account.
 
 ```bash
 scripts/dump_geometry.sh        # the geometry database ATLAS-P2-RUN4-05-00-00, with the PLR
@@ -166,7 +166,9 @@ event generation, all of them unless `--events` says otherwise, with the Athena 
 reference runs between the EVNT and Geant4: the beam effects (`BeamEffectsAlg`, which moves each
 event to a vertex drawn from the beam spot of the reference, with the random numbers that Athena
 draws), the patch of the quasi-stable particles, the filters of the input converter and the
-converter of ISF, which hands the particles and their predefined decays to Geant4.
+converter of ISF, which hands the particles and their predefined decays to Geant4. The EVNT files
+of AthGeneration 21.6 hold their events in `McEventCollection_p5` and `EventInfo_p4`, which it
+reads with the converters of Athena 25.0.62, as the reference does.
 
 The hits file then also holds, in each entry, the truth record of the event in the branch
 `McEventCollection_p6_TruthEvent`, the class and the name of the ATLAS HITS files, and the event

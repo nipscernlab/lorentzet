@@ -4,6 +4,7 @@
 #ifndef LORENTZET_IO_HITSDICT_H
 #define LORENTZET_IO_HITSDICT_H
 
+#include "GeneratorObjectsTPCnv/McEventCollection_p5.h"
 #include "GeneratorObjectsTPCnv/McEventCollection_p6.h"
 #include "LArSimEventTPCnv/LArHitContainer_p2.h"
 #include "TileSimEventTPCnv/TileHitVector_p1.h"
