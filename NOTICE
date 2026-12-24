@@ -33,3 +33,11 @@ compressor of CxxUtils. src/compat/AthenaPoolCnvSvc/T_AthenaPoolTPConverter.h
 repeats the conversion functions of T_AtlasHitsVectorCnv of TPTools, and
 expand_energies and expand_times in scripts/read_hits.py write in Python the
 unpacking of Compressor::expandToFloat and Compressor::expandFromUStoFloat.
+
+The reading of EVNT files uses, unpatched, the persistent classes and the
+converter of the generator events (GeneratorObjectsTPCnv), the beam effects
+(BeamEffects), the random number wrapper of AthenaKernel with the CRC and hash
+functions of CxxUtils and the dSFMT engine of AtlasCLHEP_RandomGenerators, the
+envelope and region services, the input filters and converter of ISF and the
+extra particles of ExtraParticles, each listed in scripts/import_athena.sh.
+scripts/read_hits.py repeats SIM_BARCODE_THRESHOLD of TruthUtils.

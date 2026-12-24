@@ -17,11 +17,14 @@ scripts/export_lar_alignment.sh # inputs/lar_alignment.txt
 scripts/export_emec_data.sh     # inputs/emec_data.txt
 scripts/export_tile_lookup.sh   # inputs/tile_lookup.txt
 scripts/export_lar_tables.sh    # inputs/lar_cells.txt and inputs/lar_geometry.txt
+scripts/export_simulation_input.sh # inputs/extra_particles.txt, the accept list, inputs/envelopes.txt
+scripts/generate_evnt.sh 3 3    # inputs/epos900311_3.EVNT.root
 scripts/build.sh                # build/
 scripts/test_geometry.sh        # compares with the log of the reference
 scripts/test_lar.sh             # LAr hits
 scripts/test_tile.sh            # Tile hits
 scripts/test_hits_file.sh       # hits file
+scripts/test_evnt.sh            # EVNT input, against Athena on the same events
 ```
 
 `scripts/check.sh` runs the same steps and every other check; CI runs it on each pull request, on a
@@ -32,11 +35,17 @@ GitHub runner, so the recipe is exercised from scratch outside CERN every time.
 Athena 25.0.62, tag s4676: `Sim_tf.py` with `FullG4MT_QS`, geometry `ATLAS-P2-RUN4-05-00-00`,
 conditions `OFLCOND-MC21-SDR-RUN4-05`, `preInclude Campaigns.MC23PhaseIISimulation`,
 `postInclude PyJobTransforms.UseFrontier`, `preExec flags.IOVDb.UseCREST=False`, run 350000.
+`scripts/simulate_athena.sh` runs it on any EVNT file.
+
+Its input is minimum bias of EPOS LHC at 14 TeV, the job option of dataset 900311, generated with
+`Gen_tf.py` of AthGeneration 23.6.69 and seed 3 (`scripts/generate_evnt.sh`). That EVNT file was
+made with these public tools too, so the whole chain from the generator to the HITS file of the
+reference can be redone outside the collaboration.
 
 ## Decisions, in the order of the build
 
 Each entry says what lorentzet does, why, and where in Athena the answer comes from. The numbers
-D1 to D31 are stable, so that commits and issues can refer to them.
+D1 to D42 are stable, so that commits and issues can refer to them.
 
 ### Inputs
 
@@ -207,12 +216,81 @@ D1 to D31 are stable, so that commits and issues can refer to them.
   flushed every 10 events. The trees that only Athena reads (`##Params`, `##Links`,
   `POOLContainer`, `POOLContainerForm`, `POOLCollectionTree`, `MetaData`) are not written, since
   opening the file in Athena is not an aim of lorentzet (issue #7).
-- D31. **Only the calorimeter collections are written for now.** In Athena the event information
-  (`EventInfo`) and the truth record (`TruthEvent`) of the HITS file come from the input EVNT, so
-  they come with the reading of EVNT (issue #8); until then entry N is the N-th event of the
-  particle gun. The other collections of the reference file are of other detectors (ITk, HGTD, PLR,
-  muon chambers), of track records at the calorimeter and muon system boundaries
-  (`CaloEntryLayer`, `MuonEntryLayer`, `MuonExitLayer`) or of truth jets.
+- D31. **Only the calorimeter collections and, from an EVNT file, the input of the event are
+  written.** In Athena the event information (`EventInfo`) and the truth record (`TruthEvent`) of
+  the HITS file come from the input EVNT, so a run of the particle gun has neither (D40). The other
+  collections of the reference file are of other detectors (ITk, HGTD, PLR, muon chambers), of
+  track records at the calorimeter and muon system boundaries (`CaloEntryLayer`, `MuonEntryLayer`,
+  `MuonExitLayer`) or of truth jets.
+
+### EVNT input
+
+- D32. **The EVNT file is generated with the public generator setup of ATLAS.** `Gen_tf.py` of
+  AthGeneration 23.6.69, with the job option of dataset 900311 from the `MCJobOptions` area of
+  CVMFS (`scripts/generate_evnt.sh`). The job option uses `GeV` without importing it, which 23.6
+  no longer allows, so the script prepends the import to a copy; the rest is the file on CVMFS. The
+  file of seed 3 holds the same events as the EVNT file that the reference simulated, event by
+  event; the bytes of the two files differ, which changes nothing that is read.
+- D33. **The generator events are read with the Athena converter, unpatched.**
+  `McEventCollectionCnv_p6` of `GeneratorObjectsTPCnv` turns `McEventCollection_p6` into HepMC3
+  events, with HepMC3 3.3.1 and HepPDT 2.06.01 of the LCG release of Athena. The ROOT dictionary is
+  made with `HEPMC3` defined, as Athena makes it, or the checksum of `GenEvent_p6` is not that of
+  the files (523694915). The converter runs in its pile-up mode, which allocates the events with
+  `new` instead of the `DataPool` of Athena, so that the collection owns them; the events are the
+  same. Writing an event back with the same converter gives the same particles and vertices
+  (`lorentzet-read-evnt --round-trip`), except the masses of massless particles, which the
+  converter keeps in single precision.
+- D34. **The event information is read without Athena and set as the simulation sets it.** The
+  static members of `xAOD::EventAuxInfo_v3` are read through the streamer information of the file
+  (`TTreeFormula`), the dynamic ones from their branches. The run number, lumiblock and time stamp
+  become 350000, 1 and 1, and the beam spot fields those of D35, as the HITS file of the reference
+  holds them; the event number, the channel number and the generator weights stay those of the
+  EVNT file.
+- D35. **The beam effects are the Athena tools, with the beam spot and the random numbers of the
+  reference.** `BeamEffectsAlg` runs `GenEventValidityChecker` and `GenEventVertexPositioner` with
+  `VertexBeamCondPositioner` (simple time smearing, width 0.175 ns), configured as in the reference
+  and unpatched. The beam spot is that of `/Indet/Beampos` in `OFLCOND-MC21-SDR-RUN4-05` for run
+  350000: centre at the origin, widths 0.012, 0.012 and 50 mm, no tilt. lorentzet keeps these
+  numbers in `src/lorentzet/input/BeamEffects.cxx`, as the reference prints them in its log, and
+  `scripts/test_evnt.sh` checks them on every pull request against Athena reading the conditions
+  through the public Frontier servers. The random numbers come from the dSFMT engine of
+  AthenaExternals, seeded as `RNGWrapper::setSeed` of AthenaKernel seeds it for MC21 (from the
+  tool name, the event number and the run number), so each event gets the vertex of the reference.
+- D36. **The truth record is taken as `ISF_SimKernelMT` takes it.** A shadow copy of the event gets
+  the patch of the quasi-stable particles (`ZeroLifetimePositioner`); `TruthPreselectionTool`, with
+  the filters of D37 and `GenParticleSimQuasiStableFilter`, selects the truth record from it; the
+  converter takes the predefined decays from the shadow copy, and the patch is removed from the
+  truth record after Geant4.
+- D37. **The filters and the converter of ISF are the Athena code, configured as in the
+  reference.** `ISF_InputConverter` keeps the quasi-stable particles, uses the shadow event and
+  does not take the generated mass. Its filters are the accept lists `G4particle_acceptlist.txt`
+  and that of the extra particles, the position filter over the regions 1 to 5 of the envelopes,
+  the eta filter to |eta| 6 within a radius of 30 mm and `GenParticleInteractingFilter`. The
+  particles that pass go to Geant4 through `ISF_to_G4Event`, with the masses of Geant4, as there.
+- D38. **The envelopes come from the configuration of Athena.** The geometry database has no
+  envelope tables, so `EnvelopeDefSvcCfg` of the reference uses its Python fallback;
+  `scripts/export_simulation_input.sh` writes those values to `inputs/envelopes.txt`, the same as in
+  the configuration of the reference job.
+- D39. **The extra particles of the reference are added to Geant4 in every run.**
+  `ExtraParticlesPhysicsTool` of Athena, with the 522 particles that `PDGHelpers` of Athena lists
+  for the reference, exported by `scripts/export_simulation_input.sh` with their accept list, the
+  same as in the reference job. The quasi-stable particles need them. The other physics options of
+  the reference are still to come.
+- D40. **The hits file of an EVNT run holds the input of each event.** The truth record in
+  `McEventCollection_p6_TruthEvent`, written by the Athena converter and split as the hits (D29),
+  with the classes, versions and checksums of the Athena file. The event information in plain
+  branches `EventInfo_<field>`, one per field of D34, instead of the `xAOD::EventInfo` classes, so
+  that uproot reads it. The names of the generator weights, which Athena keeps in the metadata of
+  the file, are not written.
+- D41. **The truth record holds the particles of the generator only.** In Athena the truth
+  strategy `MC15aPlus` also adds particles of the simulation (barcodes above 200000); those come
+  later ([issue #21](https://github.com/nipscernlab/lorentzet/issues/21)). The truth jets and the
+  `TruthPreselection` and `TruthPileupParticles` collections are not written.
+- D42. **CI checks the input against Athena on the same events** (decision of the maintainer for
+  issue #8). `scripts/check.sh` generates `inputs/epos900311_3.EVNT.root`, 3 events of seed 3, and
+  `scripts/test_evnt.sh` simulates them with Athena (`scripts/simulate_athena.sh`, about 5 minutes
+  and 3 GB) and with lorentzet, and requires the same event information, first vertex and generator
+  particles, and the same class layouts.
 
 ## Known differences and open checks
 
@@ -223,12 +301,18 @@ D1 to D31 are stable, so that commits and issues can refer to them.
   that the reference has them too is an inference, since its log runs no overlap check.
 - **Not yet built:** the physics options of the reference, the magnetic field, the fast simulation
   models of `BeampipeFwdCut` and of the FCal frozen showers (their shower libraries are public, in
-  `GroupData/LArG4ShowerLibData/MC23_v2` on `atlas.cern.ch`), the reading of EVNT with the event
-  information and truth record of the hits file
-  ([issues](https://github.com/nipscernlab/lorentzet/issues)). Until the frozen showers exist, the
-  FCAL hits are those of the full Geant4 shower.
+  `GroupData/LArG4ShowerLibData/MC23_v2` on `atlas.cern.ch`), and the particles of the simulation
+  in the truth record ([issues](https://github.com/nipscernlab/lorentzet/issues)). Until the frozen
+  showers exist, the FCAL hits are those of the full Geant4 shower.
+- **More hits than the reference:** on the first 3 events of the reference input lorentzet leaves 2
+  to 4 times as many hits as the reference, with similar energies, and 10 to 40% of its hits come
+  later than 150 ns. The missing magnetic field and physics options (among them the neutron time
+  cut of 150 ns) are the likely causes, not yet checked; the validation against the reference
+  ([issue #9](https://github.com/nipscernlab/lorentzet/issues/9)) measures it.
+- **Generator weight names** are not written (D40).
 
-- **Random numbers** differ from Athena, so the hits are compared in distribution, never event by
-  event.
+- **Random numbers:** the beam effects draw the random numbers of Athena (D35), so each event has
+  the vertex of the reference; Geant4 draws its own, so the hits are compared in distribution, never
+  event by event.
 
 When an entry here changes, the pull request that changes it updates this document.

@@ -19,9 +19,11 @@ and CI checks each of them with no credentials on every pull request.
 
 The repository builds the Geant4 world of the reference, with its alignment, volume names, regions
 and production cuts, produces the LAr and Tile hits with the sensitive detectors of Athena and
-writes them in the classes of the ATLAS HITS files. The physics options and magnetic field of the
-reference, its fast simulation and the reading of EVNT are still to come. Work is planned and
-tracked in the [issues](https://github.com/nipscernlab/lorentzet/issues).
+writes them in the classes of the ATLAS HITS files. It simulates the events of an ATLAS EVNT file
+as the reference does, up to the Geant4 primaries, and records the event information and the
+generator particles as Athena does. The physics options and magnetic field of the reference and its
+fast simulation are still to come. Work is planned and tracked in the
+[issues](https://github.com/nipscernlab/lorentzet/issues).
 
 ## Reference
 
@@ -31,9 +33,9 @@ geometry is not stored in this repository. It is read from the public geometry d
 
 ## Inputs
 
-Five scripts produce the inputs of the simulation in `inputs/`, which git ignores. They run Athena
-25.0.62 from CVMFS inside the AlmaLinux 9 container of ATLAS, with `apptainer`, and need no CERN
-account.
+Seven scripts produce the inputs of the simulation in `inputs/`, which git ignores. They run
+Athena 25.0.62, or AthGeneration 23.6.69 for the event generation, from CVMFS inside the AlmaLinux 9
+container of ATLAS, with `apptainer`, and need no CERN account.
 
 ```bash
 scripts/dump_geometry.sh        # the geometry database ATLAS-P2-RUN4-05-00-00, with the PLR
@@ -41,6 +43,8 @@ scripts/export_lar_alignment.sh # the LAr alignment of the reference
 scripts/export_emec_data.sh     # the parameters of the EMEC wheels
 scripts/export_tile_lookup.sh   # the Tile lookup and the Tile PMT identifiers
 scripts/export_lar_tables.sh    # the LAr cell identifiers and the LAr data of the calculators
+scripts/export_simulation_input.sh # the extra particles and the envelopes of the input filters
+scripts/generate_evnt.sh 3 3    # an EVNT file of 3 minimum bias events of EPOS LHC, seed 3
 ```
 
 The database keeps the 16 EMEC wheel shapes only by name; Athena builds them from parameters of the
@@ -144,10 +148,33 @@ it the classes.
 A LAr hit holds the `CaloCell_ID` hash of its cell, stored as the difference from the previous hit,
 its energy in MeV packed to 18 bits and its time in ns packed to 16 bits, as Athena packs them.
 `scripts/read_hits.py` shows how to unpack them in Python. A Tile hit holds the identifier of its
-PMT and its energies and times. The truth record and the event information of the ATLAS files will
-come with the reading of EVNT; until then entry N is the N-th event of the particle gun.
+PMT and its energies and times. In a run of the particle gun entry N is the N-th event of the gun;
+in a run of an EVNT file each entry also holds the input of the event (next section).
 `scripts/test_hits_file.sh` checks the layout, that the Athena converters read back the hits written
 and that uproot reads the same hits.
+
+## Events of an EVNT file
+
+```bash
+scripts/run.sh build/lorentzet-simulate --evnt inputs/epos900311_3.EVNT.root --output mb.HITS.root
+scripts/run.sh build/lorentzet-read-evnt inputs/epos900311_3.EVNT.root   # the generator events
+scripts/run_python.sh python scripts/read_hits.py --truth mb.HITS.root   # the input, with uproot
+```
+
+With `--evnt`, `lorentzet-simulate` simulates the generator events of an EVNT file of the ATLAS
+event generation, all of them unless `--events` says otherwise, with the Athena code that the
+reference runs between the EVNT and Geant4: the beam effects (`BeamEffectsAlg`, which moves each
+event to a vertex drawn from the beam spot of the reference, with the random numbers that Athena
+draws), the patch of the quasi-stable particles, the filters of the input converter and the
+converter of ISF, which hands the particles and their predefined decays to Geant4.
+
+The hits file then also holds, in each entry, the truth record of the event in the branch
+`McEventCollection_p6_TruthEvent`, the class and the name of the ATLAS HITS files, and the event
+information in plain branches named `EventInfo_<field>` after the members of `xAOD::EventInfo`. The
+truth record holds the particles of the generator; the particles that the simulation adds to it in
+Athena are still to come ([issue #21](https://github.com/nipscernlab/lorentzet/issues/21)).
+`scripts/test_evnt.sh` simulates the same events with Athena and checks that the event information,
+the vertex of each event and every particle of the generator are the same, line by line.
 
 ## Contributing
 

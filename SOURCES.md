@@ -16,14 +16,17 @@ that answers an anonymous request.
 | AlmaLinux 9 container of ATLAS | cvmfs | `/cvmfs/atlas.cern.ch/repo/containers/fs/singularity/x86_64-almalinux9` | Building and running |
 | ATLAS setup scripts | cvmfs | `/cvmfs/atlas.cern.ch/repo/ATLASLocalRootBase` | Setting up the Athena release |
 | Athena 25.0.62 | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/Athena/25.0.62` | The reference simulation and the geometry dump |
-| AthenaExternals 25.0.62 | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/AthenaExternals/25.0.62` | GeoModel, as Athena 25.0.62 uses it |
+| AthenaExternals 25.0.62 | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/AthenaExternals/25.0.62` | GeoModel and the dSFMT random engine, as Athena 25.0.62 uses them |
+| Particle data table of AthenaExternals 25.0.62 | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/AthenaExternals/25.0.62/InstallArea/x86_64-el9-gcc14-opt/share/PDGTABLE.MeV` | The particle properties of the input filters, through `DATAPATH` |
+| AthGeneration 23.6.69 | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/23.6/AthGeneration/23.6.69` | `Gen_tf.py` and EPOS LHC, which make the EVNT file (`scripts/generate_evnt.sh`) |
+| Job option of dataset 900311 | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/Generators/MCJobOptions/900xxx/900311` | The minimum bias of EPOS LHC at 14 TeV of the reference input |
 | Geant4 10.6.patch03.atlasmt15 | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/Geant4/share/geant4.10.6.patch03.atlasmt15` | Geant4, as Athena 25.0.62 uses it |
 | Athena source code, release 25.0.62 | url | `https://gitlab.cern.ch/atlas/athena/-/tree/release/25.0.62` | Configuration taken from Athena, and the code of `third_party/athena`, which `scripts/import_athena.sh` downloads file by file |
 | Athena licence | url | `https://gitlab.cern.ch/atlas/athena/-/raw/release/25.0.62/LICENSE` | The licence of code taken from Athena |
-| ATLAS conditions and geometry databases, through Frontier | url | `http://atlasfrontier-ai.cern.ch:8000/atlr/Frontier` | Conditions and the geometry database `ATLASDD` (the EMEC wheel parameters), read by the scripts that produce `inputs/`; Athena 25.0.62 has no local copy of `ATLASDD` in its data path, so it reads it through Frontier |
+| ATLAS conditions and geometry databases, through Frontier | url | `http://atlasfrontier-ai.cern.ch:8000/atlr/Frontier` | Conditions and the geometry database `ATLASDD` (the EMEC wheel parameters), read by the scripts that produce `inputs/`; Athena 25.0.62 has no local copy of `ATLASDD` in its data path, so it reads it through Frontier. The beam spot of the reference, `/Indet/Beampos`, read by `scripts/simulate_athena.sh` |
 | LAr alignment of the reference | cvmfs | `/cvmfs/atlas-condb.cern.ch/repo/conditions/cond09/cond09_mc.000114.gen.COND/cond09_mc.000114.gen.COND._0003.pool.root` | `scripts/export_lar_alignment.sh` (`/LAR/Align`, tag `LARAlign-IOVDEP-01`, run 350000) |
 | GCC 14.2.0 | cvmfs | `/cvmfs/sft.cern.ch/lcg/releases/gcc/14.2.0-2f0a0/x86_64-el9` | The compiler, as Athena 25.0.62 sets it up |
-| LCG release of Athena 25.0.62 | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/sw/lcg/releases/LCG_109a_ATLAS_5` | CLHEP, Eigen, Boost, XercesC and ROOT, as Athena 25.0.62 uses them |
+| LCG release of Athena 25.0.62 | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/sw/lcg/releases/LCG_109a_ATLAS_5` | CLHEP, Eigen, Boost, XercesC, ROOT, HepMC3 and HepPDT, as Athena 25.0.62 uses them |
 | Clang 22.1.5 | cvmfs | `/cvmfs/sft.cern.ch/lcg/releases/clang/22.1.5-9c029/x86_64-el9` | `clang-format` and `clang-tidy` |
 | Tile attenuation lengths | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/Athena/25.0.62/InstallArea/x86_64-el9-gcc14-opt/share/TileAttenuation.dat` | The Tile calculator, through `DATAPATH` |
 | LAr EMB current and eta maps | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/atlas/offline/ReleaseData/v20/LArG4Barrel` | The EMB calculators, through `ATLASCALDATA` |
