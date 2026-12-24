@@ -4,13 +4,18 @@
 // the same converter, reads it again and checks that the particles and vertices come back (issue
 // #8).
 //
-// Usage: lorentzet-read-evnt [--round-trip] FILE
+// With --beam-effects it applies the beam effects of the reference simulation first (BeamEffects),
+// and with --truth it reads the truth record of a HITS file instead of the generator events. Either
+// way, --vertices prints the position of the first vertex of each event.
+//
+// Usage: lorentzet-read-evnt [--round-trip] [--beam-effects] [--truth] [--vertices] FILE
 #include <cmath>
 #include <cstddef>
 #include <cstdlib>
 #include <exception>
 #include <iomanip>
 #include <iostream>
+#include <memory>
 #include <span>
 #include <stdexcept>
 #include <string>
@@ -23,12 +28,17 @@
 #include "GeneratorObjects/McEventCollection.h"
 #include "GeneratorObjectsTPCnv/McEventCollectionCnv_p6.h"
 #include "GeneratorObjectsTPCnv/McEventCollection_p6.h"
+#include "GaudiKernel/ThreadLocalContext.h"
+#include "lorentzet/input/BeamEffects.h"
 #include "lorentzet/io/EvntFile.h"
 
 namespace {
 
 struct Options {
     bool roundTrip = false;
+    bool beamEffects = false;
+    bool truth = false;
+    bool vertices = false;
     std::string file;
 };
 
@@ -37,6 +47,12 @@ Options parse(const std::vector<std::string> &arguments) {
     for (const std::string &argument : arguments) {
         if (argument == "--round-trip") {
             options.roundTrip = true;
+        } else if (argument == "--beam-effects") {
+            options.beamEffects = true;
+        } else if (argument == "--truth") {
+            options.truth = true;
+        } else if (argument == "--vertices") {
+            options.vertices = true;
         } else if (!argument.empty() && argument.front() == '-') {
             throw std::invalid_argument("unknown option " + argument);
         } else if (options.file.empty()) {
@@ -93,13 +109,34 @@ bool same(const McEventCollection &first, const McEventCollection &second) {
 }
 
 int run(const Options &options) {
-    lorentzet::io::EvntFileReader reader(options.file);
+    lorentzet::io::EvntFileReader reader(options.file, options.truth ? "TruthEvent" : "GEN_EVENT");
+    std::unique_ptr<lorentzet::input::BeamEffects> beamEffects;
+    if (options.beamEffects) {
+        lorentzet::input::setReferenceBeamSpot();
+        beamEffects = std::make_unique<lorentzet::input::BeamEffects>();
+    }
     McEventCollection genEvents;
     lorentzet::io::EventInfo info;
     MsgStream log("lorentzet-read-evnt ");
     std::size_t failed = 0;
     for (std::size_t event = 0; event < reader.events(); ++event) {
         reader.read(event, genEvents, info);
+        if (beamEffects) {
+            lorentzet::athena::setCurrentEvent(event, lorentzet::input::referenceRunNumber,
+                                               info.eventNumber);
+            beamEffects->apply(genEvents);
+        }
+        if (options.vertices) {
+            for (const HepMC::GenEvent *genEvent : genEvents) {
+                if (!genEvent->vertices().empty()) {
+                    const auto &position = genEvent->vertices().front()->position();
+                    std::cout << "event " << event << ": first vertex " << std::setprecision(9)
+                              << position.x() << ' ' << position.y() << ' ' << position.z() << ' '
+                              << position.t() << std::defaultfloat << '\n';
+                }
+            }
+            continue;
+        }
         std::size_t vertices = 0;
         std::size_t particles = 0;
         std::size_t stable = 0;
@@ -127,7 +164,7 @@ int run(const Options &options) {
             McEventCollection again;
             converter.persToTrans(&persistent, &again, log);
             if (!same(genEvents, again)) {
-                std::cout << "event " << event << ": the round trip changes the event\n";
+                std::cout << "event " << event << ": the round trip differs from the file\n";
                 ++failed;
             }
         }

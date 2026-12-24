@@ -39,7 +39,9 @@ struct EventInfo {
 
 class EvntFileReader {
   public:
-    explicit EvntFileReader(const std::string &path);
+    // Reads the generator events of the collection with that name: GEN_EVENT in an EVNT file,
+    // TruthEvent in a HITS file.
+    explicit EvntFileReader(const std::string &path, const std::string &collection = "GEN_EVENT");
     ~EvntFileReader();
     EvntFileReader(const EvntFileReader &) = delete;
     EvntFileReader &operator=(const EvntFileReader &) = delete;
@@ -48,8 +50,8 @@ class EvntFileReader {
 
     std::size_t events() const;
 
-    // Reads one event: the generator events of GEN_EVENT into genEvents, which is cleared first,
-    // and the event information into info.
+    // Reads one event: the generator events into genEvents, which is cleared first, and the event
+    // information into info.
     void read(std::size_t event, McEventCollection &genEvents, EventInfo &info);
 
     // The persistent generator events of the event read last, as the file holds them.

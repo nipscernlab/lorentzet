@@ -12,7 +12,6 @@ namespace lorentzet::io {
 namespace {
 
 constexpr const char *treeName = "CollectionTree";
-constexpr const char *genEventsBranch = "McEventCollection_p6_GEN_EVENT";
 // The members of xAOD::EventAuxInfo_v3 that the event information takes from the static store of
 // the EventInfo, in the order of the fields of EventInfo. That store is written unsplit and Athena
 // alone has its class, so ROOT reads the members through the streamer information of the file.
@@ -22,7 +21,7 @@ constexpr const char *dynamicPrefix = "xAOD::EventAuxInfo_v3_EventInfoAuxDyn.";
 
 } // namespace
 
-EvntFileReader::EvntFileReader(const std::string &path)
+EvntFileReader::EvntFileReader(const std::string &path, const std::string &collection)
     : m_file(TFile::Open(path.c_str(), "READ")), m_log("EvntFileReader ") {
     if (!m_file || m_file->IsZombie()) {
         throw std::runtime_error("EVNT file: cannot open " + path);
@@ -31,7 +30,8 @@ EvntFileReader::EvntFileReader(const std::string &path)
     if (m_tree == nullptr) {
         throw std::runtime_error("EVNT file: " + path + " has no " + treeName);
     }
-    if (m_tree->SetBranchAddress(genEventsBranch, &m_genEvents) < 0) {
+    const std::string genEventsBranch = "McEventCollection_p6_" + collection;
+    if (m_tree->SetBranchAddress(genEventsBranch.c_str(), &m_genEvents) < 0) {
         throw std::runtime_error("EVNT file: " + path + " has no branch " + genEventsBranch);
     }
     for (const char *field : staticFields) {
