@@ -30,6 +30,7 @@ class StatusCode {
         return m_code != SUCCESS;
     }
     bool operator==(const StatusCode &other) const = default;
+    void ignore() const {}
 
   private:
     Code m_code;

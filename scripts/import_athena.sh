@@ -190,6 +190,38 @@ files=(
     Control/CxxUtils/Root/Compressor.cxx
     DetectorDescription/Identifier/Identifier/IdentifierHash.h
     DetectorDescription/Identifier/Identifier/IdentifierHash.icc
+    # The generator events of the EVNT files and of the truth record: their persistent classes, the
+    # converter that fills them, and the HepMC3 wrappers of ATLAS that the converter uses.
+    Generators/GeneratorObjectsTPCnv/GeneratorObjectsTPCnv/McEventCollection_p6.h
+    Generators/GeneratorObjectsTPCnv/GeneratorObjectsTPCnv/GenEvent_p6.h
+    Generators/GeneratorObjectsTPCnv/GeneratorObjectsTPCnv/GenVertex_p6.h
+    Generators/GeneratorObjectsTPCnv/GeneratorObjectsTPCnv/GenParticle_p6.h
+    Generators/GeneratorObjectsTPCnv/GeneratorObjectsTPCnv/McEventCollectionCnv_p6.h
+    Generators/GeneratorObjectsTPCnv/src/McEventCollectionCnv_p6.cxx
+    Generators/GeneratorObjectsTPCnv/src/McEventCollectionCnv_utils.h
+    Generators/GeneratorObjectsTPCnv/src/HepMC3AccessStrings.h
+    Generators/GeneratorObjectsTPCnv/src/HepMcDataPool.h
+    Generators/GeneratorObjects/GeneratorObjects/McEventCollection.h
+    Generators/AtlasHepMC/AtlasHepMC/Barcode.h
+    Generators/AtlasHepMC/AtlasHepMC/Flow.h
+    Generators/AtlasHepMC/AtlasHepMC/GenCrossSection.h
+    Generators/AtlasHepMC/AtlasHepMC/GenEvent.h
+    Generators/AtlasHepMC/AtlasHepMC/GenEvent_fwd.h
+    Generators/AtlasHepMC/AtlasHepMC/GenParticle.h
+    Generators/AtlasHepMC/AtlasHepMC/GenParticle_fwd.h
+    Generators/AtlasHepMC/AtlasHepMC/GenRanges.h
+    Generators/AtlasHepMC/AtlasHepMC/GenVertex.h
+    Generators/AtlasHepMC/AtlasHepMC/GenVertex_fwd.h
+    Generators/AtlasHepMC/AtlasHepMC/HeavyIon.h
+    Generators/AtlasHepMC/AtlasHepMC/IteratorRange.h
+    Generators/AtlasHepMC/AtlasHepMC/Operators.h
+    Generators/AtlasHepMC/AtlasHepMC/PdfInfo.h
+    Generators/AtlasHepMC/AtlasHepMC/Polarization.h
+    Generators/AtlasHepMC/AtlasHepMC/Relatives.h
+    Generators/AtlasHepMC/AtlasHepMC/SimpleVector.h
+    Generators/AtlasHepMC/AtlasHepMC/SimpleVector_fwd.h
+    Generators/AtlasHepMC/AtlasHepMC/WeightContainer.h
+    Generators/TruthUtils/TruthUtils/MagicNumbers.h
     # Helpers the files above include.
     DetectorDescription/GeoModel/GeoModelUtilities/GeoModelUtilities/GeoExtendedMaterial.h
     DetectorDescription/GeoModel/GeoModelUtilities/GeoModelUtilities/GeoMPVEntry.h
