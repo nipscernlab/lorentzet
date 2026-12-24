@@ -95,6 +95,18 @@ class EvntFileReader {
     std::vector<float> *m_mcEventWeights = nullptr;
     float m_actualMu = 0;
     float m_averageMu = 0;
+    struct BeamSpot {
+        float posX = 0;
+        float posY = 0;
+        float posZ = 0;
+        float sigmaX = 0;
+        float sigmaY = 0;
+        float sigmaZ = 0;
+        float sigmaXY = 0;
+        float tiltXZ = 0;
+        float tiltYZ = 0;
+        std::uint32_t status = 0;
+    } m_beam;
     McEventCollectionCnv_p6 m_cnv;
     MsgStream m_log;
 };

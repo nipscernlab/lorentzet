@@ -66,6 +66,8 @@ echo "== Geometry"
 [[ -s inputs/emec_data.txt ]] || scripts/export_emec_data.sh
 [[ -s inputs/tile_lookup.txt ]] || scripts/export_tile_lookup.sh
 [[ -s inputs/lar_cells.txt && -s inputs/lar_geometry.txt ]] || scripts/export_lar_tables.sh
+[[ -s inputs/extra_particles.txt && -s inputs/envelopes.txt ]] || scripts/export_simulation_input.sh
+[[ -s inputs/epos900311_3.EVNT.root ]] || scripts/generate_evnt.sh 3 3
 scripts/test_geometry.sh
 
 echo "== LAr hits"
@@ -76,6 +78,9 @@ scripts/test_tile.sh
 
 echo "== Hits file"
 scripts/test_hits_file.sh
+
+echo "== EVNT input"
+scripts/test_evnt.sh
 
 echo "== Commit messages"
 base=$(git merge-base origin/main HEAD)

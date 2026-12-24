@@ -41,3 +41,14 @@ reference; the branches are split, where the ATLAS files are not (`docs/reproduc
 Athena converters must read back the same number of hits in every collection and event, with the
 same energy within the precision of the 18 bit packing, uproot must read exactly what the Athena
 converters read, and every LAr hit must carry the hash of a cell of its calorimeter.
+
+`scripts/test_evnt.sh` checks the reading of EVNT against Athena itself, with no stored reference.
+It reads the 3 events of `inputs/epos900311_3.EVNT.root` and writes them back with the Athena
+converter, which must give the same particles and vertices. It then simulates them with Athena, with
+the configuration of the reference (`scripts/simulate_athena.sh`), and with `lorentzet-simulate`.
+The event information, the first vertex of each event and the barcode, PDG code, status and
+momentum of every particle of the generator, read from the truth record of the Athena file with the
+Athena converter and from the lorentzet file with uproot, must be the same, line by line; so must
+the versions, checksums and members of the classes of the hits and of the truth record. The hits are
+not compared here, since Geant4 draws other random numbers; that is the validation against the
+reference ([issue #9](https://github.com/nipscernlab/lorentzet/issues/9)).
