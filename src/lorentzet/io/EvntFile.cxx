@@ -1,0 +1,97 @@
+#include "lorentzet/io/EvntFile.h"
+
+#include <array>
+#include <stdexcept>
+#include <string>
+
+#include "TFile.h"
+#include "TTree.h"
+#include "TTreeFormula.h"
+
+namespace lorentzet::io {
+namespace {
+
+constexpr const char *treeName = "CollectionTree";
+constexpr const char *genEventsBranch = "McEventCollection_p6_GEN_EVENT";
+// The members of xAOD::EventAuxInfo_v3 that the event information takes from the static store of
+// the EventInfo, in the order of the fields of EventInfo. That store is written unsplit and Athena
+// alone has its class, so ROOT reads the members through the streamer information of the file.
+constexpr std::array<const char *, 5> staticFields = {"runNumber", "eventNumber", "lumiBlock",
+                                                      "timeStamp", "eventTypeBitmask"};
+constexpr const char *dynamicPrefix = "xAOD::EventAuxInfo_v3_EventInfoAuxDyn.";
+
+} // namespace
+
+EvntFileReader::EvntFileReader(const std::string &path)
+    : m_file(TFile::Open(path.c_str(), "READ")), m_log("EvntFileReader ") {
+    if (!m_file || m_file->IsZombie()) {
+        throw std::runtime_error("EVNT file: cannot open " + path);
+    }
+    m_tree = m_file->Get<TTree>(treeName);
+    if (m_tree == nullptr) {
+        throw std::runtime_error("EVNT file: " + path + " has no " + treeName);
+    }
+    if (m_tree->SetBranchAddress(genEventsBranch, &m_genEvents) < 0) {
+        throw std::runtime_error("EVNT file: " + path + " has no branch " + genEventsBranch);
+    }
+    for (const char *field : staticFields) {
+        auto formula = std::make_unique<TTreeFormula>(field, field, m_tree);
+        if (formula->GetNdim() == 0) {
+            throw std::runtime_error(std::string("EVNT file: no EventInfo member ") + field);
+        }
+        m_staticFields.push_back(std::move(formula));
+    }
+    const auto dynamic = [&](const char *member, void *address) {
+        const std::string branch = std::string(dynamicPrefix) + member;
+        if (m_tree->SetBranchAddress(branch.c_str(), address) < 0) {
+            throw std::runtime_error("EVNT file: " + path + " has no branch " + branch);
+        }
+    };
+    dynamic("mcChannelNumber", &m_mcChannelNumber);
+    dynamic("mcEventNumber", &m_mcEventNumber);
+    dynamic("mcEventWeights", static_cast<void *>(&m_mcEventWeights));
+    dynamic("actualInteractionsPerCrossing", &m_actualMu);
+    dynamic("averageInteractionsPerCrossing", &m_averageMu);
+    // The converter allocates the transient events with new, so that McEventCollection owns them
+    // (compat/AthAllocators/DataPool.h).
+    m_cnv.setPileup();
+}
+
+EvntFileReader::~EvntFileReader() {
+    // ROOT made the persistent objects for the branch addresses; they belong to the reader.
+    m_staticFields.clear();
+    m_tree->ResetBranchAddresses();
+    delete m_genEvents;      // NOLINT(cppcoreguidelines-owning-memory)
+    delete m_mcEventWeights; // NOLINT(cppcoreguidelines-owning-memory)
+}
+
+std::size_t EvntFileReader::events() const {
+    return static_cast<std::size_t>(m_tree->GetEntries());
+}
+
+void EvntFileReader::read(std::size_t event, McEventCollection &genEvents, EventInfo &info) {
+    const auto entry = static_cast<Long64_t>(event);
+    if (m_tree->GetEntry(entry) <= 0) {
+        throw std::runtime_error("EVNT file: cannot read event " + std::to_string(event));
+    }
+    genEvents.clear();
+    m_cnv.persToTrans(m_genEvents, &genEvents, m_log);
+
+    const auto value = [&](std::size_t index) {
+        TTreeFormula &formula = *m_staticFields.at(index);
+        formula.GetNdata();
+        return formula.EvalInstance64(0);
+    };
+    info.runNumber = static_cast<std::uint32_t>(value(0));
+    info.eventNumber = static_cast<std::uint64_t>(value(1));
+    info.lumiBlock = static_cast<std::uint32_t>(value(2));
+    info.timeStamp = static_cast<std::uint32_t>(value(3));
+    info.eventTypeBitmask = static_cast<std::uint32_t>(value(4));
+    info.mcChannelNumber = m_mcChannelNumber;
+    info.mcEventNumber = m_mcEventNumber;
+    info.mcEventWeights = m_mcEventWeights != nullptr ? *m_mcEventWeights : std::vector<float>{};
+    info.actualInteractionsPerCrossing = m_actualMu;
+    info.averageInteractionsPerCrossing = m_averageMu;
+}
+
+} // namespace lorentzet::io

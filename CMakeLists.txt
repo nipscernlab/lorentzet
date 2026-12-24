@@ -12,6 +12,8 @@ find_package(GeoModelCore REQUIRED CONFIG)
 find_package(GeoModelIO REQUIRED CONFIG)
 find_package(Eigen3 REQUIRED CONFIG)
 find_package(Boost REQUIRED CONFIG COMPONENTS headers)
+# HepMC3 3.3.1 numbers itself 3.03.01 in its CMake package.
+find_package(HepMC3 3.03.01 EXACT REQUIRED CONFIG)
 # The Gaudi headers that the Athena code includes (GaudiKernel/PhysicalConstants.h) are those of
 # AthenaExternals, installed next to Geant4.
 get_filename_component(ATHENA_EXTERNALS "${Geant4_DIR}/../.." ABSOLUTE)
@@ -28,7 +30,8 @@ add_library(lorentzet_root INTERFACE)
 target_include_directories(lorentzet_root SYSTEM INTERFACE ${ROOT_INCLUDE_DIR})
 target_link_libraries(lorentzet_root INTERFACE
     ${ROOT_LIBRARY_DIR}/libMatrix.so ${ROOT_LIBRARY_DIR}/libMathCore.so
-    ${ROOT_LIBRARY_DIR}/libTree.so ${ROOT_LIBRARY_DIR}/libRIO.so ${ROOT_LIBRARY_DIR}/libCore.so)
+    ${ROOT_LIBRARY_DIR}/libTree.so ${ROOT_LIBRARY_DIR}/libTreePlayer.so ${ROOT_LIBRARY_DIR}/libRIO.so
+    ${ROOT_LIBRARY_DIR}/libCore.so)
 
 # Athena code, as scripts/import_athena.sh copies and patches it (third_party/athena, NOTICE).
 # PORTABLE_LAR_SHAPE is the switch Athena provides to build its LAr shapes without Gaudi.
@@ -50,13 +53,15 @@ file(GLOB ATHENA_SOURCES CONFIGURE_DEPENDS
     ${ATHENA}/LArCalorimeter/LArSimEvent/src/*.cxx
     ${ATHENA}/LArCalorimeter/LArCnv/LArSimEventTPCnv/src/*.cxx
     ${ATHENA}/TileCalorimeter/TileSvc/TileSimEventTPCnv/src/*.cxx
+    ${ATHENA}/Generators/GeneratorObjectsTPCnv/src/*.cxx
     ${ATHENA}/Control/CxxUtils/Root/*.cxx
     ${ATHENA}/DetectorDescription/Identifier/src/*.cxx)
 add_library(lorentzet_athena STATIC ${ATHENA_SOURCES}
     src/lorentzet/athena/EmecDataStore.cxx
     src/lorentzet/athena/LArTables.cxx
     src/lorentzet/athena/TileLookupLoader.cxx)
-target_compile_definitions(lorentzet_athena PUBLIC PORTABLE_LAR_SHAPE)
+# HEPMC3 is the switch with which the generator code of Athena uses HepMC3, as Athena 25.0.62 does.
+target_compile_definitions(lorentzet_athena PUBLIC PORTABLE_LAR_SHAPE HEPMC3)
 # LArG4Code builds LArG4Identifier without its ROOT dictionary, as Athena does (LARG4NOROOT).
 target_compile_definitions(lorentzet_athena PRIVATE LARG4NOROOT)
 # In the portable build the LAr wheel headers use ATLAS_NOT_THREAD_SAFE without including the
@@ -87,6 +92,10 @@ target_include_directories(lorentzet_athena PUBLIC
     ${ATHENA}/LArCalorimeter/LArSimEvent
     ${ATHENA}/LArCalorimeter/LArCnv/LArSimEventTPCnv
     ${ATHENA}/TileCalorimeter/TileSvc/TileSimEventTPCnv
+    ${ATHENA}/Generators/GeneratorObjectsTPCnv
+    ${ATHENA}/Generators/GeneratorObjects
+    ${ATHENA}/Generators/AtlasHepMC
+    ${ATHENA}/Generators/TruthUtils
     ${ATHENA}/Control/AthenaKernel
     ${ATHENA}/DetectorDescription/Identifier)
 target_link_libraries(lorentzet_athena PUBLIC
@@ -94,9 +103,11 @@ target_link_libraries(lorentzet_athena PUBLIC
     GeoModelCore::GeoModelKernel
     Eigen3::Eigen
     Boost::headers
+    ${HEPMC3_LIBRARIES}
     lorentzet_root)
 target_include_directories(lorentzet_athena SYSTEM PUBLIC
     ${Geant4_INCLUDE_DIRS}
+    ${HEPMC3_INCLUDE_DIR}
     ${ATHENA_EXTERNALS}/include/Gaudi)
 
 add_library(lorentzet_geometry STATIC
@@ -117,8 +128,9 @@ add_library(lorentzet_simulation STATIC
     src/lorentzet/simulation/TileHitsCollector.cxx)
 target_link_libraries(lorentzet_simulation PUBLIC lorentzet_athena)
 
-# The ROOT dictionary of the persistent classes of the hits file, made by genreflex from the Athena
-# headers, as Athena makes it (issue #7). The library, its rootmap and the pcm file next to it let
+# The ROOT dictionary of the persistent classes of the hits file and of the generator events of the
+# EVNT files, made by genreflex from the Athena headers, as Athena makes it (issues #7 and #8). With
+# HEPMC3, GenEvent_p6 has the members of the HepMC3 attributes, as in the files of Athena 25.0.62. The library, its rootmap and the pcm file next to it let
 # ROOT read the hits files with these classes.
 set(HITS_DICT ${CMAKE_CURRENT_BINARY_DIR}/lorentzet_hits_dict.cxx)
 add_custom_command(OUTPUT ${HITS_DICT}
@@ -127,8 +139,10 @@ add_custom_command(OUTPUT ${HITS_DICT}
         --select=${CMAKE_CURRENT_SOURCE_DIR}/src/lorentzet/io/selection.xml
         --output ${HITS_DICT}
         --rootmap=liblorentzet_hits_dict.rootmap --rootmap-lib=liblorentzet_hits_dict.so
+        -DHEPMC3
         -I${ATHENA}/LArCalorimeter/LArCnv/LArSimEventTPCnv
         -I${ATHENA}/TileCalorimeter/TileSvc/TileSimEventTPCnv
+        -I${ATHENA}/Generators/GeneratorObjectsTPCnv
     DEPENDS src/lorentzet/io/HitsDict.h src/lorentzet/io/selection.xml
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
     VERBATIM)
@@ -136,10 +150,12 @@ add_library(lorentzet_hits_dict SHARED ${HITS_DICT})
 target_include_directories(lorentzet_hits_dict PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lorentzet/io
     ${ATHENA}/LArCalorimeter/LArCnv/LArSimEventTPCnv
-    ${ATHENA}/TileCalorimeter/TileSvc/TileSimEventTPCnv)
+    ${ATHENA}/TileCalorimeter/TileSvc/TileSimEventTPCnv
+    ${ATHENA}/Generators/GeneratorObjectsTPCnv)
+target_compile_definitions(lorentzet_hits_dict PRIVATE HEPMC3)
 target_link_libraries(lorentzet_hits_dict PRIVATE lorentzet_root)
 
-add_library(lorentzet_io STATIC src/lorentzet/io/HitsFile.cxx)
+add_library(lorentzet_io STATIC src/lorentzet/io/HitsFile.cxx src/lorentzet/io/EvntFile.cxx)
 target_link_libraries(lorentzet_io PUBLIC lorentzet_athena lorentzet_hits_dict)
 
 add_executable(lorentzet-simulate src/apps/lorentzet_simulate.cxx)
@@ -148,3 +164,6 @@ target_link_libraries(lorentzet-simulate PRIVATE lorentzet_geometry lorentzet_si
 
 add_executable(lorentzet-read-hits src/apps/lorentzet_read_hits.cxx)
 target_link_libraries(lorentzet-read-hits PRIVATE lorentzet_io)
+
+add_executable(lorentzet-read-evnt src/apps/lorentzet_read_evnt.cxx)
+target_link_libraries(lorentzet-read-evnt PRIVATE lorentzet_io)
