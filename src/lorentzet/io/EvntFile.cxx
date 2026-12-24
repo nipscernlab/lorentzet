@@ -83,6 +83,23 @@ EvntFileReader::EvntFileReader(const std::string &path, const std::string &colle
     dynamic("mcEventWeights", static_cast<void *>(&m_mcEventWeights));
     dynamic("actualInteractionsPerCrossing", &m_actualMu);
     dynamic("averageInteractionsPerCrossing", &m_averageMu);
+    // The beam spot is set by the simulation: a HITS file has it, an EVNT file does not.
+    const auto beam = [&](const char *member, void *address) {
+        const std::string branch = std::string(dynamicPrefix) + member;
+        if (m_tree->GetBranch(branch.c_str()) != nullptr) {
+            m_tree->SetBranchAddress(branch.c_str(), address);
+        }
+    };
+    beam("beamPosX", &m_beam.posX);
+    beam("beamPosY", &m_beam.posY);
+    beam("beamPosZ", &m_beam.posZ);
+    beam("beamPosSigmaX", &m_beam.sigmaX);
+    beam("beamPosSigmaY", &m_beam.sigmaY);
+    beam("beamPosSigmaZ", &m_beam.sigmaZ);
+    beam("beamPosSigmaXY", &m_beam.sigmaXY);
+    beam("beamTiltXZ", &m_beam.tiltXZ);
+    beam("beamTiltYZ", &m_beam.tiltYZ);
+    beam("beamStatus", &m_beam.status);
     // The converter allocates the transient events with new, so that McEventCollection owns them
     // (compat/AthAllocators/DataPool.h).
     m_cnv.setPileup();
@@ -123,6 +140,16 @@ void EvntFileReader::read(std::size_t event, McEventCollection &genEvents, Event
     info.mcEventWeights = m_mcEventWeights != nullptr ? *m_mcEventWeights : std::vector<float>{};
     info.actualInteractionsPerCrossing = m_actualMu;
     info.averageInteractionsPerCrossing = m_averageMu;
+    info.beamPosX = m_beam.posX;
+    info.beamPosY = m_beam.posY;
+    info.beamPosZ = m_beam.posZ;
+    info.beamPosSigmaX = m_beam.sigmaX;
+    info.beamPosSigmaY = m_beam.sigmaY;
+    info.beamPosSigmaZ = m_beam.sigmaZ;
+    info.beamPosSigmaXY = m_beam.sigmaXY;
+    info.beamTiltXZ = m_beam.tiltXZ;
+    info.beamTiltYZ = m_beam.tiltYZ;
+    info.beamStatus = m_beam.status;
 }
 
 } // namespace lorentzet::io

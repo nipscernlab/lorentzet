@@ -7,10 +7,11 @@
 // With --beam-effects it applies the beam effects of the reference simulation first (BeamEffects),
 // and with --truth it reads the truth record of a HITS file instead of the generator events. Either
 // way, --vertices prints the position of the first vertex of each event, and --particles the
-// barcode, PDG code, status and momentum of each particle of the generator.
+// barcode, PDG code, status and momentum of each particle of the generator, and --event-info every
+// field of the event information, one per line.
 //
 // Usage: lorentzet-read-evnt [--round-trip] [--beam-effects] [--truth] [--vertices] [--particles]
-// FILE
+// [--event-info] FILE
 #include <cmath>
 #include <cstddef>
 #include <cstdlib>
@@ -43,6 +44,7 @@ struct Options {
     bool truth = false;
     bool vertices = false;
     bool particles = false;
+    bool eventInfo = false;
     std::string file;
 };
 
@@ -59,6 +61,8 @@ Options parse(const std::vector<std::string> &arguments) {
             options.vertices = true;
         } else if (argument == "--particles") {
             options.particles = true;
+        } else if (argument == "--event-info") {
+            options.eventInfo = true;
         } else if (!argument.empty() && argument.front() == '-') {
             throw std::invalid_argument("unknown option " + argument);
         } else if (options.file.empty()) {
@@ -114,6 +118,39 @@ bool same(const McEventCollection &first, const McEventCollection &second) {
     return true;
 }
 
+// Prints every field of the event information, one line each, in the order of EventInfo: the lines
+// that scripts/read_hits.py --truth prints for a hits file of lorentzet.
+void printEventInfo(std::size_t event, const lorentzet::io::EventInfo &info) {
+    const auto line = [event](const char *field, const auto &value) {
+        std::cout << "info " << event << ' ' << field << ' ' << std::setprecision(9) << value
+                  << std::defaultfloat << '\n';
+    };
+    line("runNumber", info.runNumber);
+    line("eventNumber", info.eventNumber);
+    line("lumiBlock", info.lumiBlock);
+    line("timeStamp", info.timeStamp);
+    line("eventTypeBitmask", info.eventTypeBitmask);
+    line("mcChannelNumber", info.mcChannelNumber);
+    line("mcEventNumber", info.mcEventNumber);
+    std::cout << "info " << event << " mcEventWeights" << std::setprecision(9);
+    for (const float weight : info.mcEventWeights) {
+        std::cout << ' ' << weight;
+    }
+    std::cout << std::defaultfloat << '\n';
+    line("actualInteractionsPerCrossing", info.actualInteractionsPerCrossing);
+    line("averageInteractionsPerCrossing", info.averageInteractionsPerCrossing);
+    line("beamPosX", info.beamPosX);
+    line("beamPosY", info.beamPosY);
+    line("beamPosZ", info.beamPosZ);
+    line("beamPosSigmaX", info.beamPosSigmaX);
+    line("beamPosSigmaY", info.beamPosSigmaY);
+    line("beamPosSigmaZ", info.beamPosSigmaZ);
+    line("beamPosSigmaXY", info.beamPosSigmaXY);
+    line("beamTiltXZ", info.beamTiltXZ);
+    line("beamTiltYZ", info.beamTiltYZ);
+    line("beamStatus", info.beamStatus);
+}
+
 int run(const Options &options) {
     lorentzet::io::EvntFileReader reader(options.file, options.truth ? "TruthEvent" : "GEN_EVENT");
     std::unique_ptr<lorentzet::input::BeamEffects> beamEffects;
@@ -131,6 +168,9 @@ int run(const Options &options) {
             lorentzet::athena::setCurrentEvent(event, lorentzet::input::referenceRunNumber,
                                                info.eventNumber);
             beamEffects->apply(genEvents);
+        }
+        if (options.eventInfo) {
+            printEventInfo(event, info);
         }
         if (options.vertices) {
             for (const HepMC::GenEvent *genEvent : genEvents) {

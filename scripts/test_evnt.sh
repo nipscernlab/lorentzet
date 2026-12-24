@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Simulates the events of an EVNT file with lorentzet and with Athena and checks that both record
+# the same input (tests/README.md, issue #8): the event information, the vertex of each event after
+# the beam effects and every particle of the generator. Needs the inputs of scripts/ in inputs/,
+# the EVNT file of scripts/generate_evnt.sh and the build of scripts/build.sh.
+#
+# Usage: scripts/test_evnt.sh
+set -euo pipefail
+
+readonly evnt=inputs/epos900311_3.EVNT.root
+readonly events=3
+
+top=$(git rev-parse --show-toplevel)
+cd "${top}"
+
+status=0
+fail() {
+    echo "FAILED: $*" >&2
+    status=1
+}
+
+# The Athena converter reads the generator events of the EVNT file and writes them back unchanged.
+if scripts/run.sh build/lorentzet-read-evnt --round-trip "${evnt}" >build/test_evnt_round_trip.log \
+    2>&1 && grep -q '^round trip: identical$' build/test_evnt_round_trip.log; then
+    echo "ok: the generator events of the EVNT file survive the Athena converter"
+else
+    fail "the round trip of the generator events failed (build/test_evnt_round_trip.log)"
+fi
+
+# The same events, simulated by Athena with the configuration of the reference and by lorentzet.
+scripts/simulate_athena.sh "${evnt}" "${events}" build/test_evnt_athena.root \
+    >build/test_evnt_athena.log 2>&1
+scripts/run.sh build/lorentzet-simulate --evnt "${evnt}" --events "${events}" \
+    --output build/test_evnt.root >build/test_evnt.log 2>&1
+
+# What the truth record of the Athena file holds, read with the Athena converter, and what the
+# lorentzet file holds, read with uproot, without ROOT or Athena. Sorted, since the two readers
+# print the vertices and the particles in separate passes.
+{
+    scripts/run.sh build/lorentzet-read-evnt --truth --vertices build/test_evnt_athena.root
+    scripts/run.sh build/lorentzet-read-evnt --truth --event-info --particles \
+        build/test_evnt_athena.root
+} 2>build/test_evnt_athena.read.err | grep -E '^(info |particle |event [0-9]+: first vertex)' \
+    | LC_ALL=C sort >build/test_evnt_athena.input
+scripts/run_python.sh python scripts/read_hits.py --truth build/test_evnt.root \
+    2>build/test_evnt.input.err | LC_ALL=C sort >build/test_evnt.input
+
+if [[ $(grep -c '^particle ' build/test_evnt_athena.input) -gt 0 ]] \
+    && diff -u build/test_evnt_athena.input build/test_evnt.input; then
+    echo "ok: lorentzet records the event information, the vertices and the generator particles"
+    echo "    of Athena: $(wc -l <build/test_evnt.input) identical lines"
+else
+    fail "the input recorded by lorentzet differs from that of Athena (diff above)"
+fi
+
+# The classes of the hits and of the truth record have the version and the checksum that they have
+# in the Athena file.
+for file in test_evnt_athena test_evnt; do
+    scripts/run_python.sh python scripts/read_hits.py --layout "build/${file}.root" \
+        2>"build/${file}.layout.err" | grep -A1 '^class ' >"build/${file}.classes"
+done
+if [[ $(grep -c '^class ' build/test_evnt.classes) -eq 7 ]] \
+    && diff -u build/test_evnt_athena.classes build/test_evnt.classes; then
+    echo "ok: the classes of the hits and of the truth record are those of the Athena file"
+else
+    fail "the classes of the file differ from those of the Athena file (diff above)"
+fi
+
+# lorentzet-read-hits reads the file with its truth record.
+if scripts/run.sh build/lorentzet-read-hits build/test_evnt.root >build/test_evnt.read \
+    2>build/test_evnt.read.err && [[ $(grep -c '^truth ' build/test_evnt.read) -eq ${events} ]]; then
+    echo "ok: lorentzet-read-hits reads the truth record of each event"
+else
+    fail "lorentzet-read-hits does not read the truth record (build/test_evnt.read)"
+fi
+exit "${status}"

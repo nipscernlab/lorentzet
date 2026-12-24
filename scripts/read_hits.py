@@ -3,11 +3,16 @@
 
 Prints the hits of each event in the lines that lorentzet-simulate prints. With --layout it prints
 the layout of the file instead: the tree, its settings and its branches with their classes and the
-checksums of the class layouts. With --hashes it prints the range of the LAr cell hashes of each
-collection. The LAr energies are packed by the 18 bit compressor of Athena (CxxUtils/Compressor)
-and the LAr times keep the upper 16 bits of their float; expand_energies and expand_times undo that.
+checksums of the class layouts, those of the truth record included when the file has one. With
+--hashes it prints the range of the LAr cell hashes of each collection. With --truth it prints the
+input of the simulation that the file records (issue #8): every field of the event information, the
+first vertex of each event and the barcode, PDG code, status and momentum of each particle of the
+generator, in the lines that lorentzet-read-evnt --event-info, --vertices and --particles print for
+the truth record of an ATLAS HITS file. The LAr energies are packed by the 18 bit compressor of
+Athena (CxxUtils/Compressor) and the LAr times keep the upper 16 bits of their float;
+expand_energies and expand_times undo that.
 
-Usage: scripts/read_hits.py [--layout | --hashes] FILE
+Usage: scripts/read_hits.py [--layout | --hashes | --truth] FILE
 """
 
 import argparse
@@ -20,6 +25,34 @@ TREE = "CollectionTree"
 LAR_COLLECTIONS = ("LArHitEMB", "LArHitEMEC", "LArHitFCAL", "LArHitHEC")
 TILE_COLLECTION = "TileHitVec"
 CLASSES = ("LArHitContainer_p2", "TileHitVector_p1", "TileHit_p1")
+TRUTH = "McEventCollection_p6_TruthEvent"
+TRUTH_CLASSES = ("McEventCollection_p6", "GenEvent_p6", "GenVertex_p6", "GenParticle_p6")
+# The fields of the event information, in the order of lorentzet::io::EventInfo.
+EVENT_INFO = (
+    "runNumber",
+    "eventNumber",
+    "lumiBlock",
+    "timeStamp",
+    "eventTypeBitmask",
+    "mcChannelNumber",
+    "mcEventNumber",
+    "mcEventWeights",
+    "actualInteractionsPerCrossing",
+    "averageInteractionsPerCrossing",
+    "beamPosX",
+    "beamPosY",
+    "beamPosZ",
+    "beamPosSigmaX",
+    "beamPosSigmaY",
+    "beamPosSigmaZ",
+    "beamPosSigmaXY",
+    "beamTiltXZ",
+    "beamTiltYZ",
+    "beamStatus",
+)
+# HepMC::SIM_BARCODE_THRESHOLD of Athena (TruthUtils/MagicNumbers.h): particles and vertices
+# above it were added by the simulation.
+SIM_BARCODE_THRESHOLD = 200000
 
 
 def expand_energies(words: np.ndarray) -> np.ndarray:
@@ -89,6 +122,41 @@ def hashes(tree: uproot.TTree) -> None:
             print(f"{name} none")
 
 
+def number(value) -> str:
+    """Formats a value as the C++ readers print it: integers as they are, floats with 9 digits."""
+    if isinstance(value, (np.floating, float)):
+        return f"{float(value):.9g}"
+    return str(int(value))
+
+
+def truth(tree: uproot.TTree) -> None:
+    """Prints the event information, the first vertex and the generator particles of each event."""
+    info = {field: tree[f"EventInfo_{field}"].array(library="np") for field in EVENT_INFO}
+    vertices = f"{TRUTH}/m_genVertices/m_genVertices."
+    position = [tree[vertices + m].array(library="np") for m in ("m_x", "m_y", "m_z", "m_t")]
+    particles = f"{TRUTH}/m_genParticles/m_genParticles."
+    members = ("m_barcode", "m_pdgId", "m_status", "m_px", "m_py", "m_pz")
+    columns = [tree[particles + m].array(library="np") for m in members]
+    for event in range(tree.num_entries):
+        for field in EVENT_INFO:
+            value = info[field][event]
+            if field == "mcEventWeights":
+                text = "".join(f" {number(np.float32(weight))}" for weight in value)
+                print(f"info {event} {field}{text}")
+            else:
+                print(f"info {event} {field} {number(value)}")
+        if len(position[0][event]) > 0:
+            first = " ".join(number(column[event][0]) for column in position)
+            print(f"event {event}: first vertex {first}")
+        for barcode, pdg, status, px, py, pz in zip(
+            *(column[event] for column in columns), strict=True
+        ):
+            if barcode > SIM_BARCODE_THRESHOLD:
+                continue
+            momentum = " ".join(number(value) for value in (px, py, pz))
+            print(f"particle {event} {barcode} {pdg} {status} {momentum}")
+
+
 def layout(file: uproot.ReadOnlyDirectory, tree: uproot.TTree) -> None:
     """Prints the layout of the file, the part that does not depend on the events."""
     print(f"tree {tree.name} {tree.title!r}")
@@ -96,8 +164,11 @@ def layout(file: uproot.ReadOnlyDirectory, tree: uproot.TTree) -> None:
     print(f"auto flush {tree.member('fAutoFlush')}")
     for branch in tree.branches:
         split = branch.member("fSplitLevel")
-        print(f"branch {branch.name} {branch.streamer.typename} split {split}")
-    for name in CLASSES:
+        # Branches of plain leaves, as those of the event information, have no streamer.
+        typename = branch.streamer.typename if branch.streamer else branch.typename
+        print(f"branch {branch.name} {typename} split {split}")
+    classes = CLASSES + (TRUTH_CLASSES if TRUTH in tree else ())
+    for name in classes:
         info = file.file.streamer_named(name)
         members = ", ".join(f"{element.typename} {element.name}" for element in info.elements)
         checksum = info.member("fCheckSum")
@@ -110,6 +181,7 @@ def main() -> int:
     choice = parser.add_mutually_exclusive_group()
     choice.add_argument("--layout", action="store_true", help="print the layout of the file")
     choice.add_argument("--hashes", action="store_true", help="print the range of LAr cell hashes")
+    choice.add_argument("--truth", action="store_true", help="print the input of the simulation")
     parser.add_argument("file")
     arguments = parser.parse_args()
     with uproot.open(arguments.file) as file:
@@ -118,6 +190,8 @@ def main() -> int:
             layout(file, tree)
         elif arguments.hashes:
             hashes(tree)
+        elif arguments.truth:
+            truth(tree)
         else:
             report(tree)
     return 0
