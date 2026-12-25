@@ -15,11 +15,18 @@ expand_energies and expand_times undo that.
 Usage: scripts/read_hits.py [--layout | --hashes | --truth] FILE
 """
 
+from __future__ import annotations
+
 import argparse
 import sys
+from typing import TYPE_CHECKING
 
 import numpy as np
-import uproot
+
+# uproot is imported where a file is opened, so that scripts/validate.py can take the unpacking
+# functions from here in the Athena environment, which has ROOT but not uproot.
+if TYPE_CHECKING:
+    import uproot
 
 TREE = "CollectionTree"
 LAR_COLLECTIONS = ("LArHitEMB", "LArHitEMEC", "LArHitFCAL", "LArHitHEC")
@@ -184,6 +191,8 @@ def main() -> int:
     choice.add_argument("--truth", action="store_true", help="print the input of the simulation")
     parser.add_argument("file")
     arguments = parser.parse_args()
+    import uproot
+
     with uproot.open(arguments.file) as file:
         tree = file[TREE]
         if arguments.layout:

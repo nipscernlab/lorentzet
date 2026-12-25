@@ -27,6 +27,18 @@ scripts/test_hits_file.sh       # hits file
 scripts/test_evnt.sh            # EVNT input, against Athena on the same events
 ```
 
+The validation against the reference (D43 to D47) adds:
+
+```bash
+scripts/export_cell_positions.sh                 # inputs/cell_positions.txt
+scripts/generate_evnt.sh 1000 1                  # inputs/epos900311_1.EVNT.root
+scripts/simulate_athena.sh inputs/epos900311_1.EVNT.root 1000 build/validation/athena.HITS.root
+scripts/run.sh build/lorentzet-simulate --evnt inputs/epos900311_1.EVNT.root --events 1000 \
+    --output build/validation/lorentzet.HITS.root
+scripts/run.sh python scripts/validate.py build/validation/athena.HITS.root \
+    build/validation/lorentzet.HITS.root          # build/validation/result/
+```
+
 `scripts/check.sh` runs the same steps and every other check; CI runs it on each pull request, on a
 GitHub runner, so the recipe is exercised from scratch outside CERN every time.
 
@@ -45,7 +57,7 @@ reference can be redone outside the collaboration.
 ## Decisions, in the order of the build
 
 Each entry says what lorentzet does, why, and where in Athena the answer comes from. The numbers
-D1 to D42 are stable, so that commits and issues can refer to them.
+D1 to D47 are stable, so that commits and issues can refer to them.
 
 ### Inputs
 
@@ -305,6 +317,38 @@ D1 to D42 are stable, so that commits and issues can refer to them.
   and 3 GB) and with lorentzet, and requires the same event information, first vertex and generator
   particles, and the same class layouts.
 
+### Validation against the reference
+
+- D43. **The validation simulates the same 1000 events with both simulations.** The EVNT file of
+  seed 1 (`scripts/generate_evnt.sh 1000 1`) goes through `scripts/simulate_athena.sh`, with the
+  configuration of the reference, and through `lorentzet-simulate`; each runs in one process with
+  one thread, the one after the other.
+- D44. **The quantities are those of `CaloHitAnalysis`.** `CaloHitAnalysis` of `HitAnalysis` in
+  Athena 25.0.62 is the algorithm with which ATLAS looks at the calorimeter hits when it validates
+  the simulation. `scripts/validate.py` fills its one-dimensional histograms with its binning and
+  its rules: one entry per LAr hit at the position of its cell, one per Tile hit with the energies
+  and the times of its time bins summed, the auxiliary Tile cells left out. The cell positions come
+  from `scripts/export_cell_positions.sh`, which builds them as `CaloHitAnalysisCfg` does, with no
+  LAr alignment. Its two-dimensional histograms are left out, since the one-dimensional ones are
+  their projections. Added per sampling: the hits and the energy of each event, the energy of each
+  cell summed in an event, and the time of each LAr hit and of each Tile time bin, with the
+  fraction later than 150 ns; the sum of the times of a Tile hit, which `CaloHitAnalysis` takes, is
+  not a time.
+- D45. **The comparison has no threshold yet.** Each pair of histograms gets the binned
+  Kolmogorov probability of `TH1::KolmogorovTest`, each per-event quantity the two-sample
+  Kolmogorov test, and each mean the ratio of lorentzet to Athena with its statistical error. A
+  threshold comes once the physics options, the magnetic field and the fast simulation of the
+  reference are part of lorentzet
+  ([issue #9](https://github.com/nipscernlab/lorentzet/issues/9)).
+- D46. **The time per event excludes the initialisation.** For Athena it is the average that
+  `ISF_Kernel` reports at the end of the job; for lorentzet the mean interval between the last
+  lines of consecutive events in its output, written line by line (`stdbuf -oL`) and stamped as it
+  comes. Both run on the same machine, alone on it.
+- D47. **The HITS files of Athena are read with ROOT.** Their branches are unsplit, which uproot
+  does not read, so `scripts/validate.py` reads both files with ROOT in the environment of Athena
+  25.0.62 (`scripts/run.sh`), where `TileHit_p1`, whose members are private, is read at the
+  offsets that ROOT gives for them. The hits files of lorentzet stay readable with uproot alone.
+
 ## Known differences and open checks
 
 - **ITk alignment:** the reference reads `/Indet/Align`; lorentzet applies the LAr alignment only.
@@ -317,11 +361,13 @@ D1 to D42 are stable, so that commits and issues can refer to them.
   `GroupData/LArG4ShowerLibData/MC23_v2` on `atlas.cern.ch`), and the particles of the simulation
   in the truth record ([issues](https://github.com/nipscernlab/lorentzet/issues)). Until the frozen
   showers exist, the FCAL hits are those of the full Geant4 shower.
-- **More hits than the reference:** on the first 3 events of the reference input lorentzet leaves 2
-  to 4 times as many hits as the reference, with similar energies, and 10 to 40% of its hits come
-  later than 150 ns. The missing magnetic field and physics options (among them the neutron time
-  cut of 150 ns) are the likely causes, not yet checked; the validation against the reference
-  ([issue #9](https://github.com/nipscernlab/lorentzet/issues/9)) measures it.
+- **More hits than the reference:** on the 1000 events of the validation (D43) lorentzet leaves
+  1.1 to 12 times as many hits per event as the reference in each calorimeter sample, and 6 to 53%
+  of its hits come later than 150 ns, against 0.3 to 2.6% in the reference. The energy agrees in
+  the front of the electromagnetic calorimeter (EME2: 0.994 ± 0.052) and exceeds it with depth, up
+  to 2.8 times in the last HEC sample. The missing physics options (among them a neutron time cut)
+  are the likely cause, not yet checked
+  ([issue #9](https://github.com/nipscernlab/lorentzet/issues/9)).
 - **Generator weight names** are not written (D40).
 
 - **Random numbers:** the beam effects draw the random numbers of Athena (D35), so each event has

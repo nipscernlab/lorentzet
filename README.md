@@ -178,6 +178,21 @@ Athena are still to come ([issue #21](https://github.com/nipscernlab/lorentzet/i
 `scripts/test_evnt.sh` simulates the same events with Athena and checks that the event information,
 the vertex of each event and every particle of the generator are the same, line by line.
 
+## Validation against the reference
+
+```bash
+scripts/export_cell_positions.sh   # inputs/cell_positions.txt, the nominal cell positions
+scripts/run.sh python scripts/validate.py athena.HITS.root lorentzet.HITS.root
+```
+
+`scripts/validate.py` compares a hits file of the reference with one of lorentzet for the same
+events. It fills the one dimensional histograms of `CaloHitAnalysis`, the hit analysis of Athena,
+with its binning and the nominal cell positions, and adds, for each calorimeter sample, the hits
+and the energy of each event, the energy summed per cell and the hit times. Each pair is compared
+with a Kolmogorov test and the ratio of the means, with its statistical error; no acceptance
+threshold is set yet. It writes `summary.txt` and two figures in `build/validation/result`. The
+recipe of the measurement on 1000 events is in `docs/reproduce.md`.
+
 ## Contributing
 
 Read [`AGENTS.md`](AGENTS.md) before any change. It lists the local check, which runs what CI runs:
