@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Simulates the events of an EVNT file with lorentzet and with Athena and checks that both record
 # the same input (tests/README.md, issue #8): the event information, the vertex of each event after
-# the beam effects and every particle of the generator. Needs the inputs of scripts/ in inputs/,
-# the EVNT file of scripts/generate_evnt.sh and the build of scripts/build.sh.
+# the beam effects and every particle of the generator, and that scripts/validate.py compares their
+# hits. Needs the inputs of scripts/ in inputs/, the EVNT file of scripts/generate_evnt.sh and the
+# build of scripts/build.sh.
 #
 # Usage: scripts/test_evnt.sh
 set -euo pipefail
@@ -65,6 +66,17 @@ if [[ ${classes} -eq 7 ]] && diff -u build/test_evnt_athena.classes build/test_e
     echo "ok: the classes of the hits and of the truth record are those of the Athena file"
 else
     fail "the classes of the file differ from those of the Athena file (diff above)"
+fi
+
+# scripts/validate.py compares the hits of the two files in distribution (issue #9); on three events
+# this checks that it reads both and writes its result, not that the hits agree.
+if scripts/run.sh python scripts/validate.py --output build/test_evnt_validation \
+    build/test_evnt_athena.root build/test_evnt.root >build/test_evnt.validation 2>&1 \
+    && grep -q "^events: reference ${events}, candidate ${events}$" build/test_evnt.validation \
+    && [[ -s build/test_evnt_validation/calo_hit_analysis.png ]]; then
+    echo "ok: scripts/validate.py compares the hits of the two files"
+else
+    fail "scripts/validate.py failed (build/test_evnt.validation)"
 fi
 
 # lorentzet-read-hits reads the file with its truth record.

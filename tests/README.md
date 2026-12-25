@@ -50,5 +50,7 @@ The event information, the first vertex of each event and the barcode, PDG code,
 momentum of every particle of the generator, read from the truth record of the Athena file with the
 Athena converter and from the lorentzet file with uproot, must be the same, line by line; so must
 the versions, checksums and members of the classes of the hits and of the truth record. The hits are
-not compared here, since Geant4 draws other random numbers; that is the validation against the
-reference ([issue #9](https://github.com/nipscernlab/lorentzet/issues/9)).
+not compared line by line, since Geant4 draws other random numbers; the test only runs
+`scripts/validate.py` on the two files, which must read the 3 events of each and draw its figures.
+The comparison in distribution is the validation against the reference
+([issue #9](https://github.com/nipscernlab/lorentzet/issues/9)).
