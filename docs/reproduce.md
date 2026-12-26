@@ -398,13 +398,14 @@ D1 to D51 are stable, so that commits and issues can refer to them.
   in the truth record ([issues](https://github.com/nipscernlab/lorentzet/issues)). Until the frozen
   showers exist, the FCAL hits are those of the full Geant4 shower.
 - **Hits that differ from the reference:** on the 1000 events of the validation (D43), with the
-  neutron time cut (D48), the electromagnetic Geant4 commands (D49) and the stacking action (D50),
+  neutron time cut (D48), the electromagnetic Geant4 commands (D49), the stacking action (D50) and
+  the default production cut (D51, which changes no number beyond the statistical error),
   lorentzet leaves 1.00 to 1.03 times as many hits per event as the reference in the endcap
   electromagnetic calorimeter, 1.1 to 1.2 times in the barrel and the tile calorimeter, 1.1 to 2.3
   times in the HEC and 0.46 to 0.72 times in the FCAL. The energy agrees in the endcap
   electromagnetic calorimeter (EME2: 0.995 ± 0.051) and exceeds it in the barrel by 13 to 24% and
   at depth, up to 1.6 times in the last HEC sample and 1.7 in FCAL2. The parts of the reference
-  still to come (the issues [#26](https://github.com/nipscernlab/lorentzet/issues/26) to
+  still to come (the issues [#27](https://github.com/nipscernlab/lorentzet/issues/27) and
   [#28](https://github.com/nipscernlab/lorentzet/issues/28) and the fast simulation) are the likely
   cause, not yet checked ([issue #9](https://github.com/nipscernlab/lorentzet/issues/9)).
 - **Generator weight names** are not written (D40).
