@@ -57,7 +57,7 @@ reference can be redone outside the collaboration.
 ## Decisions, in the order of the build
 
 Each entry says what lorentzet does, why, and where in Athena the answer comes from. The numbers
-D1 to D49 are stable, so that commits and issues can refer to them.
+D1 to D50 are stable, so that commits and issues can refer to them.
 
 ### Inputs
 
@@ -156,8 +156,8 @@ D1 to D49 are stable, so that commits and issues can refer to them.
 - D20. **The physics list is `FTFP_BERT_ATL` from `G4PhysListFactory`, with its own default cut**,
   as in Athena, where `PhysicsListSvc` sets no general cut (`GeneralCut` 0). The physics options of
   the reference (the step limitation, the extra particles), the magnetic field and the fast
-  simulation models are not yet part of lorentzet; its neutron time cut (D48) and its
-  electromagnetic Geant4 commands (D49) are.
+  simulation models are not yet part of lorentzet; its neutron time cut (D48), its
+  electromagnetic Geant4 commands (D49) and its stacking action (D50) are.
 
 ### LAr hits
 
@@ -366,6 +366,18 @@ D1 to D49 are stable, so that commits and issues can refer to them.
   calls. lorentzet sends the last three in the same place and leaves out the first, which only sets
   the output. Woodcock tracking is a command of the Geant4 of the release, patched by ATLAS.
   ([issue #25](https://github.com/nipscernlab/lorentzet/issues/25))
+- D50. **New tracks go through the stacking action of the reference.** `AthenaStackingAction` of
+  Athena, configured as `AthenaStackingActionToolCfg` (`G4UserActions/G4UserActionsConfig.py`) does
+  it for an ATLAS geometry in an ISF job, kills neutrinos and photons below 50 eV, and plays the
+  Russian roulette of `enableNeutronRussianRoulette` and `enablePhotonRussianRoulette`
+  (`SimulationConfig/G4Optimizations.py`): of the neutrons below 2 MeV, and of the photons below
+  0.5 MeV created in a volume whose name starts with `LAr`, nine in ten are killed and the rest go
+  on with weight 10. The LAr and Tile calculators of Athena multiply the energy of each step by the
+  weight of its track, so the energy stays right on average. lorentzet builds the file of Athena,
+  patched only to leave out what an ISF job skips (`NOTICE`), and `scripts/test_geometry.sh`
+  checks that every LAr volume has a name that starts with `LAr`. The roulette draws from the
+  CLHEP engine that `--seed` seeds.
+  ([issue #32](https://github.com/nipscernlab/lorentzet/issues/32))
 
 ## Known differences and open checks
 

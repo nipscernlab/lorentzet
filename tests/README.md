@@ -11,6 +11,10 @@ of Athena 25.0.62 with the configuration of tag s4676 (`FullG4MT_QS`, `ATLAS-P2-
 `grep` of the test extracts, in their order. Since the messages name the volumes that exist and the
 ones that do not, they check the volume names, the regions and the voxel densities at once.
 
+The test also checks that every volume under `LArMgr::LArMgr` has a name that starts with `LAr`,
+since the photon Russian roulette of the reference (D50 in `docs/reproduce.md`) applies only to
+photons created in such a volume.
+
 The test also checks that each of the 20 LAr alignment keys is applied to exactly one transform.
 
 `scripts/test_lar.sh` simulates 50 GeV electrons from the origin at eta 0.35, 2.0 and 3.8, into the

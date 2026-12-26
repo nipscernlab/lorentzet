@@ -299,6 +299,10 @@ files=(
     Simulation/ISF/ISF_HepMC/ISF_HepMC_Tools/src/TruthPreselectionTool.cxx
     Simulation/ISF/ISF_HepMC/ISF_HepMC_Tools/src/TruthPreselectionTool.h
     Simulation/Interfaces/HepMC_Interfaces/HepMC_Interfaces/IZeroLifetimePatcher.h
+    # The stacking action of the reference: the neutrino kill and the Russian roulette of the
+    # low-energy neutrons and photons.
+    Simulation/G4Utilities/G4UserActions/src/AthenaStackingAction.cxx
+    Simulation/G4Utilities/G4UserActions/src/AthenaStackingAction.h
     # The particles of the PDG table that Geant4 does not know, added for the quasi-stable particles.
     Simulation/G4Atlas/G4AtlasInterfaces/G4AtlasInterfaces/IPhysicsConstructor.h
     Simulation/G4Atlas/G4AtlasInterfaces/G4AtlasInterfaces/IPhysicsOptionTool.h
@@ -324,6 +328,7 @@ files=(
     Event/EventPrimitives/EventPrimitives/EventPrimitives.h
     Control/CxxUtils/CxxUtils/checker_macros.h
     Control/CxxUtils/CxxUtils/features.h
+    Control/CxxUtils/CxxUtils/fpcompare.h
     Control/CxxUtils/CxxUtils/inline_hints.h
     Control/CxxUtils/CxxUtils/restrict.h
     Control/CxxUtils/CxxUtils/sincos.h

@@ -68,6 +68,7 @@ file(GLOB ATHENA_SOURCES CONFIGURE_DEPENDS
     ${ATHENA}/Simulation/G4Sim/MCTruth/src/*.cxx
     ${ATHENA}/AtlasGeometryCommon/SubDetectorEnvelopes/src/*.cxx
     ${ATHENA}/Simulation/G4Extensions/ExtraParticles/src/*.cxx
+    ${ATHENA}/Simulation/G4Utilities/G4UserActions/src/*.cxx
     ${ATHENA}/DetectorDescription/AtlasDetDescr/src/*.cxx
     ${ATHENA}/Control/CxxUtils/Root/*.cxx
     ${ATHENA}/DetectorDescription/Identifier/src/*.cxx)
@@ -125,6 +126,7 @@ target_include_directories(lorentzet_athena PUBLIC
     ${ATHENA}/AtlasGeometryCommon/SubDetectorEnvelopes/src
     ${ATHENA}/DetectorDescription/AtlasDetDescr
     ${ATHENA}/Simulation/G4Extensions/ExtraParticles/src
+    ${ATHENA}/Simulation/G4Utilities/G4UserActions/src
     ${ATHENA}/Simulation/G4Atlas/G4AtlasInterfaces
     ${ATHENA}/Control/AthenaKernel
     ${ATHENA}/DetectorDescription/Identifier)
