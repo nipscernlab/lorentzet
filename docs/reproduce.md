@@ -57,7 +57,7 @@ reference can be redone outside the collaboration.
 ## Decisions, in the order of the build
 
 Each entry says what lorentzet does, why, and where in Athena the answer comes from. The numbers
-D1 to D47 are stable, so that commits and issues can refer to them.
+D1 to D48 are stable, so that commits and issues can refer to them.
 
 ### Inputs
 
@@ -155,8 +155,8 @@ D1 to D47 are stable, so that commits and issues can refer to them.
   a contained apptainer session holds.
 - D20. **The physics list is `FTFP_BERT_ATL` from `G4PhysListFactory`, with its own default cut**,
   as in Athena, where `PhysicsListSvc` sets no general cut (`GeneralCut` 0). The physics options of
-  the reference (its Geant4 commands, the neutron time cut, the step limitation, the extra
-  particles), the magnetic field and the fast simulation models are not yet part of lorentzet.
+  the reference (its Geant4 commands, the step limitation, the extra particles), the magnetic
+  field and the fast simulation models are not yet part of lorentzet; its neutron time cut is (D48).
 
 ### LAr hits
 
@@ -349,6 +349,15 @@ D1 to D47 are stable, so that commits and issues can refer to them.
   25.0.62 (`scripts/run.sh`), where `TileHit_p1`, whose members are private, is read at the
   offsets that ROOT gives for them. The hits files of lorentzet stay readable with uproot alone.
 
+### Physics options
+
+- D48. **Neutrons are killed 150 ns after the start of the event, with no energy cut.** The
+  reference sends `/physics_engine/neutron/timeLimit 150 ns` once the physics is built:
+  `Sim.NeutronTimeCut` is 150 ns and `Sim.NeutronEnergyCut` is -1 in `SimConfigFlags.py`, and
+  `PhysicsListSvc::SetPhysicsOptions` turns the first into the command and skips the second.
+  lorentzet sends the same command after `G4RunManager::Initialize` and stops if Geant4 refuses it.
+  ([issue #24](https://github.com/nipscernlab/lorentzet/issues/24))
+
 ## Known differences and open checks
 
 - **ITk alignment:** the reference reads `/Indet/Align`; lorentzet applies the LAr alignment only.
@@ -361,12 +370,15 @@ D1 to D47 are stable, so that commits and issues can refer to them.
   `GroupData/LArG4ShowerLibData/MC23_v2` on `atlas.cern.ch`), and the particles of the simulation
   in the truth record ([issues](https://github.com/nipscernlab/lorentzet/issues)). Until the frozen
   showers exist, the FCAL hits are those of the full Geant4 shower.
-- **More hits than the reference:** on the 1000 events of the validation (D43) lorentzet leaves
-  1.1 to 12 times as many hits per event as the reference in each calorimeter sample, and 6 to 53%
-  of its hits come later than 150 ns, against 0.3 to 2.6% in the reference. The energy agrees in
-  the front of the electromagnetic calorimeter (EME2: 0.994 ± 0.052) and exceeds it with depth, up
-  to 2.8 times in the last HEC sample. The missing physics options (among them a neutron time cut)
-  are the likely cause, not yet checked
+- **More hits than the reference:** on the 1000 events of the validation (D43), with the neutron
+  time cut (D48), lorentzet leaves 0.9 to 6.3 times as many hits per event as the reference in each
+  calorimeter sample, most of them below 0.1 MeV per cell and between 10 and 150 ns. The fraction
+  of hits later than 150 ns now matches (0.1 to 2.7%, against 0.3 to 2.6% in the reference). The
+  energy agrees in the front of the electromagnetic calorimeter (EME2: 0.990 ± 0.051) and exceeds
+  it in the barrel by 15 to 25% and at depth, up to 1.6 times in the last HEC sample and 1.7 in
+  FCAL2. The other physics options of the reference (issues
+  [#25](https://github.com/nipscernlab/lorentzet/issues/25) to
+  [#28](https://github.com/nipscernlab/lorentzet/issues/28)) are the likely cause, not yet checked
   ([issue #9](https://github.com/nipscernlab/lorentzet/issues/9)).
 - **Generator weight names** are not written (D40).
 

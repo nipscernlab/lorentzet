@@ -19,10 +19,10 @@ and CI checks each of them with no credentials on every pull request.
 
 The repository builds the Geant4 world of the reference, with its alignment, volume names, regions
 and production cuts, produces the LAr and Tile hits with the sensitive detectors of Athena and
-writes them in the classes of the ATLAS HITS files. It simulates the events of an ATLAS EVNT file
-as the reference does, up to the Geant4 primaries, and records the event information and the
-generator particles as Athena does. The physics options and magnetic field of the reference and its
-fast simulation are still to come. Work is planned and tracked in the
+writes them in the classes of the ATLAS HITS files. It simulates the events of an ATLAS EVNT file as
+the reference does, up to the Geant4 primaries, and records the event information and the generator
+particles as Athena does, with the neutron time cut of the reference. Its other physics options, its
+magnetic field and its fast simulation are still to come. Work is planned and tracked in the
 [issues](https://github.com/nipscernlab/lorentzet/issues).
 
 ## Reference

@@ -8,15 +8,16 @@
 //                           [--eta ETA] [--phi PHI] [--events N] [--seed SEED] [--output FILE]
 //   defaults: inputs, no EVNT file, pi-, 50 GeV, eta 0.35, phi 0.1, 10 events (all the events of
 //   an EVNT file), seed 1, no hits file
-// The physics list is FTFP_BERT_ATL with the extra particles, as in the reference; the other
-// physics options, the magnetic field and the fast simulation models of the reference are not yet
-// part of lorentzet.
+// The physics list is FTFP_BERT_ATL with the extra particles and the neutron time cut, as in the
+// reference; its other physics options, the magnetic field and the fast simulation models are not
+// yet part of lorentzet.
 #include <cmath>
 #include <cstddef>
 #include <cstdlib>
 #include <exception>
 #include <iostream>
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -28,6 +29,7 @@
 #include "G4PhysListFactory.hh"
 #include "G4VModularPhysicsList.hh"
 #include "G4RunManager.hh"
+#include "G4UImanager.hh"
 #include "G4UserEventAction.hh"
 #include "G4VUserDetectorConstruction.hh"
 #include "G4VUserPrimaryGeneratorAction.hh"
@@ -44,6 +46,19 @@
 #include "lorentzet/simulation/TileHitsCollector.h"
 
 namespace {
+
+// The neutron time cut of the reference: Sim.NeutronTimeCut of SimConfigFlags.py, which
+// PhysicsListSvc::SetPhysicsOptions sends once the physics is built. The reference sets no neutron
+// energy cut (Sim.NeutronEnergyCut -1).
+constexpr const char *neutronTimeCut = "/physics_engine/neutron/timeLimit 150 ns";
+
+void applyCommand(const std::string &command) {
+    const int status = G4UImanager::GetUIpointer()->ApplyCommand(command);
+    if (status != 0) {
+        throw std::runtime_error("Geant4 command failed with status " + std::to_string(status) +
+                                 ": " + command);
+    }
+}
 
 struct Options {
     std::string inputs = "inputs";
@@ -264,6 +279,7 @@ int main(int argc, char **argv) {
         }
         runManager->SetUserAction(new EventAction(lar, tile, file.get(), input.get()));
         runManager->Initialize();
+        applyCommand(neutronTimeCut);
         runManager->BeamOn(events);
         if (file) {
             file->close();
