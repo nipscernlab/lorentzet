@@ -303,6 +303,12 @@ files=(
     # low-energy neutrons and photons.
     Simulation/G4Utilities/G4UserActions/src/AthenaStackingAction.cxx
     Simulation/G4Utilities/G4UserActions/src/AthenaStackingAction.h
+    # The physics options of the reference: the electromagnetic processes of the extra particles and
+    # the step limitation.
+    Simulation/G4Extensions/G4ExtraProcesses/src/G4EMProcessesPhysicsTool.cxx
+    Simulation/G4Extensions/G4ExtraProcesses/src/G4EMProcessesPhysicsTool.h
+    Simulation/G4Utilities/G4StepLimitation/src/G4StepLimitationTool.cxx
+    Simulation/G4Utilities/G4StepLimitation/src/G4StepLimitationTool.h
     # The particles of the PDG table that Geant4 does not know, added for the quasi-stable particles.
     Simulation/G4Atlas/G4AtlasInterfaces/G4AtlasInterfaces/IPhysicsConstructor.h
     Simulation/G4Atlas/G4AtlasInterfaces/G4AtlasInterfaces/IPhysicsOptionTool.h

@@ -12,7 +12,9 @@
 
 #include "DetDescrDBEnvelopeSvc.h"
 #include "ExtraParticlesPhysicsTool.h"
+#include "G4EMProcessesPhysicsTool.h"
 #include "G4Event.hh"
+#include "G4StepLimitationTool.h"
 #include "G4VPhysicsConstructor.hh"
 #include "BeamSpotConditionsData/BeamSpotData.h"
 #include "GaudiKernel/SmartIF.h"
@@ -123,6 +125,19 @@ G4VPhysicsConstructor *makeExtraParticlesPhysics(const std::string &inputs) {
     athena::configure("ExtraParticlesConfig", readExtraParticles(inputs + "/extra_particles.txt"));
     const auto tool = makeTool<ExtraParticlesPhysicsTool>("ExtraParticlesPhysicsTool",
                                                           "ExtraParticlesPhysicsTool");
+    return tool->GetPhysicsOption().release();
+}
+
+G4VPhysicsConstructor *makeExtraProcessesPhysics() {
+    athena::configure("ParticleList", std::vector<int>{5132});
+    const auto tool =
+        makeTool<G4EMProcessesPhysicsTool>("G4EMProcessesPhysicsTool", "G4EMProcessesPhysicsTool");
+    return tool->GetPhysicsOption().release();
+}
+
+G4VPhysicsConstructor *makeStepLimitationPhysics() {
+    const auto tool =
+        makeTool<G4StepLimitationTool>("G4StepLimitationTool", "G4StepLimitationTool");
     return tool->GetPhysicsOption().release();
 }
 
