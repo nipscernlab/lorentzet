@@ -57,7 +57,7 @@ reference can be redone outside the collaboration.
 ## Decisions, in the order of the build
 
 Each entry says what lorentzet does, why, and where in Athena the answer comes from. The numbers
-D1 to D51 are stable, so that commits and issues can refer to them.
+D1 to D52 are stable, so that commits and issues can refer to them.
 
 ### Inputs
 
@@ -153,11 +153,10 @@ D1 to D51 are stable, so that commits and issues can refer to them.
 - D19. **Temporary files go to `build/tmp`.** The Geant4 of the release is built with link-time
   optimisation, and linking a program with its physics writes more temporary data than the `/tmp` of
   a contained apptainer session holds.
-- D20. **The physics list is `FTFP_BERT_ATL` from `G4PhysListFactory`**, as in Athena. The physics
-  options of the reference (the step limitation, the extra particles), the magnetic field and the
-  fast simulation models are not yet part of lorentzet; its neutron time cut (D48), its
-  electromagnetic Geant4 commands (D49), its stacking action (D50) and its default production cut
-  (D51) are.
+- D20. **The physics list is `FTFP_BERT_ATL` from `G4PhysListFactory`**, as in Athena. The magnetic
+  field and the fast simulation models of the reference are not yet part of lorentzet; its neutron
+  time cut (D48), its electromagnetic Geant4 commands (D49), its stacking action (D50), its default
+  production cut (D51) and its physics options (D52) are.
 
 ### LAr hits
 
@@ -384,6 +383,14 @@ D1 to D51 are stable, so that commits and issues can refer to them.
   is built; lorentzet does the same at the same point, in place of the 0.7 mm of the physics list.
   The regions with cuts of their own keep them (D15); the others, and the proton cut of every
   region, take the 1 mm. ([issue #26](https://github.com/nipscernlab/lorentzet/issues/26))
+- D52. **The physics options of the reference are registered in its order.** `PhysicsListSvcCfg`
+  gives the reference, a quasi-stable particle simulation, three physics options, and
+  `PhysicsListSvc::CreatePhysicsList` registers them by type: the extra particles
+  (`ExtraParticlesPhysicsTool`), multiple scattering and ionisation for the particles of
+  `G4EMProcessesPhysicsToolCfg` (`G4EMProcessesPhysicsTool`, PDG code 5132, the Ξb⁻ and its
+  antiparticle) and the step limiter for every particle (`G4StepLimitationTool`). lorentzet builds
+  the files of Athena unchanged and registers the three in the same order.
+  ([issue #27](https://github.com/nipscernlab/lorentzet/issues/27))
 
 ## Known differences and open checks
 

@@ -8,10 +8,10 @@
 //                           [--eta ETA] [--phi PHI] [--events N] [--seed SEED] [--output FILE]
 //   defaults: inputs, no EVNT file, pi-, 50 GeV, eta 0.35, phi 0.1, 10 events (all the events of
 //   an EVNT file), seed 1, no hits file
-// The physics list is FTFP_BERT_ATL with the extra particles, the electromagnetic Geant4 commands,
-// the default production cut, the neutron time cut and the stacking action, as in the reference;
-// its other physics options, the magnetic field and the fast simulation models are not yet part of
-// lorentzet.
+// The physics list is FTFP_BERT_ATL with the physics options of the reference (the extra particles,
+// their electromagnetic processes and the step limitation), its electromagnetic Geant4 commands,
+// default production cut, neutron time cut and stacking action; the magnetic field and the fast
+// simulation models are not yet part of lorentzet.
 #include <array>
 #include <cmath>
 #include <cstddef>
@@ -307,8 +307,12 @@ int main(int argc, char **argv) {
         runManager->SetUserInitialization(new DetectorConstruction(geometry, lar, tile));
         G4PhysListFactory factory;
         G4VModularPhysicsList *physics = factory.GetReferencePhysList("FTFP_BERT_ATL");
-        // The physics list owns the constructor of the extra particles.
+        // The physics options of the reference, in the order in which PhysicsListSvc registers
+        // them: the extra particles, their electromagnetic processes and the step limitation. The
+        // physics list owns their constructors.
         physics->RegisterPhysics(lorentzet::input::makeExtraParticlesPhysics(options.inputs));
+        physics->RegisterPhysics(lorentzet::input::makeExtraProcessesPhysics());
+        physics->RegisterPhysics(lorentzet::input::makeStepLimitationPhysics());
         runManager->SetUserInitialization(physics);
         if (input) {
             runManager->SetUserAction(new EvntPrimaries(*input, collections, lar, tile));
