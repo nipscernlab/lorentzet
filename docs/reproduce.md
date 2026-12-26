@@ -403,22 +403,23 @@ D1 to D52 are stable, so that commits and issues can refer to them.
 - **Envelope overlaps:** the `LArMgr` envelope out of `CALO` by 7.3 cm, `Muon::MuonSys` out of
   `MUONQ02` by 1 cm and 2 µm between `ITkPixel` and `HGTD` follow from the Athena configuration;
   that the reference has them too is an inference, since its log runs no overlap check.
-- **Not yet built:** the physics options of the reference, the magnetic field, the fast simulation
-  models of `BeampipeFwdCut` and of the FCal frozen showers (their shower libraries are public, in
-  `GroupData/LArG4ShowerLibData/MC23_v2` on `atlas.cern.ch`), and the particles of the simulation
-  in the truth record ([issues](https://github.com/nipscernlab/lorentzet/issues)). Until the frozen
-  showers exist, the FCAL hits are those of the full Geant4 shower.
+- **Not yet built:** the magnetic field, the fast simulation models of `BeampipeFwdCut` and of the
+  FCal frozen showers (their shower libraries are public, in `GroupData/LArG4ShowerLibData/MC23_v2`
+  on `atlas.cern.ch`), and the particles of the simulation in the truth record
+  ([issues](https://github.com/nipscernlab/lorentzet/issues)). Until the frozen showers exist, the
+  FCAL hits are those of the full Geant4 shower.
 - **Hits that differ from the reference:** on the 1000 events of the validation (D43), with the
   neutron time cut (D48), the electromagnetic Geant4 commands (D49), the stacking action (D50), the
-  default production cut (D51) and the physics options (D52), lorentzet leaves 1.00 to 1.03 times as
-  many hits per event as the reference in the endcap electromagnetic calorimeter, 1.1 to 1.2 times
-  in the barrel and the tile calorimeter, 1.1 to 2.3 times in the HEC and 0.46 to 0.72 times in the
-  FCAL. D51 and D52 change no number of the comparison beyond the statistical error. The energy
-  agrees in the endcap electromagnetic calorimeter (EME2: 0.995 ± 0.051) and exceeds it in the
-  barrel by 13 to 24% and at depth, up to 1.6 times in the last HEC sample and 1.7 in FCAL2. The
-  parts of the reference still to come (the magnetic field of
-  [issue #28](https://github.com/nipscernlab/lorentzet/issues/28) and the fast simulation) are the
-  likely cause, not yet checked ([issue #9](https://github.com/nipscernlab/lorentzet/issues/9)).
+  default production cut (D51), the physics options (D52) and the physical volume names (D13),
+  lorentzet leaves 1.00 to 1.03 times as many hits per event as the reference in the endcap
+  electromagnetic calorimeter, 1.13 times in the barrel, 0.94 to 1.18 times in the tile calorimeter,
+  1.1 to 2.4 times in the HEC and 0.46 to 0.75 times in the FCAL. D51, D52 and the names of D13
+  change no number of the comparison beyond the statistical error. The energy agrees in the endcap
+  electromagnetic calorimeter (EME2: 0.989 ± 0.051) and exceeds it in the barrel by 15 to 24% and at
+  depth, up to 1.6 times in the last HEC sample and 1.8 in FCAL2. The parts of the reference still
+  to come are the magnetic field of [issue #28](https://github.com/nipscernlab/lorentzet/issues/28)
+  and the fast simulation. The comparison is followed in
+  [issue #9](https://github.com/nipscernlab/lorentzet/issues/9).
 - **Generator weight names** are not written (D40).
 
 - **Random numbers:** the beam effects draw the random numbers of Athena (D35), so each event has
