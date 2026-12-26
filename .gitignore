@@ -7,3 +7,6 @@ inputs/
 
 # Tools run by scripts/check.sh.
 node_modules/
+
+# Bytecode of the Python scripts that import each other.
+__pycache__/
