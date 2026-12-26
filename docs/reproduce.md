@@ -57,7 +57,7 @@ reference can be redone outside the collaboration.
 ## Decisions, in the order of the build
 
 Each entry says what lorentzet does, why, and where in Athena the answer comes from. The numbers
-D1 to D50 are stable, so that commits and issues can refer to them.
+D1 to D51 are stable, so that commits and issues can refer to them.
 
 ### Inputs
 
@@ -153,11 +153,11 @@ D1 to D50 are stable, so that commits and issues can refer to them.
 - D19. **Temporary files go to `build/tmp`.** The Geant4 of the release is built with link-time
   optimisation, and linking a program with its physics writes more temporary data than the `/tmp` of
   a contained apptainer session holds.
-- D20. **The physics list is `FTFP_BERT_ATL` from `G4PhysListFactory`, with its own default cut**,
-  as in Athena, where `PhysicsListSvc` sets no general cut (`GeneralCut` 0). The physics options of
-  the reference (the step limitation, the extra particles), the magnetic field and the fast
-  simulation models are not yet part of lorentzet; its neutron time cut (D48), its
-  electromagnetic Geant4 commands (D49) and its stacking action (D50) are.
+- D20. **The physics list is `FTFP_BERT_ATL` from `G4PhysListFactory`**, as in Athena. The physics
+  options of the reference (the step limitation, the extra particles), the magnetic field and the
+  fast simulation models are not yet part of lorentzet; its neutron time cut (D48), its
+  electromagnetic Geant4 commands (D49), its stacking action (D50) and its default production cut
+  (D51) are.
 
 ### LAr hits
 
@@ -378,6 +378,12 @@ D1 to D50 are stable, so that commits and issues can refer to them.
   checks that every LAr volume has a name that starts with `LAr`. The roulette draws from the
   CLHEP engine that `--seed` seeds.
   ([issue #32](https://github.com/nipscernlab/lorentzet/issues/32))
+- D51. **The default production cut is 1 mm, as in the reference.** `PhysicsListSvcCfg`
+  (`G4AtlasServices/G4AtlasServicesConfig.py`) sets `GeneralCut` to 1, in the internal unit of
+  length, and `PhysicsListSvc::SetPhysicsOptions` passes it to `SetDefaultCutValue` once the physics
+  is built; lorentzet does the same at the same point, in place of the 0.7 mm of the physics list.
+  The regions with cuts of their own keep them (D15); the others, and the proton cut of every
+  region, take the 1 mm. ([issue #26](https://github.com/nipscernlab/lorentzet/issues/26))
 
 ## Known differences and open checks
 
