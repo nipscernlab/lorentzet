@@ -8,9 +8,10 @@
 //                           [--eta ETA] [--phi PHI] [--events N] [--seed SEED] [--output FILE]
 //   defaults: inputs, no EVNT file, pi-, 50 GeV, eta 0.35, phi 0.1, 10 events (all the events of
 //   an EVNT file), seed 1, no hits file
-// The physics list is FTFP_BERT_ATL with the extra particles and the neutron time cut, as in the
-// reference; its other physics options, the magnetic field and the fast simulation models are not
-// yet part of lorentzet.
+// The physics list is FTFP_BERT_ATL with the extra particles, the electromagnetic Geant4 commands
+// and the neutron time cut, as in the reference; its other physics options, the magnetic field and
+// the fast simulation models are not yet part of lorentzet.
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdlib>
@@ -46,6 +47,17 @@
 #include "lorentzet/simulation/TileHitsCollector.h"
 
 namespace {
+
+// The electromagnetic Geant4 commands of the reference, which G4AtlasAlg sends before the run
+// manager is initialised: Sim.G4Commands of SimConfigFlags.py with the additions of
+// enableG4Optimizations (SimulationConfig/G4Optimizations.py), which Campaigns/PhaseII.py calls.
+// Woodcock tracking in the EMEC region is a command of the Geant4 of the release, patched by ATLAS.
+// The first command of the reference, /run/verbose 2, only sets the output and is left out.
+constexpr std::array emCommands = {
+    "/process/em/applyCuts true",
+    "/process/em/UseGeneralProcess true",
+    "/process/em/useWoodcockTracking EMEC",
+};
 
 // The neutron time cut of the reference: Sim.NeutronTimeCut of SimConfigFlags.py, which
 // PhysicsListSvc::SetPhysicsOptions sends once the physics is built. The reference sets no neutron
@@ -278,6 +290,9 @@ int main(int argc, char **argv) {
             runManager->SetUserAction(new ParticleGun(options, collections, lar, tile));
         }
         runManager->SetUserAction(new EventAction(lar, tile, file.get(), input.get()));
+        for (const char *command : emCommands) {
+            applyCommand(command);
+        }
         runManager->Initialize();
         applyCommand(neutronTimeCut);
         runManager->BeamOn(events);

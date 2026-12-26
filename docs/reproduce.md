@@ -57,7 +57,7 @@ reference can be redone outside the collaboration.
 ## Decisions, in the order of the build
 
 Each entry says what lorentzet does, why, and where in Athena the answer comes from. The numbers
-D1 to D48 are stable, so that commits and issues can refer to them.
+D1 to D49 are stable, so that commits and issues can refer to them.
 
 ### Inputs
 
@@ -155,8 +155,9 @@ D1 to D48 are stable, so that commits and issues can refer to them.
   a contained apptainer session holds.
 - D20. **The physics list is `FTFP_BERT_ATL` from `G4PhysListFactory`, with its own default cut**,
   as in Athena, where `PhysicsListSvc` sets no general cut (`GeneralCut` 0). The physics options of
-  the reference (its Geant4 commands, the step limitation, the extra particles), the magnetic
-  field and the fast simulation models are not yet part of lorentzet; its neutron time cut is (D48).
+  the reference (the step limitation, the extra particles), the magnetic field and the fast
+  simulation models are not yet part of lorentzet; its neutron time cut (D48) and its
+  electromagnetic Geant4 commands (D49) are.
 
 ### LAr hits
 
@@ -357,6 +358,14 @@ D1 to D48 are stable, so that commits and issues can refer to them.
   `PhysicsListSvc::SetPhysicsOptions` turns the first into the command and skips the second.
   lorentzet sends the same command after `G4RunManager::Initialize` and stops if Geant4 refuses it.
   ([issue #24](https://github.com/nipscernlab/lorentzet/issues/24))
+- D49. **The electromagnetic Geant4 commands of the reference are sent before the initialisation.**
+  `G4AtlasAlg` sends `Sim.G4Commands` before it initialises the run manager: the
+  `/run/verbose 2` of `SimConfigFlags.py`, and `/process/em/applyCuts true`,
+  `/process/em/UseGeneralProcess true` and `/process/em/useWoodcockTracking EMEC`, added by
+  `enableG4Optimizations` (`SimulationConfig/G4Optimizations.py`), which `Campaigns/PhaseII.py`
+  calls. lorentzet sends the last three in the same place and leaves out the first, which only sets
+  the output. Woodcock tracking is a command of the Geant4 of the release, patched by ATLAS.
+  ([issue #25](https://github.com/nipscernlab/lorentzet/issues/25))
 
 ## Known differences and open checks
 
@@ -376,8 +385,8 @@ D1 to D48 are stable, so that commits and issues can refer to them.
   of hits later than 150 ns now matches (0.1 to 2.7%, against 0.3 to 2.6% in the reference). The
   energy agrees in the front of the electromagnetic calorimeter (EME2: 0.990 ± 0.051) and exceeds
   it in the barrel by 15 to 25% and at depth, up to 1.6 times in the last HEC sample and 1.7 in
-  FCAL2. The other physics options of the reference (issues
-  [#25](https://github.com/nipscernlab/lorentzet/issues/25) to
+  FCAL2. The electromagnetic Geant4 commands (D49) leave these numbers unchanged. The other physics
+  options of the reference (issues [#26](https://github.com/nipscernlab/lorentzet/issues/26) to
   [#28](https://github.com/nipscernlab/lorentzet/issues/28)) are the likely cause, not yet checked
   ([issue #9](https://github.com/nipscernlab/lorentzet/issues/9)).
 - **Generator weight names** are not written (D40).
