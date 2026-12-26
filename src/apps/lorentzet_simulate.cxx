@@ -10,8 +10,8 @@
 //   an EVNT file), seed 1, no hits file
 // The physics list is FTFP_BERT_ATL with the physics options of the reference (the extra particles,
 // their electromagnetic processes and the step limitation), its electromagnetic Geant4 commands,
-// default production cut, neutron time cut and stacking action; the magnetic field and the fast
-// simulation models are not yet part of lorentzet.
+// default production cut, neutron time cut and stacking action, in the magnetic field of the
+// reference; the fast simulation models are not yet part of lorentzet.
 #include <array>
 #include <cmath>
 #include <cstddef>
@@ -46,6 +46,7 @@
 #include "lorentzet/input/EvntInput.h"
 #include "lorentzet/io/HitsFile.h"
 #include "lorentzet/simulation/LArHitsCollector.h"
+#include "lorentzet/simulation/MagneticField.h"
 #include "lorentzet/simulation/TileHitsCollector.h"
 
 namespace {
@@ -147,8 +148,9 @@ class DetectorConstruction : public G4VUserDetectorConstruction {
   public:
     DetectorConstruction(lorentzet::geometry::AtlasGeometry &geometry,
                          lorentzet::simulation::LArHitsCollector &lar,
-                         lorentzet::simulation::TileHitsCollector &tile)
-        : m_geometry(geometry), m_lar(lar), m_tile(tile) {}
+                         lorentzet::simulation::TileHitsCollector &tile,
+                         const lorentzet::simulation::MagneticField &field)
+        : m_geometry(geometry), m_lar(lar), m_tile(tile), m_field(field) {}
 
     G4VPhysicalVolume *Construct() override {
         return m_geometry.buildWorld();
@@ -163,12 +165,14 @@ class DetectorConstruction : public G4VUserDetectorConstruction {
         }
         std::cout << "Tile sensitive detector attached to " << m_tile.attach()
                   << " logical volumes\n";
+        m_field.attach();
     }
 
   private:
     lorentzet::geometry::AtlasGeometry &m_geometry;
     lorentzet::simulation::LArHitsCollector &m_lar;
     lorentzet::simulation::TileHitsCollector &m_tile;
+    const lorentzet::simulation::MagneticField &m_field;
 };
 
 // Makes the primary particle and opens the hit collections of the event before Geant4 processes
@@ -303,8 +307,9 @@ int main(int argc, char **argv) {
             events = input ? static_cast<int>(input->events()) : 10;
         }
 
+        const lorentzet::simulation::MagneticField field;
         auto *runManager = new G4RunManager();
-        runManager->SetUserInitialization(new DetectorConstruction(geometry, lar, tile));
+        runManager->SetUserInitialization(new DetectorConstruction(geometry, lar, tile, field));
         G4PhysListFactory factory;
         G4VModularPhysicsList *physics = factory.GetReferencePhysList("FTFP_BERT_ATL");
         // The physics options of the reference, in the order in which PhysicsListSvc registers

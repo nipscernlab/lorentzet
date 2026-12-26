@@ -71,6 +71,9 @@ file(GLOB ATHENA_SOURCES CONFIGURE_DEPENDS
     ${ATHENA}/Simulation/G4Extensions/G4ExtraProcesses/src/*.cxx
     ${ATHENA}/Simulation/G4Utilities/G4StepLimitation/src/*.cxx
     ${ATHENA}/Simulation/G4Utilities/G4UserActions/src/*.cxx
+    ${ATHENA}/MagneticField/MagFieldElements/src/*.cxx
+    ${ATHENA}/Simulation/G4Atlas/G4AtlasServices/src/*.cxx
+    ${ATHENA}/Simulation/G4Atlas/G4AtlasTools/src/*.cxx
     ${ATHENA}/DetectorDescription/AtlasDetDescr/src/*.cxx
     ${ATHENA}/Control/CxxUtils/Root/*.cxx
     ${ATHENA}/DetectorDescription/Identifier/src/*.cxx)
@@ -132,6 +135,10 @@ target_include_directories(lorentzet_athena PUBLIC
     ${ATHENA}/Simulation/G4Utilities/G4StepLimitation/src
     ${ATHENA}/Simulation/G4Utilities/G4UserActions/src
     ${ATHENA}/Simulation/G4Atlas/G4AtlasInterfaces
+    ${ATHENA}/MagneticField/MagFieldElements
+    ${ATHENA}/Simulation/G4Atlas/G4AtlasServices/src
+    ${ATHENA}/Simulation/G4Atlas/G4AtlasTools
+    ${ATHENA}/Simulation/G4Atlas/G4AtlasTools/src
     ${ATHENA}/Control/AthenaKernel
     ${ATHENA}/DetectorDescription/Identifier)
 target_link_libraries(lorentzet_athena PUBLIC
@@ -167,6 +174,7 @@ target_link_libraries(lorentzet-geometry PRIVATE lorentzet_geometry)
 
 add_library(lorentzet_simulation STATIC
     src/lorentzet/simulation/LArHitsCollector.cxx
+    src/lorentzet/simulation/MagneticField.cxx
     src/lorentzet/simulation/TileHitsCollector.cxx)
 target_link_libraries(lorentzet_simulation PUBLIC lorentzet_athena)
 

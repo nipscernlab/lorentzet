@@ -309,6 +309,52 @@ files=(
     Simulation/G4Extensions/G4ExtraProcesses/src/G4EMProcessesPhysicsTool.h
     Simulation/G4Utilities/G4StepLimitation/src/G4StepLimitationTool.cxx
     Simulation/G4Utilities/G4StepLimitation/src/G4StepLimitationTool.h
+    # The magnetic field of the reference: the field map and its cache, the service that reads the
+    # map, and the field managers with their stepper.
+    MagneticField/MagFieldElements/MagFieldElements/AtlasFieldCache.h
+    MagneticField/MagFieldElements/MagFieldElements/AtlasFieldCache.icc
+    MagneticField/MagFieldElements/MagFieldElements/AtlasFieldMap.h
+    MagneticField/MagFieldElements/MagFieldElements/AtlasFieldMap.icc
+    MagneticField/MagFieldElements/MagFieldElements/BFieldCache.h
+    MagneticField/MagFieldElements/MagFieldElements/BFieldCache.icc
+    MagneticField/MagFieldElements/MagFieldElements/BFieldCacheZR.h
+    MagneticField/MagFieldElements/MagFieldElements/BFieldCacheZR.icc
+    MagneticField/MagFieldElements/MagFieldElements/BFieldCond.h
+    MagneticField/MagFieldElements/MagFieldElements/BFieldMesh.h
+    MagneticField/MagFieldElements/MagFieldElements/BFieldMesh.icc
+    MagneticField/MagFieldElements/MagFieldElements/BFieldMeshZR.h
+    MagneticField/MagFieldElements/MagFieldElements/BFieldMeshZR.icc
+    MagneticField/MagFieldElements/MagFieldElements/BFieldVector.h
+    MagneticField/MagFieldElements/MagFieldElements/BFieldVectorZR.h
+    MagneticField/MagFieldElements/MagFieldElements/BFieldZone.h
+    MagneticField/MagFieldElements/MagFieldElements/BFieldZone.icc
+    MagneticField/MagFieldElements/src/AtlasFieldCache.cxx
+    MagneticField/MagFieldElements/src/AtlasFieldMap.cxx
+    MagneticField/MagFieldElements/src/BFieldCache.cxx
+    MagneticField/MagFieldElements/src/BFieldCacheZR.cxx
+    MagneticField/MagFieldElements/src/BFieldCond.cxx
+    MagneticField/MagFieldElements/src/BFieldMeshZR.cxx
+    Simulation/G4Atlas/G4AtlasServices/src/G4MagFieldSvcBase.cxx
+    Simulation/G4Atlas/G4AtlasServices/src/G4MagFieldSvcBase.h
+    Simulation/G4Atlas/G4AtlasServices/src/StandardFieldSvc.cxx
+    Simulation/G4Atlas/G4AtlasServices/src/StandardFieldSvc.h
+    Simulation/G4Atlas/G4AtlasTools/G4AtlasTools/DetectorFieldManagerTool.h
+    Simulation/G4Atlas/G4AtlasTools/G4AtlasTools/G4FieldManagerToolBase.h
+    Simulation/G4Atlas/G4AtlasTools/G4AtlasTools/GlobalFieldManagerTool.h
+    Simulation/G4Atlas/G4AtlasTools/src/DetectorFieldManagerTool.cxx
+    Simulation/G4Atlas/G4AtlasTools/src/G4FieldManagerHelper.h
+    Simulation/G4Atlas/G4AtlasTools/src/G4FieldManagerToolBase.cxx
+    Simulation/G4Atlas/G4AtlasTools/src/GlobalFieldManagerTool.cxx
+    Simulation/G4Atlas/G4AtlasTools/src/SwitchingFieldManager.cxx
+    Simulation/G4Atlas/G4AtlasTools/src/SwitchingFieldManager.h
+    Simulation/G4Atlas/G4AtlasTools/src/TightMuonElseNoFieldManager.cxx
+    Simulation/G4Atlas/G4AtlasTools/src/TightMuonElseNoFieldManager.h
+    Simulation/G4Atlas/G4AtlasTools/src/TightMuonSteppingFieldManager.cxx
+    Simulation/G4Atlas/G4AtlasTools/src/TightMuonSteppingFieldManager.h
+    Simulation/G4Atlas/G4AtlasInterfaces/G4AtlasInterfaces/IEquationOfMotionTool.h
+    Simulation/G4Atlas/G4AtlasInterfaces/G4AtlasInterfaces/IFieldManagerTool.h
+    Simulation/G4Atlas/G4AtlasInterfaces/G4AtlasInterfaces/IG4FieldSvc.h
+    Simulation/G4Atlas/G4AtlasInterfaces/G4AtlasInterfaces/IMagFieldSvc.h
     # The particles of the PDG table that Geant4 does not know, added for the quasi-stable particles.
     Simulation/G4Atlas/G4AtlasInterfaces/G4AtlasInterfaces/IPhysicsConstructor.h
     Simulation/G4Atlas/G4AtlasInterfaces/G4AtlasInterfaces/IPhysicsOptionTool.h

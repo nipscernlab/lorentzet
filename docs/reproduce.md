@@ -57,7 +57,7 @@ reference can be redone outside the collaboration.
 ## Decisions, in the order of the build
 
 Each entry says what lorentzet does, why, and where in Athena the answer comes from. The numbers
-D1 to D52 are stable, so that commits and issues can refer to them.
+D1 to D53 are stable, so that commits and issues can refer to them.
 
 ### Inputs
 
@@ -156,10 +156,10 @@ D1 to D52 are stable, so that commits and issues can refer to them.
 - D19. **Temporary files go to `build/tmp`.** The Geant4 of the release is built with link-time
   optimisation, and linking a program with its physics writes more temporary data than the `/tmp` of
   a contained apptainer session holds.
-- D20. **The physics list is `FTFP_BERT_ATL` from `G4PhysListFactory`**, as in Athena. The magnetic
-  field and the fast simulation models of the reference are not yet part of lorentzet; its neutron
-  time cut (D48), its electromagnetic Geant4 commands (D49), its stacking action (D50), its default
-  production cut (D51) and its physics options (D52) are.
+- D20. **The physics list is `FTFP_BERT_ATL` from `G4PhysListFactory`**, as in Athena. The fast
+  simulation models of the reference are not yet part of lorentzet; its neutron time cut (D48), its
+  electromagnetic Geant4 commands (D49), its stacking action (D50), its default production cut
+  (D51), its physics options (D52) and its magnetic field (D53) are.
 
 ### LAr hits
 
@@ -395,6 +395,16 @@ D1 to D52 are stable, so that commits and issues can refer to them.
   antiparticle) and the step limiter for every particle (`G4StepLimitationTool`). lorentzet builds
   the files of Athena unchanged and registers the three in the same order.
   ([issue #27](https://github.com/nipscernlab/lorentzet/issues/27))
+- D53. **The magnetic field is that of the reference.** `StandardFieldSvc` of Athena reads the map
+  `MagneticFieldMaps/bfieldmap_7730_20400_14m.root` through `DATAPATH`, at the nominal currents of
+  7730 A and 20400 A, as `StandardFieldSvcCfg` leaves it. The field managers are those of
+  `ATLAS_FieldMgrListCfg` (`G4AtlasTools/G4FieldConfig.py`), in its order: the global one with the
+  tight muon stepping (`TightMuonsATLASFieldManager`), then those of the beam pipe, of the ITk, of
+  the muons only in the calorimeter (the physical volume `LArBarrel`, D13) and of the muon system,
+  each with the stepper `AtlasRK4` and the accuracy values of that file. lorentzet builds the files
+  of Athena unchanged and attaches the managers once the sensitive detectors exist, as
+  `G4AtlasDetectorConstructionTool::ConstructSDandField` does.
+  ([issue #28](https://github.com/nipscernlab/lorentzet/issues/28))
 
 ## Known differences and open checks
 
@@ -403,9 +413,9 @@ D1 to D52 are stable, so that commits and issues can refer to them.
 - **Envelope overlaps:** the `LArMgr` envelope out of `CALO` by 7.3 cm, `Muon::MuonSys` out of
   `MUONQ02` by 1 cm and 2 µm between `ITkPixel` and `HGTD` follow from the Athena configuration;
   that the reference has them too is an inference, since its log runs no overlap check.
-- **Not yet built:** the magnetic field, the fast simulation models of `BeampipeFwdCut` and of the
-  FCal frozen showers (their shower libraries are public, in `GroupData/LArG4ShowerLibData/MC23_v2`
-  on `atlas.cern.ch`), and the particles of the simulation in the truth record
+- **Not yet built:** the fast simulation models of `BeampipeFwdCut` and of the FCal frozen showers
+  (their shower libraries are public, in `GroupData/LArG4ShowerLibData/MC23_v2` on `atlas.cern.ch`),
+  and the particles of the simulation in the truth record
   ([issues](https://github.com/nipscernlab/lorentzet/issues)). Until the frozen showers exist, the
   FCAL hits are those of the full Geant4 shower.
 - **Hits that differ from the reference:** on the 1000 events of the validation (D43), with the
