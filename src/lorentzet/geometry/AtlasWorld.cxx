@@ -17,7 +17,6 @@
 #include "G4Material.hh"
 #include "G4NistManager.hh"
 #include "G4PVPlacement.hh"
-#include "G4PhysicalVolumeStore.hh"
 #include "G4Polycone.hh"
 #include "G4ReflectionFactory.hh"
 #include "G4RotationMatrix.hh"
@@ -70,8 +69,8 @@ void defineAthenaMaterials() {
     rock->AddElement(silicon, 1);
 }
 
-// The detector being built, which LVNotifier and PVNotifier of G4AtlasServices put in front of the
-// name of every new volume.
+// The detector being built, which LVNotifier of G4AtlasServices puts in front of the name of every
+// new logical volume.
 std::string &currentDetector() {
     static std::string name;
     return name;
@@ -82,18 +81,6 @@ class LogicalVolumeNamer : public G4VStoreNotifier {
     void NotifyRegistration() override {
         G4LogicalVolume *volume = G4LogicalVolumeStore::GetInstance()->back();
         volume->SetName(currentDetector() + "::" + volume->GetName());
-    }
-    void NotifyDeRegistration() override {}
-};
-
-class PhysicalVolumeNamer : public G4VStoreNotifier {
-  public:
-    void NotifyRegistration() override {
-        G4VPhysicalVolume *volume = G4PhysicalVolumeStore::GetInstance()->back();
-        const std::string prefix = currentDetector() + "::";
-        if (volume->GetName().compare(0, prefix.size(), prefix) != 0) {
-            volume->SetName(prefix + volume->GetName());
-        }
     }
     void NotifyDeRegistration() override {}
 };
@@ -370,12 +357,12 @@ class WorldBuilder {
 
 G4VPhysicalVolume *buildAtlasWorld(const PVConstLink &geoWorld) {
     // G4AtlasDetectorConstructionTool: the configuration tools run before the world is built, and
-    // the name notifiers stay installed while it is built.
+    // the name notifier stays installed while it is built. G4GeometryNotifierSvcCfg of the
+    // reference activates the notifier of the logical volumes only (ActivatePVNotifier false), so
+    // a physical volume keeps the name that the builder gives it.
     defineAthenaMaterials();
     static LogicalVolumeNamer logicalNamer;
-    static PhysicalVolumeNamer physicalNamer;
     G4LogicalVolumeStore::GetInstance()->SetNotifier(&logicalNamer);
-    G4PhysicalVolumeStore::GetInstance()->SetNotifier(&physicalNamer);
     // The builder holds the GeoModel envelopes and the builder state until the process ends.
     static auto *const builder = new WorldBuilder(geoWorld);
     return builder->buildWorld(referenceWorld());

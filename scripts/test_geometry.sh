@@ -27,17 +27,13 @@ else
     echo "FAILED: ${aligned} of the 20 LAr alignment keys applied once" >&2
     status=1
 fi
-# The photon Russian roulette of the reference applies to photons created in a volume whose name
-# starts with "LAr" (AthenaStackingAction.cxx), so every volume of the LAr calorimeters must.
-outside=$(scripts/run.sh build/lorentzet-geometry --tree 50 2>&1 | awk '
-    /^    LArMgr::LArMgr / { inside = 1; next }
-    inside && /^    [^ ]/ { inside = 0 }
-    inside { name = $0; sub(/^ +/, "", name); if (substr(name, 1, 3) != "LAr") count++ }
-    END { print count + 0 }')
-if [[ "${outside}" -eq 0 ]]; then
-    echo "ok: every LAr volume has a name that starts with LAr"
+# The physical volumes keep the names the builder gives them, as in the reference, where
+# PVNotifier is off (G4GeometryToolConfig.py): the field manager of the muons in the calorimeter
+# finds the physical volume LArBarrel by that name (G4FieldConfig.py).
+if scripts/run.sh build/lorentzet-geometry --tree 3 2>&1 | grep -E "^      LArBarrel \[" >/dev/null; then
+    echo "ok: the physical volume LArBarrel keeps its name"
 else
-    echo "FAILED: ${outside} LAr volumes have a name that does not start with LAr" >&2
+    echo "FAILED: no physical volume named LArBarrel" >&2
     status=1
 fi
 exit "${status}"
