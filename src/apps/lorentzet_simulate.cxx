@@ -8,9 +8,9 @@
 //                           [--eta ETA] [--phi PHI] [--events N] [--seed SEED] [--output FILE]
 //   defaults: inputs, no EVNT file, pi-, 50 GeV, eta 0.35, phi 0.1, 10 events (all the events of
 //   an EVNT file), seed 1, no hits file
-// The physics list is FTFP_BERT_ATL with the extra particles, the electromagnetic Geant4 commands
-// and the neutron time cut, as in the reference; its other physics options, the magnetic field and
-// the fast simulation models are not yet part of lorentzet.
+// The physics list is FTFP_BERT_ATL with the extra particles, the electromagnetic Geant4 commands,
+// the neutron time cut and the stacking action, as in the reference; its other physics options, the
+// magnetic field and the fast simulation models are not yet part of lorentzet.
 #include <array>
 #include <cmath>
 #include <cstddef>
@@ -28,6 +28,7 @@
 #include "G4ParticleGun.hh"
 #include "G4ParticleTable.hh"
 #include "G4PhysListFactory.hh"
+#include "AthenaStackingAction.h"
 #include "G4VModularPhysicsList.hh"
 #include "G4RunManager.hh"
 #include "G4UImanager.hh"
@@ -63,6 +64,24 @@ constexpr std::array emCommands = {
 // PhysicsListSvc::SetPhysicsOptions sends once the physics is built. The reference sets no neutron
 // energy cut (Sim.NeutronEnergyCut -1).
 constexpr const char *neutronTimeCut = "/physics_engine/neutron/timeLimit 150 ns";
+
+// The stacking action of the reference, configured as AthenaStackingActionToolCfg
+// (G4UserActions/G4UserActionsConfig.py) does it for an ATLAS geometry in an ISF job: neutrinos are
+// killed, and the thresholds and weights of the Russian roulette are those that
+// enableNeutronRussianRoulette and enablePhotonRussianRoulette
+// (SimulationConfig/G4Optimizations.py) set for the campaign. The photon energy cut keeps the
+// default of AthenaStackingActionTool, off.
+constexpr G4UA::AthenaStackingAction::Config stackingConfig = {
+    .killAllNeutrinos = true,
+    .photonEnergyCut = -1.0,
+    .applyNRR = true,
+    .russianRouletteNeutronThreshold = 2.0 * CLHEP::MeV,
+    .russianRouletteNeutronWeight = 10.0,
+    .applyPRR = true,
+    .russianRoulettePhotonThreshold = 0.5 * CLHEP::MeV,
+    .russianRoulettePhotonWeight = 10.0,
+    .isISFJob = true,
+};
 
 void applyCommand(const std::string &command) {
     const int status = G4UImanager::GetUIpointer()->ApplyCommand(command);
@@ -290,6 +309,7 @@ int main(int argc, char **argv) {
             runManager->SetUserAction(new ParticleGun(options, collections, lar, tile));
         }
         runManager->SetUserAction(new EventAction(lar, tile, file.get(), input.get()));
+        runManager->SetUserAction(new G4UA::AthenaStackingAction(stackingConfig));
         for (const char *command : emCommands) {
             applyCommand(command);
         }

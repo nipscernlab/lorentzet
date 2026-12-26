@@ -27,4 +27,17 @@ else
     echo "FAILED: ${aligned} of the 20 LAr alignment keys applied once" >&2
     status=1
 fi
+# The photon Russian roulette of the reference applies to photons created in a volume whose name
+# starts with "LAr" (AthenaStackingAction.cxx), so every volume of the LAr calorimeters must.
+outside=$(scripts/run.sh build/lorentzet-geometry --tree 50 2>&1 | awk '
+    /^    LArMgr::LArMgr / { inside = 1; next }
+    inside && /^    [^ ]/ { inside = 0 }
+    inside { name = $0; sub(/^ +/, "", name); if (substr(name, 1, 3) != "LAr") count++ }
+    END { print count + 0 }')
+if [[ "${outside}" -eq 0 ]]; then
+    echo "ok: every LAr volume has a name that starts with LAr"
+else
+    echo "FAILED: ${outside} LAr volumes have a name that does not start with LAr" >&2
+    status=1
+fi
 exit "${status}"

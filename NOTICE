@@ -23,6 +23,10 @@ outside Athena; every changed line is marked with a "lorentzet:" comment:
   0004-tile-lookup-from-table.patch
       TileGeoG4LookupBuilder takes the Tile lookup from the table exported
       from Athena instead of the geometry database
+  0005-stacking-action-in-an-isf-job.patch
+      AthenaStackingAction leaves out the block that attaches truth
+      information to the primaries outside an ISF job, which the reference
+      is not, and the two headers it needs
 
 The Athena files that are not patched use, outside Athena, the replacements
 of the Athena and Gaudi interfaces they include, in src/compat; each says

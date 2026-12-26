@@ -1,0 +1,46 @@
+diff -ruN a/Simulation/G4Utilities/G4UserActions/src/AthenaStackingAction.cxx b/Simulation/G4Utilities/G4UserActions/src/AthenaStackingAction.cxx
+--- a/Simulation/G4Utilities/G4UserActions/src/AthenaStackingAction.cxx	2026-12-26 06:50:37.640785930 -0300
++++ b/Simulation/G4Utilities/G4UserActions/src/AthenaStackingAction.cxx	2026-12-26 06:50:37.648785941 -0300
+@@ -9,8 +9,6 @@
+ 
+ // Truth includes
+ #include "MCTruth/PrimaryParticleInformation.h"
+-#include "MCTruth/TrackInformation.h"
+-#include "MCTruth/TrackBarcodeInfo.h"
+ #include "MCTruth/AtlasG4EventUserInfo.h"
+ 
+ // Geant4 includes
+@@ -117,30 +115,9 @@
+       PrimaryParticleInformation* primaryPartInfo = this->getPrimaryParticleInformation(track);
+       // Fill some information for this track
+       if(primaryPartInfo) {
+-        if (!m_config.isISFJob) {
+-          // don't do anything
+-          auto  part = primaryPartInfo->GetHepMCParticle();
+-          if (part) {
+-            // OK, we got back to HepMC
+-            std::unique_ptr<TrackInformation> ti = std::make_unique<TrackInformation>(part);
+-            ti->SetRegenerationNr(0);
+-            ti->SetClassification(TrackInformation::Primary);
+-            // regNr=0 and classify=Primary are default values anyway
+-            /// Pass ownership to track. The G4VUserTrackInformation*
+-            /// fpUserInformation member variable set by this method
+-            /// is mutable. G4Tracks are thread-local.
+-            track->SetUserInformation(ti.release());
+-          }
+-          // TODO What does this condition mean?
+-          else if(primaryPartInfo->GetParticleUniqueID() >= 0 && primaryPartInfo->GetParticleBarcode() >= 0) {
+-            // PrimaryParticleInformation should at least provide a barcode
+-            std::unique_ptr<TrackBarcodeInfo> bi = std::make_unique<TrackBarcodeInfo>(primaryPartInfo->GetParticleUniqueID(), primaryPartInfo->GetParticleBarcode());
+-            /// Pass ownership to track. The G4VUserTrackInformation*
+-            /// fpUserInformation member variable set by this method
+-            /// is mutable. G4Tracks are thread-local.
+-            track->SetUserInformation(bi.release());
+-          }
+-        } // no ISFParticle attached
++        // lorentzet: the reference runs as an ISF job (IsISFJob), in which this block attaches no
++        // truth information to the primaries, so it is left out with the two headers it needs.
++        (void)primaryPartInfo;
+       } // has PrimaryParticleInformation
+     }
+     // Secondary track; decide whether to save or kill
