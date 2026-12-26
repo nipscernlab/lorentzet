@@ -391,16 +391,16 @@ D1 to D50 are stable, so that commits and issues can refer to them.
   `GroupData/LArG4ShowerLibData/MC23_v2` on `atlas.cern.ch`), and the particles of the simulation
   in the truth record ([issues](https://github.com/nipscernlab/lorentzet/issues)). Until the frozen
   showers exist, the FCAL hits are those of the full Geant4 shower.
-- **More hits than the reference:** on the 1000 events of the validation (D43), with the neutron
-  time cut (D48), lorentzet leaves 0.9 to 6.3 times as many hits per event as the reference in each
-  calorimeter sample, most of them below 0.1 MeV per cell and between 10 and 150 ns. The fraction
-  of hits later than 150 ns now matches (0.1 to 2.7%, against 0.3 to 2.6% in the reference). The
-  energy agrees in the front of the electromagnetic calorimeter (EME2: 0.990 ± 0.051) and exceeds
-  it in the barrel by 15 to 25% and at depth, up to 1.6 times in the last HEC sample and 1.7 in
-  FCAL2. The electromagnetic Geant4 commands (D49) leave these numbers unchanged. The other physics
-  options of the reference (issues [#26](https://github.com/nipscernlab/lorentzet/issues/26) to
-  [#28](https://github.com/nipscernlab/lorentzet/issues/28)) are the likely cause, not yet checked
-  ([issue #9](https://github.com/nipscernlab/lorentzet/issues/9)).
+- **Hits that differ from the reference:** on the 1000 events of the validation (D43), with the
+  neutron time cut (D48), the electromagnetic Geant4 commands (D49) and the stacking action (D50),
+  lorentzet leaves 1.00 to 1.03 times as many hits per event as the reference in the endcap
+  electromagnetic calorimeter, 1.1 to 1.2 times in the barrel and the tile calorimeter, 1.1 to 2.3
+  times in the HEC and 0.46 to 0.72 times in the FCAL. The energy agrees in the endcap
+  electromagnetic calorimeter (EME2: 0.995 ± 0.051) and exceeds it in the barrel by 13 to 24% and
+  at depth, up to 1.6 times in the last HEC sample and 1.7 in FCAL2. The parts of the reference
+  still to come (the issues [#26](https://github.com/nipscernlab/lorentzet/issues/26) to
+  [#28](https://github.com/nipscernlab/lorentzet/issues/28) and the fast simulation) are the likely
+  cause, not yet checked ([issue #9](https://github.com/nipscernlab/lorentzet/issues/9)).
 - **Generator weight names** are not written (D40).
 
 - **Random numbers:** the beam effects draw the random numbers of Athena (D35), so each event has
