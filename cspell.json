@@ -97,6 +97,7 @@
     "Beampos",
     "SFMT",
     "acceptlist",
-    "PDGTABLE"
+    "PDGTABLE",
+    "bfieldmap"
   ]
 }
