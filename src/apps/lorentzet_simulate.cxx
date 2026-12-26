@@ -9,8 +9,9 @@
 //   defaults: inputs, no EVNT file, pi-, 50 GeV, eta 0.35, phi 0.1, 10 events (all the events of
 //   an EVNT file), seed 1, no hits file
 // The physics list is FTFP_BERT_ATL with the extra particles, the electromagnetic Geant4 commands,
-// the neutron time cut and the stacking action, as in the reference; its other physics options, the
-// magnetic field and the fast simulation models are not yet part of lorentzet.
+// the default production cut, the neutron time cut and the stacking action, as in the reference;
+// its other physics options, the magnetic field and the fast simulation models are not yet part of
+// lorentzet.
 #include <array>
 #include <cmath>
 #include <cstddef>
@@ -59,6 +60,12 @@ constexpr std::array emCommands = {
     "/process/em/UseGeneralProcess true",
     "/process/em/useWoodcockTracking EMEC",
 };
+
+// The default production cut of the reference: PhysicsListSvcCfg
+// (G4AtlasServices/G4AtlasServicesConfig.py) sets GeneralCut to 1, in the internal unit of length,
+// and PhysicsListSvc::SetPhysicsOptions passes it to SetDefaultCutValue once the physics is built.
+// The regions with cuts of their own keep them.
+constexpr double defaultCut = 1.0 * CLHEP::mm;
 
 // The neutron time cut of the reference: Sim.NeutronTimeCut of SimConfigFlags.py, which
 // PhysicsListSvc::SetPhysicsOptions sends once the physics is built. The reference sets no neutron
@@ -314,6 +321,7 @@ int main(int argc, char **argv) {
             applyCommand(command);
         }
         runManager->Initialize();
+        physics->SetDefaultCutValue(defaultCut);
         applyCommand(neutronTimeCut);
         runManager->BeamOn(events);
         if (file) {
