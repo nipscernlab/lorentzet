@@ -115,10 +115,13 @@ D1 to D52 are stable, so that commits and issues can refer to them.
 - D13. **The world is built as `G4AtlasDetectorConstructionTool` builds it**, not as the GeoModel
   world: the `Atlas`, `MUONQ02`, `ITK` and `CALO` envelopes of `G4GeometryToolConfig.py` (Run 4
   dimensions), the `Air` of `MaterialDescriptionTool` defined before the geometry, each detector
-  built from the tree tops of its manager as `Geo2G4Builder::BuildTree` does, and every volume named
-  after its detector as `LVNotifier` and `PVNotifier` do (`LArMgr::LAr::EMB::STAC`). The regions and
-  the sensitive detectors depend on these names.
-  ([#15](https://github.com/nipscernlab/lorentzet/pull/15))
+  built from the tree tops of its manager as `Geo2G4Builder::BuildTree` does, and every logical
+  volume named after its detector as `LVNotifier` does (`LArMgr::LAr::EMB::STAC`). The regions and
+  the sensitive detectors depend on these names. The physical volumes keep the names the builder
+  gives them (`LArBarrel`), as `G4GeometryNotifierSvcCfg` of the reference leaves `PVNotifier` off;
+  the field managers and the stacking action read them.
+  ([#15](https://github.com/nipscernlab/lorentzet/pull/15),
+  [issue #36](https://github.com/nipscernlab/lorentzet/issues/36))
 - D14. **The PLR tool builds nothing of its own**: the PLR description places it inside the
   `ITkPixelDetector` envelope (reference log), so it is converted with ITkPixel. This is an
   inference from the log and the database. ([#15](https://github.com/nipscernlab/lorentzet/pull/15))
@@ -370,12 +373,13 @@ D1 to D52 are stable, so that commits and issues can refer to them.
   it for an ATLAS geometry in an ISF job, kills neutrinos and photons below 50 eV, and plays the
   Russian roulette of `enableNeutronRussianRoulette` and `enablePhotonRussianRoulette`
   (`SimulationConfig/G4Optimizations.py`): of the neutrons below 2 MeV, and of the photons below
-  0.5 MeV created in a volume whose name starts with `LAr`, nine in ten are killed and the rest go
-  on with weight 10. The LAr and Tile calculators of Athena multiply the energy of each step by the
-  weight of its track, so the energy stays right on average. lorentzet builds the file of Athena,
-  patched only to leave out what an ISF job skips (`NOTICE`), and `scripts/test_geometry.sh`
-  checks that every LAr volume has a name that starts with `LAr`. The roulette draws from the
-  CLHEP engine that `--seed` seeds.
+  0.5 MeV created in a physical volume whose name starts with `LAr`, nine in ten are killed and the
+  rest go on with weight 10. The LAr and Tile calculators of Athena multiply the energy of each
+  step by the weight of its track, so the energy stays right on average. lorentzet builds the file
+  of Athena, patched only to leave out what an ISF job skips (`NOTICE`). Since the physical volumes
+  keep the names of the builder (D13), six volumes of the barrel cryostat (its walls, ears, legs and
+  `Total LAR Volume`) do not start with `LAr`, and the photons created in them are not played, as
+  in the reference. The roulette draws from the CLHEP engine that `--seed` seeds.
   ([issue #32](https://github.com/nipscernlab/lorentzet/issues/32))
 - D51. **The default production cut is 1 mm, as in the reference.** `PhysicsListSvcCfg`
   (`G4AtlasServices/G4AtlasServicesConfig.py`) sets `GeneralCut` to 1, in the internal unit of

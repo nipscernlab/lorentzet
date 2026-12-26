@@ -11,9 +11,9 @@ of Athena 25.0.62 with the configuration of tag s4676 (`FullG4MT_QS`, `ATLAS-P2-
 `grep` of the test extracts, in their order. Since the messages name the volumes that exist and the
 ones that do not, they check the volume names, the regions and the voxel densities at once.
 
-The test also checks that every volume under `LArMgr::LArMgr` has a name that starts with `LAr`,
-since the photon Russian roulette of the reference (D50 in `docs/reproduce.md`) applies only to
-photons created in such a volume.
+The test also checks that the physical volumes keep the names the builder gives them, as in the
+reference (D13 in `docs/reproduce.md`): the field managers and the photon Russian roulette of the
+reference read these names, and the test finds the physical volume `LArBarrel` by its name.
 
 The test also checks that each of the 20 LAr alignment keys is applied to exactly one transform.
 
