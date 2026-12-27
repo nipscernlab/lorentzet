@@ -437,17 +437,16 @@ D1 to D54 are stable, so that commits and issues can refer to them.
   that the reference has them too is an inference, since its log runs no overlap check.
 - **Not yet built:** the particles of the simulation in the truth record
   ([issues](https://github.com/nipscernlab/lorentzet/issues)).
-- **Hits that differ from the reference:** on the 1000 events of the validation (D43), with the
-  neutron time cut (D48), the electromagnetic Geant4 commands (D49), the stacking action (D50), the
-  default production cut (D51), the physics options (D52), the physical volume names (D13) and the
-  magnetic field (D53), lorentzet leaves as many hits per event as the reference, within the
-  statistical error, in the barrel and endcap electromagnetic calorimeters (1.00 to 1.04) and in
-  the tile calorimeter (0.95 to 1.12), with the same energy
-  (EMB2: 0.994 ± 0.058, EME2: 1.003 ± 0.052). It leaves 1.1 to 2.4 times as many hits in the HEC
-  and 0.47 to 0.74 times in the FCAL, and more energy at depth, up to 1.6 times in the last HEC
-  sample and 1.7 in FCAL2. The part of the reference still to come is its fast simulation: the
-  frozen showers of the FCal, the shower kill of the `DeadMaterial` region and the particle kill of
-  the `BeampipeFwdCut` region. The comparison is followed in
+- **Hits that differ from the reference:** none in the calorimeter samplings. On the 1000 events
+  of the validation (D43), with every part of the reference that makes hits (D13, D48 to D54),
+  lorentzet leaves in each of the 24 samplings as many hits and as much energy per event as the
+  reference, within the statistical error: hits 0.96 to 1.14 times, the largest departure 1.6
+  standard errors (TileExt2), and energy 0.87 to 1.09 times, the largest departure 1.9 standard
+  errors (HEC3). The two-sample Kolmogorov test of each quantity per event gives probabilities of
+  0.29 or more. The histograms of CaloHitAnalysis, with one entry per hit, keep each bin near the
+  reference, but their binned Kolmogorov test gives low probabilities in position (1e-42 for the
+  energy weighted pseudorapidity); that test counts each hit as independent, which the hits of one
+  shower are not. The comparison is followed in
   [issue #9](https://github.com/nipscernlab/lorentzet/issues/9).
 - **Generator weight names** are not written (D40).
 
