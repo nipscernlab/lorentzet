@@ -99,6 +99,7 @@
     "acceptlist",
     "PDGTABLE",
     "bfieldmap",
-    "CALIBPATH"
+    "CALIBPATH",
+    "pseudorapidity"
   ]
 }
