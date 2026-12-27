@@ -5,8 +5,10 @@
 //   --tree      print the placed volumes down to DEPTH levels below the world
 //   --overlaps  check for overlaps the placed volumes whose name starts with PREFIX
 //   --points    points per volume for the overlap check (default: 1000, as Geant4)
+// It also prints the position and size of the FCAL modules (lorentzet/geometry/FcalModules.h).
 // The exit status is 0 when the geometry builds and no overlap is found, 1 otherwise.
 #include <chrono>
+#include <cstdio>
 #include <cstdlib>
 #include <exception>
 #include <iostream>
@@ -20,6 +22,7 @@
 #include "G4VPhysicalVolume.hh"
 
 #include "lorentzet/geometry/AtlasGeometry.h"
+#include "lorentzet/geometry/FcalModules.h"
 
 namespace {
 
@@ -89,6 +92,18 @@ int main(int argc, char **argv) {
 
         for (const auto &[region, volumes] : geometry.regionVolumes()) {
             std::cout << "  region " << region << ": " << volumes << " logical volume(s)\n";
+        }
+        // In the columns of tests/reference/fcal_modules.txt, in full precision.
+        for (const auto &module : lorentzet::geometry::findFcalModules(*world)) {
+            std::cout << std::flush;
+            std::printf("  FCAL module %d %d", module.module, module.endcap);
+            for (int row = 0; row < 3; ++row) {
+                for (int column = 0; column < 4; ++column) {
+                    std::printf(" %.17g", module.transform(row, column));
+                }
+            }
+            std::printf(" %.17g %.17g %.17g\n", module.rMin, module.rMax, module.zHalfLength);
+            std::fflush(stdout);
         }
         if (options.treeDepth >= 0) {
             printTree(*world, 0, options.treeDepth);

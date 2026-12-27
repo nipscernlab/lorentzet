@@ -9,6 +9,7 @@
 
 #include "AthenaBaseComps/AthService.h"
 #include "GaudiKernel/IAlgTool.h"
+#include "StoreGate/StoreGateSvc.h"
 
 class AthAlgTool : public AthMessaging, virtual public IAlgTool {
   public:
@@ -22,6 +23,10 @@ class AthAlgTool : public AthMessaging, virtual public IAlgTool {
     }
     const std::string &name() const override {
         return m_name;
+    }
+    // The detector store (StoreGate/StoreGateSvc.h).
+    static StoreGateSvc *detStore() {
+        return StoreGateSvc::instance();
     }
     template <typename T>
     void declareProperty(const std::string &property, T &member, const std::string & /*doc*/ = "") {

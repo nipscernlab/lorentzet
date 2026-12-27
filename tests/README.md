@@ -17,11 +17,22 @@ reference read these names, and the test finds the physical volume `LArBarrel` b
 
 The test also checks that each of the 20 LAr alignment keys is applied to exactly one transform.
 
+The test also checks the position and size of the FCAL modules, which the frozen showers of the
+reference read to place their energy (`docs/reproduce.md`, D54).
+[`reference/fcal_modules.txt`](reference/fcal_modules.txt) holds the absolute transform and the
+tube of each module as `FCALDetectorManager` of Athena 25.0.62 gives them, with the conditions of
+the reference; `scripts/export_fcal_modules.sh` writes it with no CERN account. The values that
+lorentzet reads from the Geant4 volumes must agree to 1e-9.
+
 `scripts/test_lar.sh` simulates 50 GeV electrons from the origin at eta 0.35, 2.0 and 3.8, into the
 EMB, the EMEC and the FCAL, and 50 GeV pions at eta 2.0, into the HEC, with `lorentzet-simulate`.
 [`reference/lar_calculators.txt`](reference/lar_calculators.txt) holds the messages of the LAr
 calculators in the log of the reference: the Birks constant of each calculator and the eta maps of
-the EMB, sorted, with the component names shortened as Athena prints them. Every hit must find its
+the EMB, sorted, with the component names shortened as Athena prints them.
+[`reference/shower_libraries.txt`](reference/shower_libraries.txt) holds the messages of
+`LArG4ShowerLibSvc` in the log of the reference: the public file that each of the six shower
+libraries of the frozen showers is read from, and the comment of each library; lorentzet must read
+the same ones. Every hit must find its
 cell in the identifier tables, and each calorimeter must hold, in every event, hits of a total
 energy within bounds set around the visible fraction of a shower in it (6 to 14 GeV in the EMB, 3
 to 7.5 GeV in the EMEC, 0.3 to 1 GeV in the FCAL, 10 MeV to 5 GeV for pions in the HEC). Like those

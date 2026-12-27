@@ -50,6 +50,9 @@ class StatusCode {
         }                                                                                          \
     } while (false)
 
+// The older form of ATH_CHECK (AthenaKernel/errorcheck.h), which some Athena tools still use.
+#define CHECK(expression) ATH_CHECK(expression)
+
 // Gaudi's exception, thrown by the Athena code on a configuration it does not accept.
 class GaudiException : public std::runtime_error {
   public:
@@ -121,6 +124,9 @@ template <typename T> class Property : public Details::PropertyBase {
     Property &operator=(const T &value) {
         m_value = value;
         return *this;
+    }
+    void setValue(const T &value) {
+        m_value = value;
     }
     const T &value() const {
         return m_value;
@@ -206,6 +212,20 @@ auto operator+(const U &other, const Gaudi::Property<T> &property)
     return other + property.value();
 }
 
+// Gaudi lets a property stand for its value in a comparison and in an output stream, as the Athena
+// code does with strings. They are in the namespace of the property, where argument-dependent
+// lookup finds them from templates declared before this header.
+namespace Gaudi {
+template <typename T, typename U>
+    requires requires(const T &value, const U &other) { value == other; }
+bool operator==(const Property<T> &property, const U &other) {
+    return property.value() == other;
+}
+template <typename T> std::ostream &operator<<(std::ostream &stream, const Property<T> &property) {
+    return stream << property.value();
+}
+} // namespace Gaudi
+
 using BooleanProperty = Gaudi::Property<bool>;
 using IntegerProperty = Gaudi::Property<int>;
 using UnsignedIntegerProperty = Gaudi::Property<unsigned int>;
@@ -278,6 +298,14 @@ template <typename T> void declareConfigured(const std::string &name, T &member)
 }
 } // namespace lorentzet::athena
 
+// The message service of a component: its output level is the threshold of AthMessaging.
+class MessageService {
+  public:
+    static MSG::Level outputLevel(const std::string & /*name*/) {
+        return AthMessaging::msgLevel();
+    }
+};
+
 class AthService : public AthMessaging {
   public:
     AthService(const std::string &name, ISvcLocator * /*locator*/)
@@ -291,6 +319,10 @@ class AthService : public AthMessaging {
     }
     const std::string &name() const {
         return m_name;
+    }
+    static MessageService *msgSvc() {
+        static MessageService service;
+        return &service;
     }
     template <typename T>
     void declareProperty(const std::string &property, T &member, const std::string & /*doc*/ = "") {

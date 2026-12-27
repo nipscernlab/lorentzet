@@ -27,6 +27,10 @@ outside Athena; every changed line is marked with a "lorentzet:" comment:
       AthenaStackingAction leaves out the block that attaches truth
       information to the primaries outside an ISF job, which the reference
       is not, and the two headers it needs
+  0006-fast-shower-tool-fcal-only.patch
+      LArFastShowerTool leaves out the barrel and endcap sensitive detectors
+      of the frozen showers, which the reference does not use and which need
+      the EMB and EMEC readout geometry
 
 The Athena files that are not patched use, outside Athena, the replacements
 of the Athena and Gaudi interfaces they include, in src/compat; each says

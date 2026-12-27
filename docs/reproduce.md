@@ -57,7 +57,7 @@ reference can be redone outside the collaboration.
 ## Decisions, in the order of the build
 
 Each entry says what lorentzet does, why, and where in Athena the answer comes from. The numbers
-D1 to D53 are stable, so that commits and issues can refer to them.
+D1 to D54 are stable, so that commits and issues can refer to them.
 
 ### Inputs
 
@@ -156,10 +156,10 @@ D1 to D53 are stable, so that commits and issues can refer to them.
 - D19. **Temporary files go to `build/tmp`.** The Geant4 of the release is built with link-time
   optimisation, and linking a program with its physics writes more temporary data than the `/tmp` of
   a contained apptainer session holds.
-- D20. **The physics list is `FTFP_BERT_ATL` from `G4PhysListFactory`**, as in Athena. The fast
-  simulation models of the reference are not yet part of lorentzet; its neutron time cut (D48), its
-  electromagnetic Geant4 commands (D49), its stacking action (D50), its default production cut
-  (D51), its physics options (D52) and its magnetic field (D53) are.
+- D20. **The physics list is `FTFP_BERT_ATL` from `G4PhysListFactory`**, as in Athena, with the
+  neutron time cut (D48), the electromagnetic Geant4 commands (D49), the stacking action (D50), the
+  default production cut (D51), the physics options (D52), the magnetic field (D53) and the fast
+  simulation (D54) of the reference.
 
 ### LAr hits
 
@@ -405,6 +405,28 @@ D1 to D53 are stable, so that commits and issues can refer to them.
   of Athena unchanged and attaches the managers once the sensitive detectors exist, as
   `G4AtlasDetectorConstructionTool::ConstructSDandField` does.
   ([issue #28](https://github.com/nipscernlab/lorentzet/issues/28))
+- D54. **The fast simulation is that of the reference.** `FastSimulationToolListCfg`
+  (`G4AtlasTools/G4AtlasToolsConfig.py`) gives the reference four models, since it simulates with
+  `BeamPipeSimMode` `FastSim` and `LArParameterization` `FrozenShowersFCalOnly`. In its order:
+  `SimpleFastKiller` kills every particle that enters the region `BeampipeFwdCut`.
+  `FCALFastShower` and `FCAL2FastShower` replace electrons, photons and neutrons of low energy in
+  the regions `FCALPara` and `FCAL2Para` with frozen showers. `DeadMaterialShower` kills the
+  electrons, photons, neutrons and charged pions below 1 TeV beyond |z| = 5698 mm in the region
+  `DeadMaterial`. The frozen showers come from the six libraries of `LArG4ShowerLibSvcCfg`
+  (`GroupData/LArG4ShowerLibData/MC23_v2`), which `LArG4ShowerLibSvc` finds through `CALIBPATH`.
+  The energy limits of the configuration are numbers in MeV, the internal unit: electrons from
+  3 MeV in FCAL1 and 1 MeV in FCAL2 up to 1 GeV, photons up to 10 MeV and neutrons up to 100 MeV.
+  `FastSimulationConstructorTool` adds the fast simulation process to every particle after the
+  physics options, as `PhysicsListSvc::CreatePhysicsList` does. The models are made after the
+  sensitive detectors and before the field managers, as in
+  `G4AtlasDetectorConstructionTool::ConstructSDandField`. lorentzet builds the files of Athena with
+  one patch (`NOTICE`): of the sensitive detectors of the frozen showers it keeps the FCAL one, the
+  only one the reference uses, which writes to `LArHitFCAL` like the FCAL sensitive detectors. That
+  detector reads the position and the tube of each FCAL module from `FCALDetectorManager`.
+  lorentzet reads them from the Geant4 volumes of the module absorbers, built from the same GeoModel
+  tree with the same LAr alignment. `scripts/test_geometry.sh` checks them against the values of
+  Athena (`tests/reference/fcal_modules.txt`, written by `scripts/export_fcal_modules.sh`).
+  ([issue #39](https://github.com/nipscernlab/lorentzet/issues/39))
 
 ## Known differences and open checks
 
@@ -413,13 +435,8 @@ D1 to D53 are stable, so that commits and issues can refer to them.
 - **Envelope overlaps:** the `LArMgr` envelope out of `CALO` by 7.3 cm, `Muon::MuonSys` out of
   `MUONQ02` by 1 cm and 2 µm between `ITkPixel` and `HGTD` follow from the Athena configuration;
   that the reference has them too is an inference, since its log runs no overlap check.
-- **Not yet built:** the fast simulation models of the reference, `FCALFastShower` and
-  `FCAL2FastShower` (frozen showers, with the public shower libraries of
-  `GroupData/LArG4ShowerLibData/MC23_v2` on `atlas.cern.ch`), `DeadMaterialShower` and
-  `SimpleFastKiller` (`G4AtlasTools/G4AtlasToolsConfig.py`, `FastSimulationToolListCfg`),
-  and the particles of the simulation in the truth record
-  ([issues](https://github.com/nipscernlab/lorentzet/issues)). Until the frozen showers exist, the
-  FCAL hits are those of the full Geant4 shower.
+- **Not yet built:** the particles of the simulation in the truth record
+  ([issues](https://github.com/nipscernlab/lorentzet/issues)).
 - **Hits that differ from the reference:** on the 1000 events of the validation (D43), with the
   neutron time cut (D48), the electromagnetic Geant4 commands (D49), the stacking action (D50), the
   default production cut (D51), the physics options (D52), the physical volume names (D13) and the

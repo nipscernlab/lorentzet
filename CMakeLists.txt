@@ -74,6 +74,10 @@ file(GLOB ATHENA_SOURCES CONFIGURE_DEPENDS
     ${ATHENA}/MagneticField/MagFieldElements/src/*.cxx
     ${ATHENA}/Simulation/G4Atlas/G4AtlasServices/src/*.cxx
     ${ATHENA}/Simulation/G4Atlas/G4AtlasTools/src/*.cxx
+    ${ATHENA}/Simulation/G4Utilities/G4FastSimulation/src/*.cxx
+    ${ATHENA}/LArCalorimeter/LArG4/LArG4FastSimulation/src/*.cxx
+    ${ATHENA}/LArCalorimeter/LArG4/LArG4ShowerLib/src/*.cxx
+    ${ATHENA}/LArCalorimeter/LArG4/LArG4ShowerLibSvc/src/*.cxx
     ${ATHENA}/DetectorDescription/AtlasDetDescr/src/*.cxx
     ${ATHENA}/Control/CxxUtils/Root/*.cxx
     ${ATHENA}/DetectorDescription/Identifier/src/*.cxx)
@@ -139,6 +143,11 @@ target_include_directories(lorentzet_athena PUBLIC
     ${ATHENA}/Simulation/G4Atlas/G4AtlasServices/src
     ${ATHENA}/Simulation/G4Atlas/G4AtlasTools
     ${ATHENA}/Simulation/G4Atlas/G4AtlasTools/src
+    ${ATHENA}/Simulation/G4Utilities/G4FastSimulation/src
+    ${ATHENA}/LArCalorimeter/LArG4/LArG4FastSimulation/src
+    ${ATHENA}/LArCalorimeter/LArG4/LArG4ShowerLib
+    ${ATHENA}/LArCalorimeter/LArG4/LArG4ShowerLibSvc
+    ${ATHENA}/LArCalorimeter/LArG4/LArG4ShowerLibSvc/src
     ${ATHENA}/Control/AthenaKernel
     ${ATHENA}/DetectorDescription/Identifier)
 target_link_libraries(lorentzet_athena PUBLIC
@@ -163,6 +172,7 @@ add_library(lorentzet_geometry STATIC
     src/lorentzet/geometry/AtlasGeometry.cxx
     src/lorentzet/geometry/AtlasRegions.cxx
     src/lorentzet/geometry/AtlasWorld.cxx
+    src/lorentzet/geometry/FcalModules.cxx
     src/lorentzet/geometry/LArAlignment.cxx)
 target_link_libraries(lorentzet_geometry PUBLIC
     lorentzet_athena
@@ -173,10 +183,11 @@ add_executable(lorentzet-geometry src/apps/lorentzet_geometry.cxx)
 target_link_libraries(lorentzet-geometry PRIVATE lorentzet_geometry)
 
 add_library(lorentzet_simulation STATIC
+    src/lorentzet/simulation/FastSimulation.cxx
     src/lorentzet/simulation/LArHitsCollector.cxx
     src/lorentzet/simulation/MagneticField.cxx
     src/lorentzet/simulation/TileHitsCollector.cxx)
-target_link_libraries(lorentzet_simulation PUBLIC lorentzet_athena)
+target_link_libraries(lorentzet_simulation PUBLIC lorentzet_athena lorentzet_geometry)
 
 # The ROOT dictionary of the persistent classes of the hits file and of the generator events of the
 # EVNT files, made by genreflex from the Athena headers, as Athena makes it (issues #7 and #8). With

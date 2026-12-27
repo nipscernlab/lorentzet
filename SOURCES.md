@@ -34,4 +34,5 @@ that answers an anonymous request.
 | LAr EMB current and eta maps | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/atlas/offline/ReleaseData/v20/LArG4Barrel` | The EMB calculators, through `ATLASCALDATA` |
 | LAr EMEC field and high voltage maps | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/atlas/offline/ReleaseData/v20/LArG4EC` | The EMEC calculators, through `ATLASCALDATA` |
 | ATLAS magnetic field map | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/atlas/offline/ReleaseData/v20/MagneticFieldMaps/bfieldmap_7730_20400_14m.root` | The field service of the reference, through `DATAPATH` |
+| LAr frozen shower libraries | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/database/GroupData/LArG4ShowerLibData/MC23_v2` | The frozen showers of the FCal, from the six files that `LArG4ShowerLibSvcCfg` lists, through `CALIBPATH` |
 | Tile optical ratios | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/Athena/25.0.62/InstallArea/x86_64-el9-gcc14-opt/share/TileOpticalRatio.dat` | The Tile calculator, through `DATAPATH` |
