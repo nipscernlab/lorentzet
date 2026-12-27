@@ -39,4 +39,11 @@ class PathResolver {
     }
 };
 
+// Finds a calibration file in the directories of CALIBPATH, as PathResolver does before it tries
+// the web server of the calibration area. In the container with Athena 25.0.62 set up, CALIBPATH
+// holds the GroupData directory of the public CVMFS repository atlas.cern.ch.
+inline std::string PathResolverFindCalibFile(const std::string &name) {
+    return PathResolver::find_file(name, "CALIBPATH");
+}
+
 #endif

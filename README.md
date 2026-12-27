@@ -22,8 +22,8 @@ and production cuts, produces the LAr and Tile hits with the sensitive detectors
 writes them in the classes of the ATLAS HITS files. It simulates the events of an ATLAS EVNT file as
 the reference does, up to the Geant4 primaries, and records the event information and the generator
 particles as Athena does, with the physics options, the default production cut, the neutron time
-cut, the electromagnetic Geant4 commands, the stacking action and the magnetic field of the
-reference. Its fast simulation is still to come.
+cut, the electromagnetic Geant4 commands, the stacking action, the magnetic field and the fast
+simulation of the reference.
 Work is planned and tracked in the
 [issues](https://github.com/nipscernlab/lorentzet/issues).
 

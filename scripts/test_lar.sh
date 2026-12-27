@@ -38,6 +38,16 @@ else
     fail "LAr calculators differ from the reference (diff above)"
 fi
 
+# The frozen showers read the same shower libraries, from the same public files, as in the log of
+# the reference.
+if grep "LArG4ShowerLibSvc" build/test_lar_fcal.log |
+    grep -o -E "(Resolving input filename to .*|FCAL[12]/[0-9]+: .*)$" |
+    diff -u tests/reference/shower_libraries.txt -; then
+    echo "ok: shower libraries as in the reference"
+else
+    fail "shower libraries differ from the reference (diff above)"
+fi
+
 # Every hit gets a cell of the identifier tables.
 for name in emb emec fcal hec; do
     if ! grep -q "^LAr fields without a cell in the identifier tables: 0$" \

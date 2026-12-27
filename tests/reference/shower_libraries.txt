@@ -1,0 +1,12 @@
+Resolving input filename to /cvmfs/atlas.cern.ch/repo/sw/database/GroupData/LArG4ShowerLibData/MC23_v2/LArG4ShowerLib.FCAL1.11.root
+Resolving input filename to /cvmfs/atlas.cern.ch/repo/sw/database/GroupData/LArG4ShowerLibData/MC23_v2/LArG4ShowerLib.FCAL1.22.root
+Resolving input filename to /cvmfs/atlas.cern.ch/repo/sw/database/GroupData/LArG4ShowerLibData/MC23_v2/LArG4ShowerLib.FCAL1.2112.root
+Resolving input filename to /cvmfs/atlas.cern.ch/repo/sw/database/GroupData/LArG4ShowerLibData/MC23_v2/LArG4ShowerLib.FCAL2.11.root
+Resolving input filename to /cvmfs/atlas.cern.ch/repo/sw/database/GroupData/LArG4ShowerLibData/MC23_v2/LArG4ShowerLib.FCAL2.22.root
+Resolving input filename to /cvmfs/atlas.cern.ch/repo/sw/database/GroupData/LArG4ShowerLibData/MC23_v2/LArG4ShowerLib.FCAL2.2112.root
+FCAL1/11: TEST TEST TEST SCALED by 1.18 in bin Eta=4.6
+FCAL1/22: TEST TEST TEST
+FCAL1/2112: TEST TEST TEST
+FCAL2/11: TEST TEST TEST
+FCAL2/22: TEST TEST TEST
+FCAL2/2112: TEST TEST TEST

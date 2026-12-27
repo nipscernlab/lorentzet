@@ -1,0 +1,28 @@
+diff -ruN a/LArCalorimeter/LArG4/LArG4FastSimulation/src/LArFastShowerTool.cxx b/LArCalorimeter/LArG4/LArG4FastSimulation/src/LArFastShowerTool.cxx
+--- a/LArCalorimeter/LArG4/LArG4FastSimulation/src/LArFastShowerTool.cxx	2026-12-27 11:08:21.083986496 -0300
++++ b/LArCalorimeter/LArG4/LArG4FastSimulation/src/LArFastShowerTool.cxx	2026-12-27 11:08:21.083986496 -0300
+@@ -3,8 +3,8 @@
+ */
+ 
+ #include "LArFastShowerTool.h"
+-#include "BarrelFastSimDedicatedSD.h"
+-#include "EndcapFastSimDedicatedSD.h"
++// lorentzet: the reference uses only the FCAL sensitive detector, so the barrel and endcap
++// lorentzet: ones, which need the EMB and EMEC readout geometry, are left out.
+ #include "FCALFastSimDedicatedSD.h"
+ #include "LArFastShower.h"
+ #include "G4SDManager.hh"
+@@ -61,12 +61,7 @@
+   IFastSimDedicatedSD* fastSD = dynamic_cast<IFastSimDedicatedSD*>(G4SDManager::GetSDMpointer()->FindSensitiveDetector(m_fastSimDedicatedSD.value(), false));
+   if (fastSD) {
+     ATH_MSG_DEBUG( "SD " << m_fastSimDedicatedSD << " already created." );
+-  } else if ("BarrelFastSimDedicatedSD" == m_fastSimDedicatedSD){
+-    fastSD = new BarrelFastSimDedicatedSD(&*detStore(), m_outputCollectionName,
+-                                          msgLevel(MSG::DEBUG));
+-  } else if ("EndcapFastSimDedicatedSD" == m_fastSimDedicatedSD){
+-    fastSD = new EndcapFastSimDedicatedSD(&*detStore(), m_outputCollectionName,
+-                                          msgLevel(MSG::DEBUG));
++  // lorentzet: the barrel and endcap sensitive detectors are left out (see the includes).
+   } else if ("FCALFastSimDedicatedSD" == m_fastSimDedicatedSD){
+     fastSD = new FCALFastSimDedicatedSD(&*detStore(), m_outputCollectionName,
+                                         msgLevel(MSG::DEBUG));

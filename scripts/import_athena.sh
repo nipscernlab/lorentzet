@@ -362,6 +362,50 @@ files=(
     Simulation/G4Extensions/ExtraParticles/src/CustomParticle.hh
     Simulation/G4Extensions/ExtraParticles/src/ExtraParticlesPhysicsTool.cxx
     Simulation/G4Extensions/ExtraParticles/src/ExtraParticlesPhysicsTool.h
+    # The fast simulation of the reference: the frozen showers of the FCal, the shower library
+    # service and its libraries, the shower kill of DeadMaterial and the particle kill of
+    # BeampipeFwdCut, with the physics constructor that adds the fast simulation process.
+    Simulation/G4Atlas/G4AtlasInterfaces/G4AtlasInterfaces/IFastSimulation.h
+    Simulation/G4Atlas/G4AtlasTools/G4AtlasTools/FastSimulationBase.h
+    Simulation/G4Atlas/G4AtlasTools/src/FastSimulationBase.cxx
+    Simulation/G4Atlas/G4AtlasTools/src/FastSimulationConstructorTool.cxx
+    Simulation/G4Atlas/G4AtlasTools/src/FastSimulationConstructorTool.h
+    Simulation/G4Utilities/G4FastSimulation/src/DeadMaterialShower.cxx
+    Simulation/G4Utilities/G4FastSimulation/src/DeadMaterialShower.h
+    Simulation/G4Utilities/G4FastSimulation/src/DeadMaterialShowerTool.cxx
+    Simulation/G4Utilities/G4FastSimulation/src/DeadMaterialShowerTool.h
+    Simulation/G4Utilities/G4FastSimulation/src/SimpleFastKiller.cxx
+    Simulation/G4Utilities/G4FastSimulation/src/SimpleFastKiller.h
+    Simulation/G4Utilities/G4FastSimulation/src/SimpleFastKillerTool.cxx
+    Simulation/G4Utilities/G4FastSimulation/src/SimpleFastKillerTool.h
+    LArCalorimeter/LArG4/LArG4FastSimulation/src/FCALFastSimDedicatedSD.cxx
+    LArCalorimeter/LArG4/LArG4FastSimulation/src/FCALFastSimDedicatedSD.h
+    LArCalorimeter/LArG4/LArG4FastSimulation/src/FastShowerConfigStruct.h
+    LArCalorimeter/LArG4/LArG4FastSimulation/src/IFastSimDedicatedSD.h
+    LArCalorimeter/LArG4/LArG4FastSimulation/src/LArFastShower.cxx
+    LArCalorimeter/LArG4/LArG4FastSimulation/src/LArFastShower.h
+    LArCalorimeter/LArG4/LArG4FastSimulation/src/LArFastShowerTool.cxx
+    LArCalorimeter/LArG4/LArG4FastSimulation/src/LArFastShowerTool.h
+    LArCalorimeter/LArG4/LArG4ShowerLib/LArG4ShowerLib/EtaEnergyShowerLib.h
+    LArCalorimeter/LArG4/LArG4ShowerLib/LArG4ShowerLib/FCALDistEnergyShowerLib.h
+    LArCalorimeter/LArG4/LArG4ShowerLib/LArG4ShowerLib/FCALDistEtaEnergyShowerLib.h
+    LArCalorimeter/LArG4/LArG4ShowerLib/LArG4ShowerLib/IShowerLib.h
+    LArCalorimeter/LArG4/LArG4ShowerLib/LArG4ShowerLib/Shower.h
+    LArCalorimeter/LArG4/LArG4ShowerLib/LArG4ShowerLib/ShowerEnergySpot.h
+    LArCalorimeter/LArG4/LArG4ShowerLib/LArG4ShowerLib/ShowerLibList.h
+    LArCalorimeter/LArG4/LArG4ShowerLib/LArG4ShowerLib/ShowerLibStatistics.h
+    LArCalorimeter/LArG4/LArG4ShowerLib/LArG4ShowerLib/TestShowerLib.h
+    LArCalorimeter/LArG4/LArG4ShowerLib/src/EtaEnergyShowerLib.cxx
+    LArCalorimeter/LArG4/LArG4ShowerLib/src/FCALDistEnergyShowerLib.cxx
+    LArCalorimeter/LArG4/LArG4ShowerLib/src/FCALDistEtaEnergyShowerLib.cxx
+    LArCalorimeter/LArG4/LArG4ShowerLib/src/IShowerLib.cxx
+    LArCalorimeter/LArG4/LArG4ShowerLib/src/ShowerLibList.cxx
+    LArCalorimeter/LArG4/LArG4ShowerLib/src/ShowerLibStatistics.cxx
+    LArCalorimeter/LArG4/LArG4ShowerLib/src/TestShowerLib.cxx
+    LArCalorimeter/LArG4/LArG4ShowerLibSvc/LArG4ShowerLibSvc/ILArG4ShowerLibSvc.h
+    LArCalorimeter/LArG4/LArG4ShowerLibSvc/src/LArG4ShowerLibSvc.cxx
+    LArCalorimeter/LArG4/LArG4ShowerLibSvc/src/LArG4ShowerLibSvc.h
+    Generators/AtlasHepMC/AtlasHepMC/IO_GenEvent.h
     # Helpers the files above include.
     DetectorDescription/GeoModel/GeoModelUtilities/GeoModelUtilities/GeoExtendedMaterial.h
     DetectorDescription/GeoModel/GeoModelUtilities/GeoModelUtilities/GeoMPVEntry.h

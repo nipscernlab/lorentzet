@@ -11,7 +11,7 @@
 // The physics list is FTFP_BERT_ATL with the physics options of the reference (the extra particles,
 // their electromagnetic processes and the step limitation), its electromagnetic Geant4 commands,
 // default production cut, neutron time cut and stacking action, in the magnetic field of the
-// reference; the fast simulation models are not yet part of lorentzet.
+// reference, with its fast simulation models.
 #include <array>
 #include <cmath>
 #include <cstddef>
@@ -45,6 +45,7 @@
 #include "lorentzet/geometry/AtlasGeometry.h"
 #include "lorentzet/input/EvntInput.h"
 #include "lorentzet/io/HitsFile.h"
+#include "lorentzet/simulation/FastSimulation.h"
 #include "lorentzet/simulation/LArHitsCollector.h"
 #include "lorentzet/simulation/MagneticField.h"
 #include "lorentzet/simulation/TileHitsCollector.h"
@@ -149,8 +150,10 @@ class DetectorConstruction : public G4VUserDetectorConstruction {
     DetectorConstruction(lorentzet::geometry::AtlasGeometry &geometry,
                          lorentzet::simulation::LArHitsCollector &lar,
                          lorentzet::simulation::TileHitsCollector &tile,
+                         lorentzet::simulation::FastSimulation &fastSimulation,
                          const lorentzet::simulation::MagneticField &field)
-        : m_geometry(geometry), m_lar(lar), m_tile(tile), m_field(field) {}
+        : m_geometry(geometry), m_lar(lar), m_tile(tile), m_fastSimulation(fastSimulation),
+          m_field(field) {}
 
     G4VPhysicalVolume *Construct() override {
         return m_geometry.buildWorld();
@@ -165,6 +168,11 @@ class DetectorConstruction : public G4VUserDetectorConstruction {
         }
         std::cout << "Tile sensitive detector attached to " << m_tile.attach()
                   << " logical volumes\n";
+        // G4AtlasDetectorConstructionTool makes the fast simulation models after the sensitive
+        // detectors and before the field managers.
+        for (const std::string &model : m_fastSimulation.attach()) {
+            std::cout << "Fast simulation model " << model << " made\n";
+        }
         m_field.attach();
     }
 
@@ -172,6 +180,7 @@ class DetectorConstruction : public G4VUserDetectorConstruction {
     lorentzet::geometry::AtlasGeometry &m_geometry;
     lorentzet::simulation::LArHitsCollector &m_lar;
     lorentzet::simulation::TileHitsCollector &m_tile;
+    lorentzet::simulation::FastSimulation &m_fastSimulation;
     const lorentzet::simulation::MagneticField &m_field;
 };
 
@@ -308,16 +317,19 @@ int main(int argc, char **argv) {
         }
 
         const lorentzet::simulation::MagneticField field;
+        lorentzet::simulation::FastSimulation fastSimulation;
         auto *runManager = new G4RunManager();
-        runManager->SetUserInitialization(new DetectorConstruction(geometry, lar, tile, field));
+        runManager->SetUserInitialization(
+            new DetectorConstruction(geometry, lar, tile, fastSimulation, field));
         G4PhysListFactory factory;
         G4VModularPhysicsList *physics = factory.GetReferencePhysList("FTFP_BERT_ATL");
         // The physics options of the reference, in the order in which PhysicsListSvc registers
-        // them: the extra particles, their electromagnetic processes and the step limitation. The
-        // physics list owns their constructors.
+        // them: the extra particles, their electromagnetic processes and the step limitation, then
+        // the fast simulation process. The physics list owns their constructors.
         physics->RegisterPhysics(lorentzet::input::makeExtraParticlesPhysics(options.inputs));
         physics->RegisterPhysics(lorentzet::input::makeExtraProcessesPhysics());
         physics->RegisterPhysics(lorentzet::input::makeStepLimitationPhysics());
+        physics->RegisterPhysics(lorentzet::simulation::FastSimulation::makePhysics());
         runManager->SetUserInitialization(physics);
         if (input) {
             runManager->SetUserAction(new EvntPrimaries(*input, collections, lar, tile));
