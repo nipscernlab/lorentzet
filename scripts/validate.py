@@ -13,7 +13,9 @@ of each LAr hit and of each time bin of a Tile hit, with the fraction of them la
 
 Each pair of histograms is compared with the binned Kolmogorov test of ROOT (TH1::KolmogorovTest,
 overflows included as StatOverflows does), and each per-event quantity with the two-sample
-Kolmogorov test. The ratio of the means, candidate over reference, carries its statistical error.
+Kolmogorov test. The ratio of the means, candidate over reference, carries its statistical error
+with the events paired, since both files simulate the same events: the standard error of the
+candidate minus the ratio times the reference, event by event, over the mean of the reference.
 
 The binned test takes every entry as independent, and the hits of one shower are not: they fall
 together, so its probability comes out too small. Each pair of histograms therefore also gets a
@@ -22,13 +24,19 @@ same order, so a permutation swaps the two members of each pair of events with p
 half; the probability is the fraction of the permutations, the measured arrangement counted among
 them, whose Kolmogorov distance between the two summed histograms is at least the measured one.
 
+The acceptance rule (issue #48) takes as tests the histograms, with the probability of the
+event-unit test, and the ratios of the hits and of the energy of each sampling, with the two-sided
+normal probability of their departure from one. The comparison passes when no test has a
+probability below 0.05 over the number of tests, so that a simulation equal to the reference fails
+at most once in twenty. The rule applies from 1000 paired events up.
+
 The HITS files of Athena keep their branches unsplit, which uproot does not read, so both files are
 read with ROOT, in the environment of Athena 25.0.62 that scripts/run.sh sets up, which also has
 NumPy, SciPy and Matplotlib; the hits files of lorentzet stay readable with uproot alone
 (scripts/read_hits.py). Writes summary.txt and the figures to the output directory.
 
 Usage: scripts/run.sh python scripts/validate.py [--cells FILE] [--output DIR] [--events N]
-       [--permutations N] [--seed N] REFERENCE CANDIDATE
+       [--permutations N] [--seed N] [--require-pass] REFERENCE CANDIDATE
 """
 
 import argparse
@@ -53,6 +61,11 @@ SAMPLINGS = (
     "TileGap2", "TileGap3", "TileExt0", "TileExt1", "TileExt2", "FCAL0", "FCAL1", "FCAL2",
 )  # fmt: skip
 LATE = 150.0  # ns
+# The acceptance rule: the probability that a simulation equal to the reference fails, shared by
+# the tests, and the events from which the rule applies.
+FAILURE_PROBABILITY = 0.05
+ACCEPTANCE_EVENTS = 1000
+BATCH = 1000  # permutations drawn at a time
 PI = 3.1416  # the edge that CaloHitAnalysis uses for phi
 # name: (bins, low, high, quantity, weight), as CaloHitAnalysis::initialize books them.
 HISTOGRAMS = {
@@ -277,26 +290,66 @@ def event_unit(first: np.ndarray, second: np.ndarray, permutations: int, seed) -
 
     measured = distances(sum_first, sum_second)
     generator = np.random.default_rng(seed)
-    swaps = generator.integers(0, 2, size=(permutations, first.shape[0])).astype(float)
-    swapped_first = sum_first - swaps @ (first - second)
-    swapped = distances(swapped_first, sum_first + sum_second - swapped_first)
-    # A permutation that empties one side has no distance and does not count as larger.
-    larger = np.count_nonzero(swapped >= measured * (1 - 1e-12))
+    difference = first - second
+    larger = 0
+    for start in range(0, permutations, BATCH):
+        size = (min(BATCH, permutations - start), first.shape[0])
+        swaps = generator.integers(0, 2, size=size).astype(float)
+        swapped_first = sum_first - swaps @ difference
+        swapped = distances(swapped_first, sum_first + sum_second - swapped_first)
+        # A permutation that empties one side has no distance and does not count as larger.
+        larger += np.count_nonzero(swapped >= measured * (1 - 1e-12))
     return (1 + larger) / (1 + permutations)
 
 
 def ratio(candidate: np.ndarray, reference: np.ndarray):
-    """Ratio of the means, candidate over reference, with its statistical error."""
+    """Ratio of the means, candidate over reference, with its error for paired events.
+
+    Both arrays hold the same events in the same order, so the error is that of the mean of the
+    candidate minus the ratio times the reference, event by event, over the mean of the reference.
+    """
     mc, mr = candidate.mean(), reference.mean()
-    if mr == 0 or mc == 0:
+    if mr == 0 or mc == 0 or candidate.size < 2:
         return float("nan"), float("nan")
-    ec = candidate.std(ddof=1) / math.sqrt(candidate.size)
-    er = reference.std(ddof=1) / math.sqrt(reference.size)
     value = mc / mr
-    return value, value * math.hypot(ec / mc, er / mr)
+    residual = candidate - value * reference
+    return value, residual.std(ddof=1) / math.sqrt(candidate.size) / mr
 
 
-def summary(reference: Accumulator, candidate: Accumulator, permutations: int, seed: int) -> str:
+def departure(value: float, error: float) -> float:
+    """Two-sided normal probability of the departure of a ratio from one."""
+    if not error > 0:
+        return float("nan")
+    return float(2 * stats.norm.sf(abs(value - 1) / error))
+
+
+def acceptance(tests: list[tuple[str, float]], events: int) -> tuple[list[str], bool | None]:
+    """The lines of the acceptance rule and its verdict, None when the rule is not applied."""
+    tests = [(name, probability) for name, probability in tests if not math.isnan(probability)]
+    lines = ["Acceptance rule (docs/reproduce.md, D45)"]
+    if events < ACCEPTANCE_EVENTS or not tests:
+        lines.append(f"  not applied: fewer than {ACCEPTANCE_EVENTS} paired events")
+        return lines, None
+    threshold = FAILURE_PROBABILITY / len(tests)
+    lines.append(
+        f"  tests: {len(tests)}, threshold {FAILURE_PROBABILITY}/{len(tests)} = {threshold:.3g}"
+    )
+    name, probability = min(tests, key=lambda test: test[1])
+    lines.append(f"  smallest probability: {probability:.3g} ({name})")
+    below = [
+        f"{name} ({probability:.3g})" for name, probability in tests if probability < threshold
+    ]
+    for line in below:
+        lines.append(f"  below the threshold: {line}")
+    lines.append("  verdict: failed" if below else "  verdict: passed")
+    return lines, not below
+
+
+def summary(
+    reference: Accumulator, candidate: Accumulator, permutations: int, seed: int
+) -> tuple[str, bool | None]:
+    """The text of the summary and the verdict of the acceptance rule."""
+    tests = []
     lines = [f"events: reference {reference.events}, candidate {candidate.events}", ""]
     lines.append(
         "CaloHitAnalysis histograms, Kolmogorov probability: binned, and with the event as the unit"
@@ -309,13 +362,17 @@ def summary(reference: Accumulator, candidate: Accumulator, permutations: int, s
             permutations, [seed, number],
         )  # fmt: skip
         lines.append(f"  {name:22s} {probability:9.3g} {by_event:9.3g}")
+        tests.append((name, by_event))
     lines.append("")
     header = (
         f"  {'sampling':12s} {'hits ref':>10s} {'hits cand':>10s} {'ratio':>14s} {'KS p':>8s}"
         f" {'E ref MeV':>11s} {'E cand MeV':>11s} {'ratio':>14s} {'KS p':>8s}"
         f" {'late ref':>9s} {'late cand':>9s}"
     )
-    lines.append("Per event and sampling: mean hits, mean energy, fraction later than 150 ns")
+    lines.append(
+        "Per event and sampling: mean hits, mean energy, with the ratio of the means and its error"
+        " for paired events, fraction later than 150 ns"
+    )
     lines.append(header)
     hits_r, hits_c = np.array(reference.hits), np.array(candidate.hits)
     energy_r, energy_c = np.array(reference.energy), np.array(candidate.energy)
@@ -328,6 +385,8 @@ def summary(reference: Accumulator, candidate: Accumulator, permutations: int, s
         re, se = ratio(ec, er)
         ph = stats.ks_2samp(hr, hc).pvalue
         pe = stats.ks_2samp(er, ec).pvalue
+        tests.append((f"{name} hits", departure(rh, sh)))
+        tests.append((f"{name} energy", departure(re, se)))
         lr = reference.late[index] / max(reference.all[index], 1)
         lc = candidate.late[index] / max(candidate.all[index], 1)
         lines.append(
@@ -335,7 +394,9 @@ def summary(reference: Accumulator, candidate: Accumulator, permutations: int, s
             f" {er.mean():11.1f} {ec.mean():11.1f} {re:7.3f}±{se:5.3f} {pe:8.2g}"
             f" {lr:9.3f} {lc:9.3f}"
         )
-    return "\n".join(lines) + "\n"
+    lines.append("")
+    rule, verdict = acceptance(tests, min(reference.events, candidate.events))
+    return "\n".join(lines + rule) + "\n", verdict
 
 
 def plot_histograms(reference: Accumulator, candidate: Accumulator, output: pathlib.Path):
@@ -413,7 +474,10 @@ def main() -> int:
     parser.add_argument("--output", default="build/validation/result", type=pathlib.Path)
     parser.add_argument("--events", type=int, help="read only the first events")
     parser.add_argument(
-        "--permutations", default=1000, type=int, help="permutations of the event-unit test"
+        "--permutations", default=10000, type=int, help="permutations of the event-unit test"
+    )
+    parser.add_argument(
+        "--require-pass", action="store_true", help="fail unless the acceptance rule passes"
     )
     parser.add_argument("--seed", default=1, type=int, help="seed of the permutations")
     parser.add_argument("reference", type=pathlib.Path)
@@ -432,11 +496,14 @@ def main() -> int:
         )
         return 1
     arguments.output.mkdir(parents=True, exist_ok=True)
-    text = summary(reference, candidate, arguments.permutations, arguments.seed)
+    text, verdict = summary(reference, candidate, arguments.permutations, arguments.seed)
     (arguments.output / "summary.txt").write_text(text)
     print(text, end="")
     plot_histograms(reference, candidate, arguments.output)
     plot_samplings(reference, candidate, arguments.output)
+    if arguments.require_pass and verdict is not True:
+        print("error: the acceptance rule did not pass", file=sys.stderr)
+        return 1
     return 0
 
 

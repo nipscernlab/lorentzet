@@ -336,21 +336,33 @@ D1 to D54 are stable, so that commits and issues can refer to them.
   cell summed in an event, and the time of each LAr hit and of each Tile time bin, with the
   fraction later than 150 ns; the sum of the times of a Tile hit, which `CaloHitAnalysis` takes, is
   not a time.
-- D45. **The comparison has no threshold yet.** Each pair of histograms gets the binned
-  Kolmogorov probability of `TH1::KolmogorovTest`, each per-event quantity the two-sample
-  Kolmogorov test, and each mean the ratio of lorentzet to Athena with its statistical error. The
-  binned test takes every hit as independent, and the hits of one shower fall together, so each
-  pair of histograms also gets a probability with the event as the unit
-  ([issue #44](https://github.com/nipscernlab/lorentzet/issues/44)): the two files hold the same
-  EVNT events in the same order, a permutation swaps the two members of each pair of events with
-  probability one half, and the probability is the fraction of 1000 permutations, of seed 1 and
-  with the measured arrangement counted, whose Kolmogorov distance between the summed histograms
-  is at least the measured one. The reference against the reference with another seed checks the
-  test: there the probabilities of the event-unit test are those of two samples of one
-  distribution, while those of the binned test are not. A
-  threshold comes once the physics options, the magnetic field and the fast simulation of the
-  reference are part of lorentzet
-  ([issue #9](https://github.com/nipscernlab/lorentzet/issues/9)).
+- D45. **The comparison passes when no test falls below 0.05 over the number of tests.** Athena
+  gives no rule that applies: its simulation tests compare two files exactly, with the same seeds
+  (`acmd.py diff-root`), and DCube applies binned tests to each histogram. The binned Kolmogorov
+  test of `TH1::KolmogorovTest` takes every hit as independent, and the hits of one shower fall
+  together, so it rejects the reference against itself; `scripts/validate.py` still writes its
+  probability, which users of `CaloHitAnalysis` know, but it does not count. The tests that count
+  use that the two files hold the same EVNT events in the same order
+  ([issue #44](https://github.com/nipscernlab/lorentzet/issues/44),
+  [issue #48](https://github.com/nipscernlab/lorentzet/issues/48)):
+  - each pair of histograms gets a probability with the event as the unit: a permutation swaps the
+    two members of each pair of events with probability one half, and the probability is the
+    fraction of 10000 permutations, of seed 1 and with the measured arrangement counted, whose
+    Kolmogorov distance between the summed histograms is at least the measured one;
+  - the ratio of the means of the hits and of the energy of each sampling, lorentzet over Athena,
+    carries the error for paired events, the standard error of the candidate minus the ratio times
+    the reference, event by event, over the mean of the reference, and gets the two-sided normal
+    probability of its departure from one. On the 1000 events the paired error is 0.24 (hits) and
+    0.41 (energy) of the error of independent samples, in the median.
+
+  These are 60 tests on the events of the validation, and the comparison passes when none has a
+  probability below 0.05/60, so that a simulation equal to the reference fails at most once in
+  twenty. The rule applies from 1000 paired events up, the summary ends with the verdict, and
+  `--require-pass` makes the script fail without it. The two-sample Kolmogorov test of each
+  quantity per event stays in the summary as information, since it does not use the pairing. The
+  rule was checked on three comparisons: lorentzet passes (smallest probability 0.020), the
+  reference with another seed passes (0.012), and lorentzet before the fast simulation of the
+  reference (D54) fails in 23 tests.
 - D46. **The time per event excludes the initialisation.** For Athena it is the average that
   `ISF_Kernel` reports at the end of the job; for lorentzet the mean interval between the last
   lines of consecutive events in its output, written line by line (`stdbuf -oL`) and stamped as it
@@ -508,14 +520,13 @@ D1 to D54 are stable, so that commits and issues can refer to them.
   that the reference has them too is an inference, since its log runs no overlap check.
 - **Hits that differ from the reference:** none in the calorimeter samplings. On the 1000 events
   of the validation (D43), with every part of the reference that makes hits (D13, D48 to D54),
-  lorentzet leaves in each of the 24 samplings as many hits and as much energy per event as the
-  reference, within the statistical error: hits 0.96 to 1.14 times, the largest departure 1.6
-  standard errors (TileExt2), and energy 0.87 to 1.09 times, the largest departure 1.9 standard
-  errors (HEC3). The two-sample Kolmogorov test of each quantity per event gives probabilities of
-  0.29 or more. The histograms of CaloHitAnalysis, with one entry per hit, keep each bin near the
-  reference, but their binned Kolmogorov test gives low probabilities in position (1e-42 for the
-  energy weighted pseudorapidity); that test counts each hit as independent, which the hits of one
-  shower are not. The comparison is followed in
+  the comparison passes the acceptance rule (D45). lorentzet leaves in each of the 24 samplings as
+  many hits and as much energy per event as the reference, within the error for paired events:
+  hits 0.96 to 1.14 times, the largest departure 2.1 errors (TileExt2), and energy 0.87 to 1.09
+  times, the largest departure 2.3 errors (HEC3). The histograms of CaloHitAnalysis give
+  probabilities of 0.10 or more with the event as the unit. The rule sees departures of 2 to 3 %
+  in the electromagnetic samplings and in FCAL0, and of 10 % or more in the samplings with little
+  energy; smaller ones need more events. The comparison is followed in
   [issue #9](https://github.com/nipscernlab/lorentzet/issues/9).
 - **Generator weight names** are not written (D40).
 
