@@ -34,6 +34,17 @@ scripts/simulate_athena.sh "${evnt}" "${events}" build/test_evnt_athena.root \
 scripts/run.sh build/lorentzet-simulate --evnt "${evnt}" --events "${events}" \
     --output build/test_evnt.root >build/test_evnt.log 2>&1
 
+# The reference requests the alignment of the ITk and never retrieves it, while it retrieves that of
+# the LAr, the only one lorentzet applies (docs/reproduce.md, D57).
+readonly reference_log=build/simulate_athena/log.EVNTtoHITS
+if grep -q 'Folder /Indet/Align is requested but no data retrieved' "${reference_log}" \
+    && grep -q 'Folder /LAR/Align ' "${reference_log}" \
+    && ! grep -q 'Folder /LAR/Align is requested but no data retrieved' "${reference_log}"; then
+    echo "ok: the reference retrieves the LAr alignment and not that of the ITk"
+else
+    fail "the reference does not align only the LAr (${reference_log})"
+fi
+
 # What the truth record of the Athena file holds, read with the Athena converter, and what the
 # lorentzet file holds, read with uproot, without ROOT or Athena. Sorted, since the two readers
 # print the vertices and the particles in separate passes.

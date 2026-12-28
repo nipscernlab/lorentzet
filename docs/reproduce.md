@@ -486,10 +486,23 @@ D1 to D54 are stable, so that commits and issues can refer to them.
   the reference, and only `scripts/test_looper.sh` lowers it, to make the action fire.
   ([issue #42](https://github.com/nipscernlab/lorentzet/issues/42))
 
+### ITk alignment
+
+- D57. **The ITk is not aligned, as in the reference.** The reference requests the folder
+  `/Indet/Align` (`ITkPixelAlignmentCfg`, `ITkStripAlignmentCfg`, `PLR_AlignmentCfg`) and never
+  retrieves it. `ITkPixelDetectorTool` and `ITkStripDetectorTool` take `Alignable` from
+  `ITk.Geometry.isAlignable`, `False` by default (`InDetConfig/ITkConfigFlags.py`), which
+  `Campaigns.MC23PhaseIISimulation` and the arguments of the job leave as it is; with it false,
+  `ITk::PixelDetectorTool::create` and `ITk::StripDetectorTool::create` register no alignment
+  channel, `PLRDetectorTool` registers none in any case, and the HGTD configuration has no
+  alignment. The log of the reference ends with the warning
+  `Folder /Indet/Align is requested but no data retrieved`, while `/LAR/Align` is retrieved.
+  lorentzet therefore applies the LAr alignment only (D4, D12), and `scripts/test_evnt.sh` checks
+  those lines of the log of the reference.
+  ([issue #46](https://github.com/nipscernlab/lorentzet/issues/46))
+
 ## Known differences and open checks
 
-- **ITk alignment:** the reference reads `/Indet/Align`; lorentzet applies the LAr alignment only.
-  Whether the ITk deltas of the reference are non-zero is not yet checked.
 - **Envelope overlaps:** the `LArMgr` envelope out of `CALO` by 7.3 cm, `Muon::MuonSys` out of
   `MUONQ02` by 1 cm and 2 µm between `ITkPixel` and `HGTD` follow from the Athena configuration;
   that the reference has them too is an inference, since its log runs no overlap check.
