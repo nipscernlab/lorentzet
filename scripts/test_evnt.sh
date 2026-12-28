@@ -65,26 +65,28 @@ scripts/run.sh build/lorentzet-read-evnt --truth --simulation build/test_evnt_at
     2>build/test_evnt_athena.simulation.err | grep '^simulation ' >build/test_evnt_athena.simulation
 scripts/run_python.sh python scripts/read_hits.py --simulation build/test_evnt.root \
     2>build/test_evnt.simulation.err >build/test_evnt.simulation
-numbered() {
-    awk -v events="${events}" '
-        $2 == "vertex" { vertices[$3]++; if ($4 != -200000 - vertices[$3]) bad = 1 }
-        $2 == "particle" && $4 < 1000000 {
-            particles[$3]++
-            if ($4 != 200000 + particles[$3]) bad = 1
+# shellcheck disable=SC2016 # an awk program, expanded by awk
+numbering='
+    $2 == "vertex" { vertices[$3]++; if ($4 != -200000 - vertices[$3]) bad = 1 }
+    $2 == "particle" && $4 < 1000000 {
+        particles[$3]++
+        if ($4 != 200000 + particles[$3]) bad = 1
+    }
+    END {
+        for (event = 0; event < events; event++) {
+            if (vertices[event] == 0 || particles[event] == 0) bad = 1
         }
-        END {
-            for (event = 0; event < events; event++) {
-                if (vertices[event] == 0 || particles[event] == 0) bad = 1
-            }
-            exit bad
-        }' "$1"
-}
-if numbered build/test_evnt_athena.simulation && numbered build/test_evnt.simulation; then
+        exit bad
+    }'
+if awk -v events="${events}" "${numbering}" build/test_evnt_athena.simulation \
+    && awk -v events="${events}" "${numbering}" build/test_evnt.simulation; then
+    vertices=$(grep -c '^simulation vertex ' build/test_evnt.simulation)
+    particles=$(grep -c '^simulation particle ' build/test_evnt.simulation)
+    athena_vertices=$(grep -c '^simulation vertex ' build/test_evnt_athena.simulation)
+    athena_particles=$(grep -c '^simulation particle ' build/test_evnt_athena.simulation)
     echo "ok: lorentzet adds the simulation to the truth record, numbered as Athena does:"
-    echo "    $(grep -c '^simulation vertex ' build/test_evnt.simulation) vertices and" \
-        "$(grep -c '^simulation particle ' build/test_evnt.simulation) particles" \
-        "(Athena $(grep -c '^simulation vertex ' build/test_evnt_athena.simulation) and" \
-        "$(grep -c '^simulation particle ' build/test_evnt_athena.simulation))"
+    echo "    ${vertices} vertices and ${particles} particles" \
+        "(Athena ${athena_vertices} and ${athena_particles})"
 else
     fail "the simulation part of the truth record is missing or misnumbered" \
         "(build/test_evnt.simulation, build/test_evnt_athena.simulation)"
