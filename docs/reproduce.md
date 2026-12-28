@@ -458,6 +458,25 @@ D1 to D54 are stable, so that commits and issues can refer to them.
   simulation of an ATLAS and of a lorentzet file.
   ([issue #21](https://github.com/nipscernlab/lorentzet/issues/21))
 
+### Looper killer
+
+- D56. **Tracks that loop are stopped as in the reference.** `getDefaultActions`
+  (`G4AtlasServices/G4AtlasUserActionConfig.py`) ends the user actions of the reference with
+  `LooperKillerToolCfg` (`G4UserActions/G4UserActionsConfig.py`), which keeps the defaults of
+  `LooperKiller`: a track that reaches 1000000 steps gets 100 more steps of verbose Geant4 output
+  and is killed, and the event is aborted. lorentzet builds the file of Athena, unpatched, and runs
+  it after the stepping action of the track processor (D55), as the user action service of the
+  reference does; with the particle gun it is the only stepping action. An aborted event makes
+  `ProcessEvent` of the run manager of the reference return the abort, the transport tool of the ISF
+  then returns a failure and the job stops. lorentzet does not write the aborted event, ends the run
+  there and exits with an error that names the event. `src/compat` gives the message service and
+  the event store handle that the file names; the handle reads the `EventInfo` only when the action
+  is set to flag an error (`SetError`), which the reference does not do. At the end of the run
+  lorentzet prints the number of killed tracks, as `LooperKillerTool` does in its report. The
+  option `--looper-max-steps` of `lorentzet-simulate` sets the step limit; its default is that of
+  the reference, and only `scripts/test_looper.sh` lowers it, to make the action fire.
+  ([issue #42](https://github.com/nipscernlab/lorentzet/issues/42))
+
 ## Known differences and open checks
 
 - **ITk alignment:** the reference reads `/Indet/Align`; lorentzet applies the LAr alignment only.

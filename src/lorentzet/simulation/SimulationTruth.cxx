@@ -210,9 +210,13 @@ G4UserTrackingAction *SimulationTruth::makeTrackingAction() {
     return action.release();
 }
 
-G4UserSteppingAction *SimulationTruth::makeSteppingAction() {
+G4UserSteppingAction *
+SimulationTruth::makeSteppingAction(const std::vector<G4UserSteppingAction *> &steps) {
     auto action = std::make_unique<G4UA::G4AtlasSteppingAction>();
     action->addAction(m_trackProcessor.get());
+    for (G4UserSteppingAction *step : steps) {
+        action->addAction(step);
+    }
     return action.release();
 }
 

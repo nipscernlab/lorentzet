@@ -12,6 +12,10 @@ class ISvcLocator {
     lorentzet::athena::ServiceName service(const std::string &name) const {
         return {name};
     }
+    // The service of that name and interface, as lorentzet declared it, or null.
+    template <typename T> T *service(const std::string &name) const {
+        return lorentzet::athena::findService<T>(name);
+    }
 };
 
 // The service locator of the process, which Gaudi declares with ISvcLocator.

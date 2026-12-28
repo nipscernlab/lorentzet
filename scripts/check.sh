@@ -83,6 +83,9 @@ scripts/test_hits_file.sh
 echo "== EVNT input"
 scripts/test_evnt.sh
 
+echo "== Looper killer"
+scripts/test_looper.sh
+
 echo "== Commit messages"
 base=$(git merge-base origin/main HEAD)
 # commitlint resolves its configuration from the working tree, so it is

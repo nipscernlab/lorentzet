@@ -303,6 +303,9 @@ files=(
     # low-energy neutrons and photons.
     Simulation/G4Utilities/G4UserActions/src/AthenaStackingAction.cxx
     Simulation/G4Utilities/G4UserActions/src/AthenaStackingAction.h
+    # The looper killer of the reference, the last of its default user actions.
+    Simulation/G4Utilities/G4UserActions/src/LooperKiller.cxx
+    Simulation/G4Utilities/G4UserActions/src/LooperKiller.h
     # The physics options of the reference: the electromagnetic processes of the extra particles and
     # the step limitation.
     Simulation/G4Extensions/G4ExtraProcesses/src/G4EMProcessesPhysicsTool.cxx
