@@ -72,7 +72,9 @@ recorded depends on the random numbers of Geant4, so they are not compared line 
 not compared line by line, since Geant4 draws other random numbers; the test only runs
 `scripts/validate.py` on the two files, which must read the 3 events of each, pair them for its
 test with the event as the unit (`docs/reproduce.md`, D45) and draw its figures.
-The comparison in distribution is the validation against the reference
+The test also reads the log of the reference, which must retrieve the LAr alignment and request
+that of the ITk without retrieving it (`docs/reproduce.md`, D57). The comparison in distribution is
+the validation against the reference
 ([issue #9](https://github.com/nipscernlab/lorentzet/issues/9)).
 
 `scripts/test_looper.sh` makes the looper killer of the reference fire (`docs/reproduce.md`, D56).
