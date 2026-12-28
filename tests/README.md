@@ -71,7 +71,8 @@ them: particles from 200001 and vertices from -200001, one after the other. Whic
 recorded depends on the random numbers of Geant4, so they are not compared line by line. The hits are
 not compared line by line, since Geant4 draws other random numbers; the test only runs
 `scripts/validate.py` on the two files, which must read the 3 events of each, pair them for its
-test with the event as the unit (`docs/reproduce.md`, D45) and draw its figures.
+test with the event as the unit (`docs/reproduce.md`, D45), say that the acceptance rule is not
+applied to so few events and draw its figures.
 The test also reads the log of the reference, which must retrieve the LAr alignment and request
 that of the ITk without retrieving it (`docs/reproduce.md`, D57). The comparison in distribution is
 the validation against the reference

@@ -121,6 +121,7 @@ fi
 if scripts/run.sh python scripts/validate.py --output build/test_evnt_validation \
     build/test_evnt_athena.root build/test_evnt.root >build/test_evnt.validation 2>&1 \
     && grep -q "^events: reference ${events}, candidate ${events}$" build/test_evnt.validation \
+    && grep -q '^  not applied: fewer than 1000 paired events$' build/test_evnt.validation \
     && [[ -s build/test_evnt_validation/calo_hit_analysis.png ]]; then
     echo "ok: scripts/validate.py compares the hits of the two files"
 else

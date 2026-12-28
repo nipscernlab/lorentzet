@@ -190,10 +190,12 @@ scripts/run.sh python scripts/validate.py athena.HITS.root lorentzet.HITS.root
 `scripts/validate.py` compares a hits file of the reference with one of lorentzet for the same
 events. It fills the one dimensional histograms of `CaloHitAnalysis`, the hit analysis of Athena,
 with its binning and the nominal cell positions, and adds, for each calorimeter sample, the hits
-and the energy of each event, the energy summed per cell and the hit times. Each pair is compared
-with a Kolmogorov test and the ratio of the means, with its statistical error; no acceptance
-threshold is set yet. It writes `summary.txt` and two figures in `build/validation/result`. The
-recipe of the measurement on 1000 events is in `docs/reproduce.md`.
+and the energy of each event, the energy summed per cell and the hit times. Both files hold the
+same events, so each pair of histograms is compared with a Kolmogorov test that takes the event as
+the unit, and each ratio of means carries its error for paired events. From 1000 events up the
+summary ends with a verdict: the comparison passes when none of these tests has a probability
+below 0.05 over their number. It writes `summary.txt` and two figures in
+`build/validation/result`. The recipe of the measurement on 1000 events is in `docs/reproduce.md`.
 
 ## Contributing
 

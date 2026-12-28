@@ -102,6 +102,7 @@
     "CALIBPATH",
     "pseudorapidity",
     "secondaries",
-    "Brem"
+    "Brem",
+    "acmd"
   ]
 }
