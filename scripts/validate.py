@@ -15,13 +15,20 @@ Each pair of histograms is compared with the binned Kolmogorov test of ROOT (TH1
 overflows included as StatOverflows does), and each per-event quantity with the two-sample
 Kolmogorov test. The ratio of the means, candidate over reference, carries its statistical error.
 
+The binned test takes every entry as independent, and the hits of one shower are not: they fall
+together, so its probability comes out too small. Each pair of histograms therefore also gets a
+probability with the event as the unit (issue #44). The two files hold the same EVNT events in the
+same order, so a permutation swaps the two members of each pair of events with probability one
+half; the probability is the fraction of the permutations, the measured arrangement counted among
+them, whose Kolmogorov distance between the two summed histograms is at least the measured one.
+
 The HITS files of Athena keep their branches unsplit, which uproot does not read, so both files are
 read with ROOT, in the environment of Athena 25.0.62 that scripts/run.sh sets up, which also has
 NumPy, SciPy and Matplotlib; the hits files of lorentzet stay readable with uproot alone
 (scripts/read_hits.py). Writes summary.txt and the figures to the output directory.
 
 Usage: scripts/run.sh python scripts/validate.py [--cells FILE] [--output DIR] [--events N]
-       REFERENCE CANDIDATE
+       [--permutations N] [--seed N] REFERENCE CANDIDATE
 """
 
 import argparse
@@ -101,6 +108,7 @@ class Accumulator:
         self.histograms = {
             name: np.zeros(bins + 2) for name, (bins, *_rest) in (HISTOGRAMS | EXTRA).items()
         }
+        self.per_event = {name: [] for name in self.histograms}  # the same, event by event
         self.events = 0
         self.hits = []  # per event, per sampling
         self.energy = []  # per event, per sampling
@@ -120,6 +128,7 @@ class Accumulator:
         per time bin of a Tile hit, each with its sampling, since the sum of the times of a Tile
         hit that CaloHitAnalysis takes is not a time.
         """
+        before = {name: histogram.copy() for name, histogram in self.histograms.items()}
         eta, phi, r = position[:, 0], position[:, 1], position[:, 2]
         quantities = {"e": energy, "eta": eta, "phi": phi, "r": r, "layer": layer}
         for name, (_bins, _low, _high, quantity, weight) in HISTOGRAMS.items():
@@ -136,6 +145,8 @@ class Accumulator:
         summed = np.bincount(inverse, weights=energy)
         positive = summed[summed > 0]
         self.fill("cell_sum_log", np.log10(positive))
+        for name, histogram in self.histograms.items():
+            self.per_event[name].append(histogram - before[name])
         self.events += 1
 
 
@@ -246,6 +257,34 @@ def kolmogorov(first: np.ndarray, second: np.ndarray) -> float:
     return float(special.kolmogorov(distance * math.sqrt(n1 * n2 / (n1 + n2))))
 
 
+def event_unit(first: np.ndarray, second: np.ndarray, permutations: int, seed) -> float:
+    """Probability of the Kolmogorov distance of two histograms, with the event as the unit.
+
+    Takes each histogram event by event, the same events in the same order in both. Each
+    permutation swaps the two members of each pair of events with probability one half, which
+    leaves the hits of an event together.
+    """
+    sum_first, sum_second = first.sum(axis=0), second.sum(axis=0)
+    if sum_first.sum() == 0 or sum_second.sum() == 0:
+        return float("nan")
+
+    def distances(one: np.ndarray, other: np.ndarray) -> np.ndarray:
+        n1 = one.sum(axis=-1, keepdims=True)
+        n2 = other.sum(axis=-1, keepdims=True)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            gap = np.abs(np.cumsum(one, axis=-1) / n1 - np.cumsum(other, axis=-1) / n2)
+        return gap.max(axis=-1)
+
+    measured = distances(sum_first, sum_second)
+    generator = np.random.default_rng(seed)
+    swaps = generator.integers(0, 2, size=(permutations, first.shape[0])).astype(float)
+    swapped_first = sum_first - swaps @ (first - second)
+    swapped = distances(swapped_first, sum_first + sum_second - swapped_first)
+    # A permutation that empties one side has no distance and does not count as larger.
+    larger = np.count_nonzero(swapped >= measured * (1 - 1e-12))
+    return (1 + larger) / (1 + permutations)
+
+
 def ratio(candidate: np.ndarray, reference: np.ndarray):
     """Ratio of the means, candidate over reference, with its statistical error."""
     mc, mr = candidate.mean(), reference.mean()
@@ -257,12 +296,19 @@ def ratio(candidate: np.ndarray, reference: np.ndarray):
     return value, value * math.hypot(ec / mc, er / mr)
 
 
-def summary(reference: Accumulator, candidate: Accumulator) -> str:
+def summary(reference: Accumulator, candidate: Accumulator, permutations: int, seed: int) -> str:
     lines = [f"events: reference {reference.events}, candidate {candidate.events}", ""]
-    lines.append("CaloHitAnalysis histograms, binned Kolmogorov probability")
-    for name in HISTOGRAMS | EXTRA:
+    lines.append(
+        "CaloHitAnalysis histograms, Kolmogorov probability: binned, and with the event as the unit"
+        f" ({permutations} permutations, seed {seed})"
+    )
+    for number, name in enumerate(HISTOGRAMS | EXTRA):
         probability = kolmogorov(reference.histograms[name], candidate.histograms[name])
-        lines.append(f"  {name:22s} {probability:.3g}")
+        by_event = event_unit(
+            np.array(reference.per_event[name]), np.array(candidate.per_event[name]),
+            permutations, [seed, number],
+        )  # fmt: skip
+        lines.append(f"  {name:22s} {probability:9.3g} {by_event:9.3g}")
     lines.append("")
     header = (
         f"  {'sampling':12s} {'hits ref':>10s} {'hits cand':>10s} {'ratio':>14s} {'KS p':>8s}"
@@ -366,6 +412,10 @@ def main() -> int:
     parser.add_argument("--cells", default="inputs/cell_positions.txt", type=pathlib.Path)
     parser.add_argument("--output", default="build/validation/result", type=pathlib.Path)
     parser.add_argument("--events", type=int, help="read only the first events")
+    parser.add_argument(
+        "--permutations", default=1000, type=int, help="permutations of the event-unit test"
+    )
+    parser.add_argument("--seed", default=1, type=int, help="seed of the permutations")
     parser.add_argument("reference", type=pathlib.Path)
     parser.add_argument("candidate", type=pathlib.Path)
     arguments = parser.parse_args()
@@ -374,8 +424,15 @@ def main() -> int:
     lar_cells, tile_cells = read_cells(arguments.cells)
     reference = read_file(arguments.reference, lar_cells, tile_cells, arguments.events)
     candidate = read_file(arguments.candidate, lar_cells, tile_cells, arguments.events)
+    if reference.events != candidate.events:
+        print(
+            f"error: {reference.events} events in the reference and {candidate.events} in the"
+            " candidate; the event-unit test pairs them",
+            file=sys.stderr,
+        )
+        return 1
     arguments.output.mkdir(parents=True, exist_ok=True)
-    text = summary(reference, candidate)
+    text = summary(reference, candidate, arguments.permutations, arguments.seed)
     (arguments.output / "summary.txt").write_text(text)
     print(text, end="")
     plot_histograms(reference, candidate, arguments.output)

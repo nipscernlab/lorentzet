@@ -338,7 +338,16 @@ D1 to D54 are stable, so that commits and issues can refer to them.
   not a time.
 - D45. **The comparison has no threshold yet.** Each pair of histograms gets the binned
   Kolmogorov probability of `TH1::KolmogorovTest`, each per-event quantity the two-sample
-  Kolmogorov test, and each mean the ratio of lorentzet to Athena with its statistical error. A
+  Kolmogorov test, and each mean the ratio of lorentzet to Athena with its statistical error. The
+  binned test takes every hit as independent, and the hits of one shower fall together, so each
+  pair of histograms also gets a probability with the event as the unit
+  ([issue #44](https://github.com/nipscernlab/lorentzet/issues/44)): the two files hold the same
+  EVNT events in the same order, a permutation swaps the two members of each pair of events with
+  probability one half, and the probability is the fraction of 1000 permutations, of seed 1 and
+  with the measured arrangement counted, whose Kolmogorov distance between the summed histograms
+  is at least the measured one. The reference against the reference with another seed checks the
+  test: there the probabilities of the event-unit test are those of two samples of one
+  distribution, while those of the binned test are not. A
   threshold comes once the physics options, the magnetic field and the fast simulation of the
   reference are part of lorentzet
   ([issue #9](https://github.com/nipscernlab/lorentzet/issues/9)).
