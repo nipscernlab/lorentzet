@@ -4,12 +4,16 @@
 // --output it also writes them to a hits file in the classes of the ATLAS HITS files
 // (lorentzet/io/HitsFile.h), with the truth record and the event information of an EVNT input. The
 // truth record holds the interactions that the simulation truth of the reference records
-// (lorentzet/simulation/SimulationTruth.h).
+// (lorentzet/simulation/SimulationTruth.h). A track that reaches the step limit of the looper
+// killer of the reference is killed and its event aborted, which stops the run with an error, as
+// the job of the reference stops.
 //
 // Usage: lorentzet-simulate [--inputs DIR] [--evnt FILE] [--particle NAME] [--energy GEV]
 //                           [--eta ETA] [--phi PHI] [--events N] [--seed SEED] [--output FILE]
+//                           [--looper-max-steps N]
 //   defaults: inputs, no EVNT file, pi-, 50 GeV, eta 0.35, phi 0.1, 10 events (all the events of
-//   an EVNT file), seed 1, no hits file
+//   an EVNT file), seed 1, no hits file, the step limit of the reference (1000000), which only
+//   the test of the looper killer changes
 // The physics list is FTFP_BERT_ATL with the physics options of the reference (the extra particles,
 // their electromagnetic processes and the step limitation), its electromagnetic Geant4 commands,
 // default production cut, neutron time cut and stacking action, in the magnetic field of the
@@ -39,6 +43,7 @@
 #include "G4VUserDetectorConstruction.hh"
 #include "G4VUserPrimaryGeneratorAction.hh"
 #include "LArSimEvent/LArHit.h"
+#include "LooperKiller.h"
 #include "MCTruth/AtlasG4EventUserInfo.h"
 #include "TileSimEvent/TileHit.h"
 
@@ -113,6 +118,7 @@ struct Options {
     int events = -1;
     long seed = 1;
     std::string output;
+    int looperMaxSteps = G4UA::LooperKiller::Config{}.MaxSteps;
 };
 
 Options parse(const std::vector<std::string> &arguments) {
@@ -141,6 +147,8 @@ Options parse(const std::vector<std::string> &arguments) {
             options.seed = std::stol(value);
         } else if (argument == "--output") {
             options.output = value;
+        } else if (argument == "--looper-max-steps") {
+            options.looperMaxSteps = std::stoi(value);
         } else {
             throw std::invalid_argument("unknown option " + argument);
         }
@@ -259,6 +267,18 @@ class EventAction : public G4UserEventAction {
         : m_lar(lar), m_tile(tile), m_file(file), m_input(input) {}
 
     void EndOfEventAction(const G4Event *event) override {
+        // An event that the looper killer aborts makes the reference job fail, since the transport
+        // tool of the ISF then returns a failure; lorentzet ends the run there and fails too.
+        if (event->IsAborted()) {
+            m_abortedEvent = event->GetEventID();
+            m_lar.endEvent();
+            m_tile.endEvent();
+            if (m_input != nullptr) {
+                m_input->finish();
+            }
+            G4RunManager::GetRunManager()->AbortRun(true);
+            return;
+        }
         const auto containers = m_lar.endEvent();
         for (std::size_t i = 0; i < containers.size(); ++i) {
             double larEnergy = 0;
@@ -288,11 +308,17 @@ class EventAction : public G4UserEventAction {
         }
     }
 
+    // The identifier of the aborted event, or -1.
+    int abortedEvent() const {
+        return m_abortedEvent;
+    }
+
   private:
     lorentzet::simulation::LArHitsCollector &m_lar;
     lorentzet::simulation::TileHitsCollector &m_tile;
     lorentzet::io::HitsFileWriter *m_file;
     lorentzet::input::EvntInput *m_input;
+    int m_abortedEvent = -1;
 };
 
 } // namespace
@@ -347,14 +373,22 @@ int main(int argc, char **argv) {
         // With an EVNT input the user actions of the simulation truth come first, as in the user
         // action service of the reference, and the event action writes the event after them.
         auto eventAction = std::make_unique<EventAction>(lar, tile, file.get(), input.get());
+        const EventAction &eventEnd = *eventAction;
+        // The looper killer of the reference, with the defaults of LooperKillerToolCfg, after the
+        // stepping action of the track processor.
+        G4UA::LooperKiller::Config looperConfig;
+        looperConfig.MaxSteps = options.looperMaxSteps;
+        auto looperKiller = std::make_unique<G4UA::LooperKiller>(looperConfig);
+        const G4UA::LooperKiller &looper = *looperKiller;
         if (input) {
             runManager->SetUserAction(new EvntPrimaries(*input, collections, lar, tile, *truth));
             runManager->SetUserAction(truth->makeEventAction({eventAction.get()}));
             runManager->SetUserAction(truth->makeTrackingAction());
-            runManager->SetUserAction(truth->makeSteppingAction());
+            runManager->SetUserAction(truth->makeSteppingAction({looperKiller.release()}));
         } else {
             runManager->SetUserAction(new ParticleGun(options, collections, lar, tile));
             runManager->SetUserAction(eventAction.release());
+            runManager->SetUserAction(looperKiller.release());
         }
         runManager->SetUserAction(new G4UA::AthenaStackingAction(stackingConfig));
         for (const char *command : emCommands) {
@@ -366,6 +400,12 @@ int main(int argc, char **argv) {
         runManager->BeamOn(events);
         if (file) {
             file->close();
+        }
+        std::cout << "LooperKiller killed " << looper.getReport().killed_tracks << " tracks\n";
+        if (eventEnd.abortedEvent() >= 0) {
+            throw std::runtime_error("event " + std::to_string(eventEnd.abortedEvent()) +
+                                     " was aborted by the looper killer, which stops the job of "
+                                     "the reference");
         }
         std::cout << "LAr fields without a cell in the identifier tables: "
                   << lorentzet::athena::larIdentifierMisses() << '\n';

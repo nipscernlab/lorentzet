@@ -61,10 +61,14 @@ PortableMsgStream &operator<<(PortableMsgStream &stream, const std::map<K, V> &v
     return stream << "}";
 }
 
+class IMessageSvc;
+
 class AthMessaging {
   public:
     explicit AthMessaging(const std::string &name)
         : m_stream(std::make_unique<MsgStream>(name + " ")) {}
+    // Athena components may pass the message service, which lorentzet does not have.
+    AthMessaging(IMessageSvc * /*service*/, const std::string &name) : AthMessaging(name) {}
 
     static bool msgLvl(MSG::Level level) {
         return level >= MSG::INFO;

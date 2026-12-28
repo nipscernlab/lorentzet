@@ -73,3 +73,10 @@ not compared line by line, since Geant4 draws other random numbers; the test onl
 `scripts/validate.py` on the two files, which must read the 3 events of each and draw its figures.
 The comparison in distribution is the validation against the reference
 ([issue #9](https://github.com/nipscernlab/lorentzet/issues/9)).
+
+`scripts/test_looper.sh` makes the looper killer of the reference fire (`docs/reproduce.md`, D56).
+With the step limit of the reference no track of a test event reaches it, so the test simulates
+50 GeV pions from the origin at eta 0.35 with `--looper-max-steps 300`. A track of the first event
+must reach the limit and be killed, the event must be aborted and not reported, and
+`lorentzet-simulate` must stop there with an error that names the event, as the job of the
+reference stops.

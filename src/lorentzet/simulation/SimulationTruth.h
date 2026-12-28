@@ -71,7 +71,7 @@ class SimulationTruth {
     // `events` after the actions of the reference.
     G4UserEventAction *makeEventAction(const std::vector<G4UserEventAction *> &events);
     G4UserTrackingAction *makeTrackingAction();
-    G4UserSteppingAction *makeSteppingAction();
+    G4UserSteppingAction *makeSteppingAction(const std::vector<G4UserSteppingAction *> &steps);
 
   private:
     std::unique_ptr<Barcode::LegacyBarcodeSvc> m_barcodes;
