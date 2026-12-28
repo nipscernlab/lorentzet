@@ -7,6 +7,10 @@
 
 #include <cstdint>
 #include <ostream>
+// TrackHelper.cxx of MCTruth uses std::as_const through this header, as the Athena one includes it.
+#include <utility>
+
+class IProxyDict;
 
 class HepMcParticleLink {
   public:
@@ -20,6 +24,10 @@ class HepMcParticleLink {
                                UniqueIDFlag uniqueIDFlag = IS_ID)
         : m_uniqueID(uniqueID), m_eventIndex(eventIndex), m_positionFlag(positionFlag),
           m_uniqueIDFlag(uniqueIDFlag) {}
+    // The event store of the link is not kept: lorentzet has none.
+    HepMcParticleLink(int uniqueID, index_type eventIndex, PositionFlag positionFlag,
+                      UniqueIDFlag uniqueIDFlag, IProxyDict * /*store*/)
+        : HepMcParticleLink(uniqueID, eventIndex, positionFlag, uniqueIDFlag) {}
 
     int id() const {
         return m_uniqueID;

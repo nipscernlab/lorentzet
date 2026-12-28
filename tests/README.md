@@ -64,7 +64,11 @@ the configuration of the reference (`scripts/simulate_athena.sh`), and with `lor
 The event information, the first vertex of each event and the barcode, PDG code, status and
 momentum of every particle of the generator, read from the truth record of the Athena file with the
 Athena converter and from the lorentzet file with uproot, must be the same, line by line; so must
-the versions, checksums and members of the classes of the hits and of the truth record. The hits are
+the versions, checksums and members of the classes of the hits and of the truth record. Both truth
+records must also hold, in every event, the vertices and particles that the simulation adds with the
+truth strategy of the reference (`docs/reproduce.md`, D55), numbered as its barcode service numbers
+them: particles from 200001 and vertices from -200001, one after the other. Which interactions are
+recorded depends on the random numbers of Geant4, so they are not compared line by line. The hits are
 not compared line by line, since Geant4 draws other random numbers; the test only runs
 `scripts/validate.py` on the two files, which must read the 3 events of each and draw its figures.
 The comparison in distribution is the validation against the reference

@@ -310,10 +310,9 @@ D1 to D54 are stable, so that commits and issues can refer to them.
   branches `EventInfo_<field>`, one per field of D34, instead of the `xAOD::EventInfo` classes, so
   that uproot reads it. The names of the generator weights, which Athena keeps in the metadata of
   the file, are not written.
-- D41. **The truth record holds the particles of the generator only.** In Athena the truth
-  strategy `MC15aPlus` also adds particles of the simulation (barcodes above 200000); those come
-  later ([issue #21](https://github.com/nipscernlab/lorentzet/issues/21)). The truth jets and the
-  `TruthPreselection` and `TruthPileupParticles` collections are not written.
+- D41. **The truth record holds the particles of the generator and those of the simulation**
+  (D55). The truth jets and the `TruthPreselection` and `TruthPileupParticles` collections are not
+  written.
 - D42. **CI checks the input against Athena on the same events** (decision of the maintainer for
   issue #8). `scripts/check.sh` generates `inputs/epos900311_3.EVNT.root`, 3 events of seed 3, and
   `scripts/test_evnt.sh` simulates them with Athena (`scripts/simulate_athena.sh`, about 5 minutes
@@ -428,6 +427,37 @@ D1 to D54 are stable, so that commits and issues can refer to them.
   Athena (`tests/reference/fcal_modules.txt`, written by `scripts/export_fcal_modules.sh`).
   ([issue #39](https://github.com/nipscernlab/lorentzet/issues/39))
 
+### Simulation truth
+
+- D55. **The simulation truth is that of the reference.** `ISFFullUserActionSvcCfg`
+  (`G4AtlasServices/G4AtlasUserActionConfig.py`) gives the simulator `FullG4MT_QS` of the
+  reference the track processor `TrackProcessorUserActionFullG4` and the truth user action
+  `MCTruthUserAction` of `ISF_Geant4Tools`, before its default actions. In an ISF job these replace
+  `AthenaTrackingAction` and `MCTruthSteppingAction`, which `getDefaultActions` adds only outside
+  ISF. The track processor attaches to each track the generator particle it comes from and
+  classifies it. The truth user action gives the primaries and the registered secondaries an
+  `ISFTrajectory` (`SecondarySavingLevel` 2), which hands each step with secondaries to the truth
+  service as a `Geant4TruthIncident`. The truth service is that of `MC15aPlusTruthServiceCfg`, the
+  truth strategy of the reference: `TruthSvc` with the strategy groups `GroupID_MC15`,
+  `GroupIDHadInt_MC15`, `GroupCaloMuBrem` and `GroupCaloDecay_MC15` of `GenericTruthStrategy`, in
+  that order, partial vertices, end vertices forced in the inner detector, quasi-stable particles
+  included and not overwritten, since the reference uses the shadow event. `LegacyBarcodeSvc`
+  numbers the particles of the simulation from 200001 and its vertices from -200001, restarted at
+  each event after the largest barcodes of the generator, as `ISF_SimKernelMT` does before the
+  input converter; lorentzet does it right after the converter, which does not use the barcodes.
+  The actions run in the order of the user action service of the reference, through
+  `G4AtlasEventAction`, `G4AtlasTrackingAction` and `G4AtlasSteppingAction` of `G4AtlasServices`,
+  and the event is written after them. The track processor is configured for the Run 4 geometry
+  without the cavern (`TruthVolumeLevel` 1, `IsITkGeometry`) and with the GeoID service of the
+  input (D37). Its entry layer tool, which fills the track records of D31, is replaced by one that
+  records nothing. The files of Athena are built unpatched; `src/compat` replaces the entry layer
+  interface without the track record classes and the particle broker, which the actions include but
+  do not use. The barcode service needs TBB, taken from the LCG release of Athena 25.0.62. The
+  truth record goes to the hits file with the converter of D40. `lorentzet-read-evnt --truth
+  --simulation` and `scripts/read_hits.py --simulation` print the vertices and particles of the
+  simulation of an ATLAS and of a lorentzet file.
+  ([issue #21](https://github.com/nipscernlab/lorentzet/issues/21))
+
 ## Known differences and open checks
 
 - **ITk alignment:** the reference reads `/Indet/Align`; lorentzet applies the LAr alignment only.
@@ -435,8 +465,6 @@ D1 to D54 are stable, so that commits and issues can refer to them.
 - **Envelope overlaps:** the `LArMgr` envelope out of `CALO` by 7.3 cm, `Muon::MuonSys` out of
   `MUONQ02` by 1 cm and 2 µm between `ITkPixel` and `HGTD` follow from the Athena configuration;
   that the reference has them too is an inference, since its log runs no overlap check.
-- **Not yet built:** the particles of the simulation in the truth record
-  ([issues](https://github.com/nipscernlab/lorentzet/issues)).
 - **Hits that differ from the reference:** none in the calorimeter samplings. On the 1000 events
   of the validation (D43), with every part of the reference that makes hits (D13, D48 to D54),
   lorentzet leaves in each of the 24 samplings as many hits and as much energy per event as the

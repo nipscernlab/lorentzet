@@ -2,7 +2,9 @@
 // reference reads them (lorentzet/input/EvntInput.h), or single particles from the origin, in the
 // world of the reference, and reports the calorimeter hits of each event (LAr and Tile); with
 // --output it also writes them to a hits file in the classes of the ATLAS HITS files
-// (lorentzet/io/HitsFile.h), with the truth record and the event information of an EVNT input.
+// (lorentzet/io/HitsFile.h), with the truth record and the event information of an EVNT input. The
+// truth record holds the interactions that the simulation truth of the reference records
+// (lorentzet/simulation/SimulationTruth.h).
 //
 // Usage: lorentzet-simulate [--inputs DIR] [--evnt FILE] [--particle NAME] [--energy GEV]
 //                           [--eta ETA] [--phi PHI] [--events N] [--seed SEED] [--output FILE]
@@ -48,6 +50,7 @@
 #include "lorentzet/simulation/FastSimulation.h"
 #include "lorentzet/simulation/LArHitsCollector.h"
 #include "lorentzet/simulation/MagneticField.h"
+#include "lorentzet/simulation/SimulationTruth.h"
 #include "lorentzet/simulation/TileHitsCollector.h"
 
 namespace {
@@ -221,12 +224,15 @@ class ParticleGun : public G4VUserPrimaryGeneratorAction {
 
 // Takes the primary particles of each event from the EVNT file and opens the hit collections, as
 // ParticleGun does; the event information must exist before the input converter fills the event.
+// The barcodes of the simulation truth start after those of the truth record of the event.
 class EvntPrimaries : public G4VUserPrimaryGeneratorAction {
   public:
     EvntPrimaries(lorentzet::input::EvntInput &input, std::shared_ptr<HitCollectionMap> collections,
                   lorentzet::simulation::LArHitsCollector &lar,
-                  lorentzet::simulation::TileHitsCollector &tile)
-        : m_input(input), m_collections(std::move(collections)), m_lar(lar), m_tile(tile) {}
+                  lorentzet::simulation::TileHitsCollector &tile,
+                  lorentzet::simulation::SimulationTruth &truth)
+        : m_input(input), m_collections(std::move(collections)), m_lar(lar), m_tile(tile),
+          m_truth(truth) {}
 
     void GeneratePrimaries(G4Event *event) override {
         m_lar.beginEvent();
@@ -234,6 +240,7 @@ class EvntPrimaries : public G4VUserPrimaryGeneratorAction {
         // The event owns its user information and deletes it with the event.
         event->SetUserInformation(new AtlasG4EventUserInfo(m_collections));
         m_input.generate(static_cast<std::size_t>(event->GetEventID()), *event);
+        m_truth.beginEvent(m_input.truth());
     }
 
   private:
@@ -241,6 +248,7 @@ class EvntPrimaries : public G4VUserPrimaryGeneratorAction {
     std::shared_ptr<HitCollectionMap> m_collections;
     lorentzet::simulation::LArHitsCollector &m_lar;
     lorentzet::simulation::TileHitsCollector &m_tile;
+    lorentzet::simulation::SimulationTruth &m_truth;
 };
 
 class EventAction : public G4UserEventAction {
@@ -303,6 +311,7 @@ int main(int argc, char **argv) {
         lorentzet::simulation::LArHitsCollector lar(collections);
         lorentzet::simulation::TileHitsCollector tile(collections);
         std::unique_ptr<lorentzet::input::EvntInput> input;
+        std::unique_ptr<lorentzet::simulation::SimulationTruth> truth;
         if (!options.evnt.empty()) {
             input = std::make_unique<lorentzet::input::EvntInput>(options.evnt, options.inputs);
         }
@@ -331,12 +340,22 @@ int main(int argc, char **argv) {
         physics->RegisterPhysics(lorentzet::input::makeStepLimitationPhysics());
         physics->RegisterPhysics(lorentzet::simulation::FastSimulation::makePhysics());
         runManager->SetUserInitialization(physics);
+        // Geant4 accepts user actions only once the physics list is set.
         if (input) {
-            runManager->SetUserAction(new EvntPrimaries(*input, collections, lar, tile));
+            truth = std::make_unique<lorentzet::simulation::SimulationTruth>();
+        }
+        // With an EVNT input the user actions of the simulation truth come first, as in the user
+        // action service of the reference, and the event action writes the event after them.
+        auto eventAction = std::make_unique<EventAction>(lar, tile, file.get(), input.get());
+        if (input) {
+            runManager->SetUserAction(new EvntPrimaries(*input, collections, lar, tile, *truth));
+            runManager->SetUserAction(truth->makeEventAction({eventAction.get()}));
+            runManager->SetUserAction(truth->makeTrackingAction());
+            runManager->SetUserAction(truth->makeSteppingAction());
         } else {
             runManager->SetUserAction(new ParticleGun(options, collections, lar, tile));
+            runManager->SetUserAction(eventAction.release());
         }
-        runManager->SetUserAction(new EventAction(lar, tile, file.get(), input.get()));
         runManager->SetUserAction(new G4UA::AthenaStackingAction(stackingConfig));
         for (const char *command : emCommands) {
             applyCommand(command);

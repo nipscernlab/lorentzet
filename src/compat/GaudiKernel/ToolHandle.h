@@ -7,6 +7,7 @@
 
 #include <any>
 #include <initializer_list>
+#include <ostream>
 #include <string>
 #include <vector>
 
@@ -15,6 +16,9 @@
 template <typename T> class ToolHandle {
   public:
     explicit ToolHandle(T *tool = nullptr) : m_tool(tool) {}
+    // A handle declared by its type and name, as an empty string declares no tool; lorentzet
+    // assigns the tool afterwards.
+    explicit ToolHandle(const std::string & /*typeAndName*/) : m_tool(nullptr) {}
     // A handle declared as a member takes the tool configured for its property, a pointer to the
     // interface.
     template <typename Owner>
@@ -56,6 +60,11 @@ template <typename T> class ToolHandle {
     T *m_tool;
 };
 
+// A handle prints the name of its tool, as in Gaudi.
+template <typename T> std::ostream &operator<<(std::ostream &out, const ToolHandle<T> &handle) {
+    return out << handle.typeAndName();
+}
+
 template <typename T> class ToolHandleArray {
   public:
     using iterator = typename std::vector<ToolHandle<T>>::const_iterator;
@@ -89,6 +98,9 @@ template <typename T> class ToolHandleArray {
     }
     std::size_t size() const {
         return m_tools.size();
+    }
+    const ToolHandle<T> &operator[](std::size_t index) const {
+        return m_tools.at(index);
     }
     iterator begin() const {
         return m_tools.begin();

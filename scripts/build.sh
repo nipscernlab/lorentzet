@@ -17,6 +17,7 @@ readonly platform=x86_64-el9-gcc14-opt
 prefix="${lcg}/eigen/3.4.1/${platform};${lcg}/clhep/2.4.7.2/${platform}"
 prefix="${prefix};${lcg}/XercesC/3.3.0/${platform};${lcg}/Boost/1.90.0/${platform}"
 prefix="${prefix};${lcg}/hepmc3/3.3.1/${platform};${lcg}/HepPDT/2.06.01/${platform}"
+prefix="${prefix};${lcg}/tbb/2022.2.0/${platform}"
 
 top=$(git rev-parse --show-toplevel)
 mkdir -p "${top}/build/home"

@@ -16,6 +16,7 @@
 #include <ostream>
 #include <stdexcept>
 #include <string>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -109,6 +110,13 @@ template <typename T> class Property : public Details::PropertyBase {
     template <typename Owner>
     Property(Owner * /*owner*/, const std::string &name, T value, const std::string & /*doc*/ = "")
         : m_value(std::move(value)), m_configured(read(name, m_value)) {}
+    // A default that only constructs the value explicitly, as the 0 that declares an empty vector,
+    // which Gaudi accepts.
+    template <typename Owner, typename Default>
+        requires(!std::is_convertible_v<Default, T> && std::is_constructible_v<T, Default>)
+    Property(Owner * /*owner*/, const std::string &name, Default value,
+             const std::string & /*doc*/ = "")
+        : m_value(value), m_configured(read(name, m_value)) {}
     template <typename Owner>
     Property(Owner *owner, const std::string &name, T value,
              void (Owner::*handler)(Details::PropertyBase &), const std::string & /*doc*/ = "")
@@ -231,6 +239,7 @@ using IntegerProperty = Gaudi::Property<int>;
 using UnsignedIntegerProperty = Gaudi::Property<unsigned int>;
 using DoubleProperty = Gaudi::Property<double>;
 using StringProperty = Gaudi::Property<std::string>;
+using IntegerArrayProperty = Gaudi::Property<std::vector<int>>;
 using DoubleArrayProperty = Gaudi::Property<std::vector<double>>;
 using StringArrayProperty = Gaudi::Property<std::vector<std::string>>;
 
@@ -254,6 +263,9 @@ template <typename T> class ServiceHandle {
     }
     void setName(const std::string &name) {
         m_name = name;
+    }
+    bool empty() const {
+        return m_name.empty();
     }
     StatusCode retrieve() const {
         return get() != nullptr ? StatusCode::SUCCESS : StatusCode::FAILURE;

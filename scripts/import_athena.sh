@@ -406,6 +406,52 @@ files=(
     LArCalorimeter/LArG4/LArG4ShowerLibSvc/src/LArG4ShowerLibSvc.cxx
     LArCalorimeter/LArG4/LArG4ShowerLibSvc/src/LArG4ShowerLibSvc.h
     Generators/AtlasHepMC/AtlasHepMC/IO_GenEvent.h
+    # The simulation truth of the reference, as the ISF kernel records it with the MC15aPlus truth
+    # strategy: the track processor and truth user actions of the full Geant4 simulator, the
+    # trajectory that hands each interaction to the truth service, the truth incident of a Geant4
+    # step, the truth service with its generic strategies and the legacy barcode service, the track
+    # information of MCTruth, and the user actions of G4AtlasServices that call them in order.
+    Simulation/ISF/ISF_Geant4/ISF_Geant4Tools/src/TrackProcessorUserActionBase.cxx
+    Simulation/ISF/ISF_Geant4/ISF_Geant4Tools/src/TrackProcessorUserActionBase.h
+    Simulation/ISF/ISF_Geant4/ISF_Geant4Tools/src/TrackProcessorUserActionFullG4.cxx
+    Simulation/ISF/ISF_Geant4/ISF_Geant4Tools/src/TrackProcessorUserActionFullG4.h
+    Simulation/ISF/ISF_Geant4/ISF_Geant4Tools/src/MCTruthUserAction.cxx
+    Simulation/ISF/ISF_Geant4/ISF_Geant4Tools/src/MCTruthUserAction.h
+    Simulation/ISF/ISF_Geant4/ISF_Geant4Tools/src/ISFTrajectory.cxx
+    Simulation/ISF/ISF_Geant4/ISF_Geant4Tools/src/ISFTrajectory.h
+    Simulation/ISF/ISF_Geant4/ISF_Geant4Event/ISF_Geant4Event/Geant4TruthIncident.h
+    Simulation/ISF/ISF_Geant4/ISF_Geant4Event/ISF_Geant4Event/ISFG4GeoHelper.h
+    Simulation/ISF/ISF_Geant4/ISF_Geant4Event/ISF_Geant4Event/ISFG4Helper.h
+    Simulation/ISF/ISF_Geant4/ISF_Geant4Event/src/Geant4TruthIncident.cxx
+    Simulation/ISF/ISF_Geant4/ISF_Geant4Event/src/ISFG4GeoHelper.cxx
+    Simulation/ISF/ISF_Geant4/ISF_Geant4Event/src/ISFG4Helper.cxx
+    Simulation/ISF/ISF_Core/ISF_Event/ISF_Event/EntryLayer.h
+    Simulation/ISF/ISF_Core/ISF_Event/ISF_Event/ITruthIncident.h
+    Simulation/ISF/ISF_Core/ISF_Interfaces/ISF_Interfaces/ITruthSvc.h
+    Simulation/ISF/ISF_Core/ISF_Services/src/TruthSvc.cxx
+    Simulation/ISF/ISF_Core/ISF_Services/src/TruthSvc.h
+    Simulation/ISF/ISF_HepMC/ISF_HepMC_Interfaces/ISF_HepMC_Interfaces/ITruthStrategy.h
+    Simulation/ISF/ISF_HepMC/ISF_HepMC_Tools/src/GenericTruthStrategy.cxx
+    Simulation/ISF/ISF_HepMC/ISF_HepMC_Tools/src/GenericTruthStrategy.h
+    Simulation/Barcode/BarcodeInterfaces/BarcodeInterfaces/IBarcodeSvc.h
+    Simulation/Barcode/BarcodeServices/src/LegacyBarcodeSvc.cxx
+    Simulation/Barcode/BarcodeServices/src/LegacyBarcodeSvc.h
+    Simulation/G4Sim/MCTruth/MCTruth/TrackBarcodeInfo.h
+    Simulation/G4Sim/MCTruth/MCTruth/TrackHelper.h
+    Simulation/G4Sim/MCTruth/MCTruth/TrackInformation.h
+    Simulation/G4Sim/MCTruth/MCTruth/VTrackInformation.h
+    Simulation/G4Sim/MCTruth/src/TrackBarcodeInfo.cxx
+    Simulation/G4Sim/MCTruth/src/TrackHelper.cxx
+    Simulation/G4Sim/MCTruth/src/TrackInformation.cxx
+    Simulation/G4Sim/MCTruth/src/VTrackInformation.cxx
+    Simulation/G4Sim/SimHelpers/SimHelpers/StepHelper.h
+    Simulation/G4Sim/SimHelpers/src/StepHelper.cxx
+    Simulation/G4Atlas/G4AtlasServices/src/G4AtlasEventAction.cxx
+    Simulation/G4Atlas/G4AtlasServices/src/G4AtlasEventAction.h
+    Simulation/G4Atlas/G4AtlasServices/src/G4AtlasSteppingAction.cxx
+    Simulation/G4Atlas/G4AtlasServices/src/G4AtlasSteppingAction.h
+    Simulation/G4Atlas/G4AtlasServices/src/G4AtlasTrackingAction.cxx
+    Simulation/G4Atlas/G4AtlasServices/src/G4AtlasTrackingAction.h
     # Helpers the files above include.
     DetectorDescription/GeoModel/GeoModelUtilities/GeoModelUtilities/GeoExtendedMaterial.h
     DetectorDescription/GeoModel/GeoModelUtilities/GeoModelUtilities/GeoMPVEntry.h
