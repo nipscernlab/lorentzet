@@ -70,7 +70,8 @@ truth strategy of the reference (`docs/reproduce.md`, D55), numbered as its barc
 them: particles from 200001 and vertices from -200001, one after the other. Which interactions are
 recorded depends on the random numbers of Geant4, so they are not compared line by line. The hits are
 not compared line by line, since Geant4 draws other random numbers; the test only runs
-`scripts/validate.py` on the two files, which must read the 3 events of each and draw its figures.
+`scripts/validate.py` on the two files, which must read the 3 events of each, pair them for its
+test with the event as the unit (`docs/reproduce.md`, D45) and draw its figures.
 The comparison in distribution is the validation against the reference
 ([issue #9](https://github.com/nipscernlab/lorentzet/issues/9)).
 
