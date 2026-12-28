@@ -8,11 +8,13 @@ checksums of the class layouts, those of the truth record included when the file
 input of the simulation that the file records (issue #8): every field of the event information, the
 first vertex of each event and the barcode, PDG code, status and momentum of each particle of the
 generator, in the lines that lorentzet-read-evnt --event-info, --vertices and --particles print for
-the truth record of an ATLAS HITS file. The LAr energies are packed by the 18 bit compressor of
+the truth record of an ATLAS HITS file. With --simulation it prints what the simulation added to
+the truth record (issue #21), in the lines that lorentzet-read-evnt --simulation prints. The LAr
+energies are packed by the 18 bit compressor of
 Athena (CxxUtils/Compressor) and the LAr times keep the upper 16 bits of their float;
 expand_energies and expand_times undo that.
 
-Usage: scripts/read_hits.py [--layout | --hashes | --truth] FILE
+Usage: scripts/read_hits.py [--layout | --hashes | --truth | --simulation] FILE
 """
 
 from __future__ import annotations
@@ -60,6 +62,10 @@ EVENT_INFO = (
 # HepMC::SIM_BARCODE_THRESHOLD of Athena (TruthUtils/MagicNumbers.h): particles and vertices
 # above it were added by the simulation.
 SIM_BARCODE_THRESHOLD = 200000
+# The other constants of the simulation in the truth record, from the same header.
+SIM_REGENERATION_INCREMENT = 1000000
+SIM_STATUS_INCREMENT = 100000
+SIM_STATUS_THRESHOLD = 20000
 
 
 def expand_energies(words: np.ndarray) -> np.ndarray:
@@ -164,6 +170,40 @@ def truth(tree: uproot.TTree) -> None:
             print(f"particle {event} {barcode} {pdg} {status} {momentum}")
 
 
+def simulation(tree: uproot.TTree) -> None:
+    """Prints the vertices and particles that the simulation added to the truth record.
+
+    The file keeps the statuses of the old scheme, as the Athena converter writes them; they are
+    printed in the new scheme, as the converter reads them back (HepMC::new_vertex_status_from_old
+    and HepMC::new_particle_status_from_old of TruthUtils/MagicNumbers.h).
+    """
+    vertices = f"{TRUTH}/m_genVertices/m_genVertices."
+    vertex_members = ("m_barcode", "m_id", "m_x", "m_y", "m_z", "m_t")
+    vertex_columns = [tree[vertices + m].array(library="np") for m in vertex_members]
+    particles = f"{TRUTH}/m_genParticles/m_genParticles."
+    particle_members = ("m_barcode", "m_pdgId", "m_status", "m_px", "m_py", "m_pz")
+    particle_columns = [tree[particles + m].array(library="np") for m in particle_members]
+    for event in range(tree.num_entries):
+        for barcode, status, x, y, z, t in zip(
+            *(column[event] for column in vertex_columns), strict=True
+        ):
+            if barcode >= -SIM_BARCODE_THRESHOLD:
+                continue
+            position = " ".join(number(value) for value in (x, y, z, t))
+            print(f"simulation vertex {event} {barcode} {status + SIM_STATUS_THRESHOLD} {position}")
+        for barcode, pdg, status, px, py, pz in zip(
+            *(column[event] for column in particle_columns), strict=True
+        ):
+            if barcode <= SIM_BARCODE_THRESHOLD:
+                continue
+            generations = barcode // SIM_REGENERATION_INCREMENT
+            secondary = barcode % SIM_REGENERATION_INCREMENT > SIM_BARCODE_THRESHOLD
+            status += SIM_STATUS_INCREMENT * generations
+            status += SIM_STATUS_THRESHOLD if secondary else 0
+            momentum = " ".join(number(value) for value in (px, py, pz))
+            print(f"simulation particle {event} {barcode} {pdg} {status} {momentum}")
+
+
 def layout(file: uproot.ReadOnlyDirectory, tree: uproot.TTree) -> None:
     """Prints the layout of the file, the part that does not depend on the events."""
     print(f"tree {tree.name} {tree.title!r}")
@@ -189,6 +229,9 @@ def main() -> int:
     choice.add_argument("--layout", action="store_true", help="print the layout of the file")
     choice.add_argument("--hashes", action="store_true", help="print the range of LAr cell hashes")
     choice.add_argument("--truth", action="store_true", help="print the input of the simulation")
+    choice.add_argument(
+        "--simulation", action="store_true", help="print what the simulation added to the truth"
+    )
     parser.add_argument("file")
     arguments = parser.parse_args()
     import uproot
@@ -201,6 +244,8 @@ def main() -> int:
             hashes(tree)
         elif arguments.truth:
             truth(tree)
+        elif arguments.simulation:
+            simulation(tree)
         else:
             report(tree)
     return 0

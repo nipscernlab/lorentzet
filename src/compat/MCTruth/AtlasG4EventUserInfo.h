@@ -1,5 +1,6 @@
 // Replacement for the Athena header of the same name: the Geant4 event information through which
-// the Athena sensitive detectors reach the hit collections of the event.
+// the Athena sensitive detectors reach the hit collections of the event and the truth user actions
+// of the ISF follow the generator particle of the current track.
 #ifndef LORENTZET_COMPAT_ATLASG4EVENTUSERINFO_H
 #define LORENTZET_COMPAT_ATLASG4EVENTUSERINFO_H
 
@@ -8,6 +9,7 @@
 
 #include "G4VUserEventInformation.hh"
 #include "AtlasHepMC/GenEvent_fwd.h"
+#include "AtlasHepMC/GenParticle.h"
 #include "GaudiKernel/ThreadLocalContext.h"
 #include "HitManagement/HitCollectionMap.h"
 
@@ -30,6 +32,23 @@ class AtlasG4EventUserInfo : public G4VUserEventInformation {
     HepMC::GenEvent *GetHepMCEvent() const {
         return m_event;
     }
+    // The generator particle of the current primary and of the current track, which the truth user
+    // actions of the ISF update as the track interacts.
+    HepMC::ConstGenParticlePtr GetCurrentPrimaryGenParticle() const {
+        return m_currentPrimaryGenParticle;
+    }
+    void SetCurrentPrimaryGenParticle(HepMC::ConstGenParticlePtr particle) {
+        m_currentPrimaryGenParticle = std::move(particle);
+    }
+    HepMC::GenParticlePtr GetCurrentGenParticle() {
+        return m_currentGenParticle;
+    }
+    HepMC::ConstGenParticlePtr GetCurrentGenParticle() const {
+        return m_currentGenParticle;
+    }
+    void SetCurrentGenParticle(HepMC::GenParticlePtr particle) {
+        m_currentGenParticle = std::move(particle);
+    }
     std::shared_ptr<HitCollectionMap> GetHitCollectionMap() const {
         return m_collections;
     }
@@ -40,6 +59,8 @@ class AtlasG4EventUserInfo : public G4VUserEventInformation {
     int m_lastProcessedTrackID = 0;
     int m_lastProcessedStep = 0;
     HepMC::GenEvent *m_event = nullptr;
+    HepMC::ConstGenParticlePtr m_currentPrimaryGenParticle;
+    HepMC::GenParticlePtr m_currentGenParticle;
 };
 
 #endif

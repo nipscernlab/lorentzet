@@ -8,10 +8,12 @@
 // and with --truth it reads the truth record of a HITS file instead of the generator events. Either
 // way, --vertices prints the position of the first vertex of each event, and --particles the
 // barcode, PDG code, status and momentum of each particle of the generator, and --event-info every
-// field of the event information, one per line.
+// field of the event information, one per line. --simulation prints what the simulation added to
+// the truth record (issue #21): each vertex of the simulation, with its barcode, status and
+// position, and each particle of the simulation, with its barcode, PDG code, status and momentum.
 //
 // Usage: lorentzet-read-evnt [--round-trip] [--beam-effects] [--truth] [--vertices] [--particles]
-// [--event-info] FILE
+// [--simulation] [--event-info] FILE
 #include <cmath>
 #include <cstddef>
 #include <cstdlib>
@@ -44,6 +46,7 @@ struct Options {
     bool truth = false;
     bool vertices = false;
     bool particles = false;
+    bool simulation = false;
     bool eventInfo = false;
     std::string file;
 };
@@ -61,6 +64,8 @@ Options parse(const std::vector<std::string> &arguments) {
             options.vertices = true;
         } else if (argument == "--particles") {
             options.particles = true;
+        } else if (argument == "--simulation") {
+            options.simulation = true;
         } else if (argument == "--event-info") {
             options.eventInfo = true;
         } else if (!argument.empty() && argument.front() == '-') {
@@ -199,6 +204,30 @@ int run(const Options &options) {
                               << std::setprecision(9) << static_cast<float>(momentum.px()) << ' '
                               << static_cast<float>(momentum.py()) << ' '
                               << static_cast<float>(momentum.pz()) << std::defaultfloat << '\n';
+                }
+            }
+        }
+        if (options.simulation) {
+            for (const HepMC::GenEvent *genEvent : genEvents) {
+                for (const auto &vertex : genEvent->vertices()) {
+                    if (!HepMC::is_simulation_vertex(vertex)) {
+                        continue;
+                    }
+                    const auto &position = vertex->position();
+                    std::cout << "simulation vertex " << event << ' ' << HepMC::barcode(vertex)
+                              << ' ' << vertex->status() << ' ' << std::setprecision(9)
+                              << position.x() << ' ' << position.y() << ' ' << position.z() << ' '
+                              << position.t() << std::defaultfloat << '\n';
+                }
+                for (const auto &particle : genEvent->particles()) {
+                    if (!HepMC::is_simulation_particle(particle)) {
+                        continue;
+                    }
+                    const auto &momentum = particle->momentum();
+                    std::cout << "simulation particle " << event << ' ' << HepMC::barcode(particle)
+                              << ' ' << particle->pdg_id() << ' ' << particle->status() << ' '
+                              << std::setprecision(9) << momentum.px() << ' ' << momentum.py()
+                              << ' ' << momentum.pz() << std::defaultfloat << '\n';
                 }
             }
         }

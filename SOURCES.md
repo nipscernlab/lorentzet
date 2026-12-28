@@ -28,7 +28,7 @@ that answers an anonymous request.
 | ATLAS conditions and geometry databases, through Frontier | url | `http://atlasfrontier-ai.cern.ch:8000/atlr/Frontier` | Conditions and the geometry database `ATLASDD` (the EMEC wheel parameters), read by the scripts that produce `inputs/`; Athena 25.0.62 has no local copy of `ATLASDD` in its data path, so it reads it through Frontier. The beam spot of the reference, `/Indet/Beampos`, read by `scripts/simulate_athena.sh` |
 | LAr alignment of the reference | cvmfs | `/cvmfs/atlas-condb.cern.ch/repo/conditions/cond09/cond09_mc.000114.gen.COND/cond09_mc.000114.gen.COND._0003.pool.root` | `scripts/export_lar_alignment.sh` (`/LAR/Align`, tag `LARAlign-IOVDEP-01`, run 350000) |
 | GCC 14.2.0 | cvmfs | `/cvmfs/sft.cern.ch/lcg/releases/gcc/14.2.0-2f0a0/x86_64-el9` | The compiler, as Athena 25.0.62 sets it up |
-| LCG release of Athena 25.0.62 | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/sw/lcg/releases/LCG_109a_ATLAS_5` | CLHEP, Eigen, Boost, XercesC, ROOT, HepMC3 and HepPDT, as Athena 25.0.62 uses them |
+| LCG release of Athena 25.0.62 | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/sw/lcg/releases/LCG_109a_ATLAS_5` | CLHEP, Eigen, Boost, XercesC, ROOT, HepMC3, HepPDT and TBB, as Athena 25.0.62 uses them |
 | Clang 22.1.5 | cvmfs | `/cvmfs/sft.cern.ch/lcg/releases/clang/22.1.5-9c029/x86_64-el9` | `clang-format` and `clang-tidy` |
 | Tile attenuation lengths | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/Athena/25.0.62/InstallArea/x86_64-el9-gcc14-opt/share/TileAttenuation.dat` | The Tile calculator, through `DATAPATH` |
 | LAr EMB current and eta maps | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/atlas/offline/ReleaseData/v20/LArG4Barrel` | The EMB calculators, through `ATLASCALDATA` |

@@ -14,6 +14,8 @@ find_package(Eigen3 REQUIRED CONFIG)
 find_package(Boost REQUIRED CONFIG COMPONENTS headers)
 # HepMC3 3.3.1 numbers itself 3.03.01 in its CMake package.
 find_package(HepMC3 3.03.01 EXACT REQUIRED CONFIG)
+# TBB holds the barcodes of the legacy barcode service of the simulation truth, as in Athena.
+find_package(TBB 2022.2.0 EXACT REQUIRED CONFIG)
 # HepPDT, the particle data table of the simulation input, has no CMake package; scripts/build.sh
 # puts the one of the LCG release of Athena 25.0.62 in the prefix path.
 find_path(HEPPDT_INCLUDE_DIR HepPDT/ParticleDataTable.hh REQUIRED)
@@ -65,6 +67,10 @@ file(GLOB ATHENA_SOURCES CONFIGURE_DEPENDS
     ${ATHENA}/Simulation/ISF/ISF_Core/ISF_Event/src/*.cxx
     ${ATHENA}/Simulation/ISF/ISF_Core/ISF_Services/src/*.cxx
     ${ATHENA}/Simulation/ISF/ISF_HepMC/ISF_HepMC_Tools/src/*.cxx
+    ${ATHENA}/Simulation/ISF/ISF_Geant4/ISF_Geant4Event/src/*.cxx
+    ${ATHENA}/Simulation/ISF/ISF_Geant4/ISF_Geant4Tools/src/*.cxx
+    ${ATHENA}/Simulation/Barcode/BarcodeServices/src/*.cxx
+    ${ATHENA}/Simulation/G4Sim/SimHelpers/src/*.cxx
     ${ATHENA}/Simulation/G4Sim/MCTruth/src/*.cxx
     ${ATHENA}/AtlasGeometryCommon/SubDetectorEnvelopes/src/*.cxx
     ${ATHENA}/Simulation/G4Extensions/ExtraParticles/src/*.cxx
@@ -130,6 +136,11 @@ target_include_directories(lorentzet_athena PUBLIC
     ${ATHENA}/Simulation/ISF/ISF_Core/ISF_Services/src
     ${ATHENA}/Simulation/ISF/ISF_HepMC/ISF_HepMC_Interfaces
     ${ATHENA}/Simulation/ISF/ISF_HepMC/ISF_HepMC_Tools/src
+    ${ATHENA}/Simulation/ISF/ISF_Geant4/ISF_Geant4Event
+    ${ATHENA}/Simulation/ISF/ISF_Geant4/ISF_Geant4Tools/src
+    ${ATHENA}/Simulation/Barcode/BarcodeInterfaces
+    ${ATHENA}/Simulation/Barcode/BarcodeServices/src
+    ${ATHENA}/Simulation/G4Sim/SimHelpers
     ${ATHENA}/Simulation/G4Sim/MCTruth
     ${ATHENA}/AtlasGeometryCommon/SubDetectorEnvelopes
     ${ATHENA}/AtlasGeometryCommon/SubDetectorEnvelopes/src
@@ -160,6 +171,7 @@ target_link_libraries(lorentzet_athena PUBLIC
     ${ATHENA_EXTERNALS}/lib/libdSFMT-sse2.a
     ${HEPPDT_LIBRARY}
     ${HEPPID_LIBRARY}
+    TBB::tbb
     lorentzet_root)
 target_include_directories(lorentzet_athena SYSTEM PUBLIC
     ${Geant4_INCLUDE_DIRS}
@@ -186,6 +198,7 @@ add_library(lorentzet_simulation STATIC
     src/lorentzet/simulation/FastSimulation.cxx
     src/lorentzet/simulation/LArHitsCollector.cxx
     src/lorentzet/simulation/MagneticField.cxx
+    src/lorentzet/simulation/SimulationTruth.cxx
     src/lorentzet/simulation/TileHitsCollector.cxx)
 target_link_libraries(lorentzet_simulation PUBLIC lorentzet_athena lorentzet_geometry)
 

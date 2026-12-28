@@ -55,6 +55,41 @@ else
     fail "the input recorded by lorentzet differs from that of Athena (diff above)"
 fi
 
+# Both simulations add the interactions of the MC15aPlus truth strategy to the truth record (issue
+# #21), numbered as the legacy barcode service of the reference numbers them: in each event the
+# particles of the simulation from 200001 and its vertices from -200001, one after the other. The
+# particles of an interaction that the parent survives take its barcode plus 1000000 and are not
+# counted. Which interactions are recorded depends on the random numbers of Geant4, so the two files
+# are not compared line by line.
+scripts/run.sh build/lorentzet-read-evnt --truth --simulation build/test_evnt_athena.root \
+    2>build/test_evnt_athena.simulation.err | grep '^simulation ' >build/test_evnt_athena.simulation
+scripts/run_python.sh python scripts/read_hits.py --simulation build/test_evnt.root \
+    2>build/test_evnt.simulation.err >build/test_evnt.simulation
+numbered() {
+    awk -v events="${events}" '
+        $2 == "vertex" { vertices[$3]++; if ($4 != -200000 - vertices[$3]) bad = 1 }
+        $2 == "particle" && $4 < 1000000 {
+            particles[$3]++
+            if ($4 != 200000 + particles[$3]) bad = 1
+        }
+        END {
+            for (event = 0; event < events; event++) {
+                if (vertices[event] == 0 || particles[event] == 0) bad = 1
+            }
+            exit bad
+        }' "$1"
+}
+if numbered build/test_evnt_athena.simulation && numbered build/test_evnt.simulation; then
+    echo "ok: lorentzet adds the simulation to the truth record, numbered as Athena does:"
+    echo "    $(grep -c '^simulation vertex ' build/test_evnt.simulation) vertices and" \
+        "$(grep -c '^simulation particle ' build/test_evnt.simulation) particles" \
+        "(Athena $(grep -c '^simulation vertex ' build/test_evnt_athena.simulation) and" \
+        "$(grep -c '^simulation particle ' build/test_evnt_athena.simulation))"
+else
+    fail "the simulation part of the truth record is missing or misnumbered" \
+        "(build/test_evnt.simulation, build/test_evnt_athena.simulation)"
+fi
+
 # The classes of the hits and of the truth record have the version and the checksum that they have
 # in the Athena file.
 for file in test_evnt_athena test_evnt; do
