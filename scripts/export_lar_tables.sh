@@ -326,8 +326,8 @@ status=$?
 set -e
 rm -f "${inputs}/export_lar_tables.py" "${inputs}/export_lar_tables.hxx" \
     "${inputs}/hostnamelookup.tmp"
-if [[ ${status} -ne 0 || ! -s "${inputs}/lar_cells.txt" ||
-    ! -s "${inputs}/lar_geometry.txt" ]]; then
+if [[ ${status} -ne 0 || ! -s "${inputs}/lar_cells.txt"
+    || ! -s "${inputs}/lar_geometry.txt" ]]; then
     echo "The export failed (status ${status}); see inputs/export_lar_tables.log" >&2
     exit 1
 fi
