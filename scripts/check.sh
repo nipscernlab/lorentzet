@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Runs locally what CI runs, in the same order (AGENTS.md, "The one command").
-# Each tool is pinned to the version CI uses.
+# The formatters and linters are those of the code style workflow of the organisation
+# (nipscernlab/.github, code-style.yml), in the versions it pins; a tool on the path in another
+# version stops the check.
 set -euo pipefail
 
 top=$(git rev-parse --show-toplevel)
@@ -13,15 +15,31 @@ require() {
     fi
 }
 
+# pinned TOOL VERSION: TOOL is on the path and reports VERSION.
+pinned() {
+    require "${1}"
+    local reported
+    reported=$("${1}" --version 2>&1) || true
+    if [[ "${reported}" != *"${2}"* ]]; then
+        echo "check.sh: ${1} ${2} is needed, the one on the path is not; see AGENTS.md" >&2
+        exit 1
+    fi
+}
+
 echo "== Markdown"
-npx --yes markdownlint-cli2@0.18.1
+npx --yes markdownlint-cli2@0.24.2
+
+echo "== JSON"
+json_files=$(git ls-files '*.json' '*.jsonc')
+# shellcheck disable=SC2086 # the list is split on purpose, one file per word
+npx --yes prettier@3.10.3 --check ${json_files}
 
 echo "== Spelling"
 npx --yes cspell@9.2.0 lint --no-progress "**/*.md"
 
 echo "== Shell"
-require shellcheck
-require shfmt
+pinned shellcheck 0.12.0
+pinned shfmt 3.15.0
 shell_files=$(git ls-files '*.sh')
 # shellcheck disable=SC2086 # the list is split on purpose, one file per word
 shellcheck ${shell_files}
@@ -40,23 +58,25 @@ git diff --exit-code -- third_party/athena
 echo "== C++ build"
 scripts/build.sh
 
-clang=/cvmfs/sft.cern.ch/lcg/releases/clang/22.1.5-9c029/x86_64-el9/bin
-cxx_files=$(git ls-files 'src/*.cxx' 'src/*.h')
-cxx_sources=$(git ls-files 'src/*.cxx')
 echo "== C++ format"
+# clang-format skips what .clang-format-ignore lists, the Athena code.
+pinned clang-format 23.1.8
+cxx_files=$(git ls-files '*.cxx' '*.h' '*.cc' '*.hh' '*.icc')
 # shellcheck disable=SC2086 # one file per word
-scripts/run.sh "${clang}/clang-format" --dry-run --Werror ${cxx_files}
+clang-format --dry-run --Werror ${cxx_files}
+
+# clang-tidy needs the build, so it is not in the workflow of the organisation; it is the one of
+# the LCG releases on CVMFS, run in the container of the build.
+clang=/cvmfs/sft.cern.ch/lcg/releases/clang/22.1.5-9c029/x86_64-el9/bin
+cxx_sources=$(git ls-files 'src/*.cxx')
 echo "== C++ lint"
 # shellcheck disable=SC2086
 scripts/run.sh "${clang}/clang-tidy" -p build --quiet ${cxx_sources}
 
 echo "== Python"
-# Ruff of the public LCG view on CVMFS (scripts/run_python.sh), with ruff.toml.
-python_files=$(git ls-files '*.py')
-# shellcheck disable=SC2086 # one file per word
-scripts/run_python.sh ruff format --check ${python_files}
-# shellcheck disable=SC2086
-scripts/run_python.sh ruff check ${python_files}
+pinned ruff 0.17.7
+ruff format --check
+ruff check
 
 echo "== Geometry"
 # Inputs that are missing are produced from CVMFS and the public conditions, as in CI, where they

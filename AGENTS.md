@@ -20,8 +20,10 @@ scripts/check.sh
 ```
 
 It runs what CI runs, in the same order. It is green before every push. It needs `apptainer`, CVMFS
-with the repositories `atlas.cern.ch`, `atlas-condb.cern.ch` and `sft.cern.ch`, Node.js, ShellCheck
-and shfmt. Python and Ruff come from the LCG view on `sft.cern.ch` (`scripts/run_python.sh`).
+with the repositories `atlas.cern.ch`, `atlas-condb.cern.ch` and `sft.cern.ch`, Node.js and, on the
+path, the style tools in the versions that the code style workflow of the organisation pins:
+ShellCheck 0.12.0, shfmt 3.15.0, clang-format 23.1.8 and Ruff 0.17.7. It stops if one of them is
+another version.
 
 ## Where the truth lives
 
