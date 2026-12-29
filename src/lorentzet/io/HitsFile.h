@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // The hits file of lorentzet (issue #7): the LAr and Tile hits of each event in the persistent
 // classes of the ATLAS HITS files (LArHitContainer_p2, TileHitVector_p1), filled by the Athena
 // converters, in the tree CollectionTree, one entry per event, with one branch per collection named

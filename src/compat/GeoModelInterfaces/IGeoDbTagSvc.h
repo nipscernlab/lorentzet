@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Athena header of the same name: the service that names the geometry
 // database. The reference reads the LAr tables from the database (no SQLite geometry reader), and
 // lorentzet serves the rows it exported from it (RDBAccessSvc/IRDBAccessSvc.h).

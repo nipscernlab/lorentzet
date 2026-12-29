@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Athena header of the same name. In Athena a DataPool hands out objects from
 // an arena that lives across events. The generator converter of lorentzet runs in the mode in which
 // it allocates its objects with new (McEventCollectionCnv_p6::setPileup), so the pool here only has

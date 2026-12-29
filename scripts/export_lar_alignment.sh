@@ -15,7 +15,8 @@
 # Writes inputs/lar_alignment.txt.
 set -euo pipefail
 
-readonly payload=/cvmfs/atlas-condb.cern.ch/repo/conditions/cond09/cond09_mc.000114.gen.COND/cond09_mc.000114.gen.COND._0003.pool.root
+readonly dataset=/cvmfs/atlas-condb.cern.ch/repo/conditions/cond09/cond09_mc.000114.gen.COND
+readonly payload=${dataset}/cond09_mc.000114.gen.COND._0003.pool.root
 
 # shellcheck source=scripts/lib/reference.sh
 source "${BASH_SOURCE[0]%/*}/lib/reference.sh"

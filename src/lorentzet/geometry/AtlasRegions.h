@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // The physics regions, production cuts and voxel densities of the reference simulation.
 //
 // G4AtlasDetectorConstruction of Athena 25.0.62 creates, after the world, the regions of

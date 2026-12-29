@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // The input of the simulation from an EVNT file (issue #8), as the ISF kernel of Athena 25.0.62
 // prepares it in the job of tag s4676 (SimKernelMT, simulator FullG4MT_QS, UseShadowEvent):
 //

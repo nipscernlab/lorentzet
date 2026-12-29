@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+
 #include "lorentzet/simulation/SimulationTruth.h"
 
 #include <functional>

@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Athena header of the same name: the beam spot that the vertex positioner of
 // the simulation reads from the conditions. lorentzet sets it once, from the beam spot of the
 // reference (docs/reproduce.md), with lorentzet::athena::setBeamSpot. The Athena header brings the

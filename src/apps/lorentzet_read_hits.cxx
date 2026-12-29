@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // lorentzet-read-hits: reads a hits file of lorentzet-simulate back with the Athena converters and
 // reports the hits of each event in the lines that lorentzet-simulate prints.
 //

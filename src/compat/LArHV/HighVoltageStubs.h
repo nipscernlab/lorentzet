@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // The LAr high voltage managers, as far as the LAr calculators name them. The reference runs with
 // the high voltage of the conditions database off in all four calculators (EMBHVEnable,
 // EMECHVEnable, HECHVEnable and FCALHVEnable are false), so those code paths never run and

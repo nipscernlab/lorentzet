@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // The EVNT files of the ATLAS event generation (issue #8): the generator events, which the Athena
 // converters turn into HepMC3 events, and the event information, read without Athena. The EVNT
 // files of AthGeneration 21.6 hold McEventCollection_p5 and EventInfo_p4; the HITS files of Athena

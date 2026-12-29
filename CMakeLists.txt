@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(lorentzet LANGUAGES CXX)
+project(lorentzet VERSION 0.1.0 LANGUAGES CXX)
 
 # The compiler, Geant4, GeoModel, CLHEP, Eigen and ROOT are those of Athena 25.0.62 on CVMFS;
 # scripts/build.sh sets them up inside the AlmaLinux 9 container of ATLAS (SOURCES.md).
@@ -37,8 +37,8 @@ add_library(lorentzet_root INTERFACE)
 target_include_directories(lorentzet_root SYSTEM INTERFACE ${ROOT_INCLUDE_DIR})
 target_link_libraries(lorentzet_root INTERFACE
     ${ROOT_LIBRARY_DIR}/libMatrix.so ${ROOT_LIBRARY_DIR}/libMathCore.so
-    ${ROOT_LIBRARY_DIR}/libTree.so ${ROOT_LIBRARY_DIR}/libTreePlayer.so ${ROOT_LIBRARY_DIR}/libRIO.so
-    ${ROOT_LIBRARY_DIR}/libCore.so)
+    ${ROOT_LIBRARY_DIR}/libTree.so ${ROOT_LIBRARY_DIR}/libTreePlayer.so
+    ${ROOT_LIBRARY_DIR}/libRIO.so ${ROOT_LIBRARY_DIR}/libCore.so)
 
 # Athena code, as scripts/import_athena.sh copies and patches it (third_party/athena, NOTICE).
 # PORTABLE_LAR_SHAPE is the switch Athena provides to build its LAr shapes without Gaudi.
@@ -204,8 +204,9 @@ target_link_libraries(lorentzet_simulation PUBLIC lorentzet_athena lorentzet_geo
 
 # The ROOT dictionary of the persistent classes of the hits file and of the generator events of the
 # EVNT files, made by genreflex from the Athena headers, as Athena makes it (issues #7 and #8). With
-# HEPMC3, GenEvent_p6 has the members of the HepMC3 attributes, as in the files of Athena 25.0.62. The library, its rootmap and the pcm file next to it let
-# ROOT read the hits files with these classes.
+# HEPMC3, GenEvent_p6 has the members of the HepMC3 attributes, as in the files of Athena 25.0.62.
+# The library, its rootmap and the pcm file next to it let ROOT read the hits files with these
+# classes.
 set(HITS_DICT ${CMAKE_CURRENT_BINARY_DIR}/lorentzet_hits_dict.cxx)
 add_custom_command(OUTPUT ${HITS_DICT}
     COMMAND ${ROOT_BINARY_DIR}/genreflex
@@ -237,8 +238,8 @@ target_link_libraries(lorentzet_input PUBLIC lorentzet_athena lorentzet_io)
 target_link_libraries(lorentzet_io PUBLIC lorentzet_athena lorentzet_hits_dict)
 
 add_executable(lorentzet-simulate src/apps/lorentzet_simulate.cxx)
-target_link_libraries(lorentzet-simulate PRIVATE lorentzet_geometry lorentzet_simulation lorentzet_input
-    lorentzet_io)
+target_link_libraries(lorentzet-simulate PRIVATE lorentzet_geometry lorentzet_simulation
+    lorentzet_input lorentzet_io)
 
 add_executable(lorentzet-read-hits src/apps/lorentzet_read_hits.cxx)
 target_link_libraries(lorentzet-read-hits PRIVATE lorentzet_io)

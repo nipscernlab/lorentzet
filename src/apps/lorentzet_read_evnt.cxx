@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // lorentzet-read-evnt: reads an EVNT file of the ATLAS event generation with the Athena converter
 // of the generator events and prints, for each event, the event information and the content of the
 // generator events. With --round-trip it also writes each event back to the persistent class with

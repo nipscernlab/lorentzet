@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // lorentzet-geometry: builds the Geant4 geometry of the reference simulation and reports on it.
 //
 // Usage: lorentzet-geometry [--inputs DIR] [--tree DEPTH] [--overlaps PREFIX] [--points N]

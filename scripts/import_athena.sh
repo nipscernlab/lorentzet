@@ -356,7 +356,7 @@ files=(
     Simulation/G4Atlas/G4AtlasInterfaces/G4AtlasInterfaces/IFieldManagerTool.h
     Simulation/G4Atlas/G4AtlasInterfaces/G4AtlasInterfaces/IG4FieldSvc.h
     Simulation/G4Atlas/G4AtlasInterfaces/G4AtlasInterfaces/IMagFieldSvc.h
-    # The particles of the PDG table that Geant4 does not know, added for the quasi-stable particles.
+    # The PDG particles that Geant4 does not know, added for the quasi-stable particles.
     Simulation/G4Atlas/G4AtlasInterfaces/G4AtlasInterfaces/IPhysicsConstructor.h
     Simulation/G4Atlas/G4AtlasInterfaces/G4AtlasInterfaces/IPhysicsOptionTool.h
     Simulation/G4Extensions/ExtraParticles/src/CustomParticle.cxx

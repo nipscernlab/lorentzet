@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Athena header of the same name: the detector store, from which the
 // calculators retrieve their identifier helpers, detector managers and maps. It returns the object
 // that lorentzet declared for that type and key (lorentzet::athena::declareService, with an empty

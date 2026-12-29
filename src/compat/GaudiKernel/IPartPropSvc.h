@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Gaudi header of the same name, with the service of PartPropSvc in Gaudi: the
 // HepPDT particle data table read from PDGTABLE.MeV, the table that the simulation of the
 // reference reads from the share directory of AthenaExternals, found through DATAPATH. A service

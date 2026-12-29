@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Athena header of the same name: the base of the Athena tools, which outside
 // Athena are plain objects made by lorentzet, with their properties configured as for the services
 // (AthenaBaseComps/AthService.h). The name is the full name of the tool in the Athena job, which

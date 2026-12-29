@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // The beam effects that the simulation of the reference applies to the generator events before
 // Geant4, as BeamEffectsAlg of Athena 25.0.62 does in the job of tag s4676: a signal process vertex
 // where the event has none, then the tools GenEventValidityChecker and GenEventVertexPositioner,

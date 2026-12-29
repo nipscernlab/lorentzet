@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Athena header of the same name: the tag and node of a subsystem in the
 // geometry database. lorentzet knows only those of the LAr, as scripts/export_lar_tables.sh
 // recorded them from the reference.

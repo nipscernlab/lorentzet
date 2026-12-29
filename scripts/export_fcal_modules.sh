@@ -45,7 +45,8 @@ EXPORT_FCAL_MODULES = """
 void exportFcalModules(const FCALDetectorManager *manager, const char *path) {
   std::ofstream table(path);
   table << "# FCAL modules of the reference simulation (tag s4676, run 350000), from\\\\n"
-        << "# FCALDetectorManager of Athena ${release}, written by scripts/export_fcal_modules.sh\\\\n"
+        << "# FCALDetectorManager of Athena ${release}, written by "
+        << "scripts/export_fcal_modules.sh\\\\n"
         << "# module, endcap (0 at negative z, 1 at positive z), then the 3x4 absolute\\\\n"
         << "# transform row by row: xx xy xz dx yx yy yz dy zx zy zz dz, then the inner\\\\n"
         << "# and outer radius and the half length of the tube of the module; lengths in mm\\\\n";

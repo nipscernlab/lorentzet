@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Athena header of the same name: the base classes of the converters between
 // the transient hits and their persistent classes. In Athena they come from TPTools
 // (TPTools/TPConverter.h), with the machinery that POOL needs to find a converter for each class;

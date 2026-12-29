@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // The Tile hits of the reference simulation, collected as TileGeoG4SDTool of Athena 25.0.62 does.
 //
 // The tool attaches TileGeoG4SD to the Tile::Scintillator volumes with the TileGeoG4SDCalc

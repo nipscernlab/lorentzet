@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // The LAr alignment of the reference simulation, applied to the GeoModel tree.
 //
 // Athena records each alignable transform of the LAr under a key (EMB_POS, LARCRYO_B, ...) when it

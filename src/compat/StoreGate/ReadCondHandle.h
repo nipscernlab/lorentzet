@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Athena header of the same name. A conditions handle of Athena reads the
 // conditions object of the current event from the conditions store; lorentzet has one value per
 // job for each conditions type, which SG::CondData<T>::get returns.

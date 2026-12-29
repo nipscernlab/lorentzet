@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Athena header of the same name: the HEC longitudinal blocks that HECGeometry
 // reads from HECDetectorManager, as scripts/export_lar_tables.sh exported them from the reference
 // (lorentzet/athena/LArTables.h). The detector regions and cells serve only the high voltage of the

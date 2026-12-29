@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Athena header of the same name: the LAr detector parameters, which Athena
 // fills from the geometry database (LArGeo::RAL) and the EMB calculators read. lorentzet serves
 // the values that scripts/export_lar_tables.sh read from that instance in the reference.

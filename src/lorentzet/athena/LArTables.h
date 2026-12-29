@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // The LAr tables of the reference (issue #6), as scripts/export_lar_tables.sh writes them: the cell
 // identifiers of LArEM_ID, LArHEC_ID and LArFCAL_ID (lar_cells.txt), and the LAr detector
 // parameters, the HEC longitudinal blocks, the FCAL tube map and the rows of the geometry database
