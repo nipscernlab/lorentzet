@@ -5,14 +5,8 @@
 # Usage: scripts/test_lar.sh
 set -euo pipefail
 
-top=$(git rev-parse --show-toplevel)
-cd "${top}"
-
-status=0
-fail() {
-    echo "FAILED: $*" >&2
-    status=1
-}
+# shellcheck source=scripts/lib/test.sh
+source "${BASH_SOURCE[0]%/*}/lib/test.sh"
 
 # One run per calorimeter: 50 GeV electrons in the EMB, the EMEC and the FCAL, 50 GeV pions in the
 # HEC, four events each.

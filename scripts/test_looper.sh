@@ -5,14 +5,8 @@
 # Usage: scripts/test_looper.sh
 set -euo pipefail
 
-top=$(git rev-parse --show-toplevel)
-cd "${top}"
-
-status=0
-fail() {
-    echo "FAILED: $*" >&2
-    status=1
-}
+# shellcheck source=scripts/lib/test.sh
+source "${BASH_SOURCE[0]%/*}/lib/test.sh"
 
 # With the step limit of the reference no track of a test event reaches it, so the test lowers it
 # to 300: in the first event of a 50 GeV pion with seed 1 a track of the shower goes on for more

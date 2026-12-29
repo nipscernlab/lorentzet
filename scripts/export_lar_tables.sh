@@ -17,14 +17,10 @@
 # Writes inputs/lar_cells.txt and inputs/lar_geometry.txt.
 set -euo pipefail
 
-readonly release=25.0.62
-readonly geometry=ATLAS-P2-RUN4-05-00-00
-readonly conditions=OFLCOND-MC21-SDR-RUN4-05
-readonly image=/cvmfs/atlas.cern.ch/repo/containers/fs/singularity/x86_64-almalinux9
-
-top=$(git rev-parse --show-toplevel)
+# shellcheck source=scripts/lib/reference.sh
+source "${BASH_SOURCE[0]%/*}/lib/reference.sh"
 inputs="${top}/inputs"
-mkdir -p "${inputs}/home"
+mkdir -p "${inputs}"
 
 # The C++ part reads the Athena objects and writes the tables, with every number in a form that
 # reads back to the same bits (17 digits for double, 9 for float).
@@ -285,7 +281,7 @@ flags.Exec.MaxEvents = 0
 flags.Concurrency.NumThreads = 0
 flags.Input.Files = []
 flags.Input.ProjectName = "mc21_14TeV"
-flags.Input.RunNumbers = [350000]
+flags.Input.RunNumbers = [${run}]
 flags.Input.TimeStamps = [1]
 flags.Input.TypedCollections = []
 flags.Input.isMC = True
@@ -323,23 +319,12 @@ cfg.merge(algorithms)
 sys.exit(cfg.run().isFailure())
 PYTHON
 
-# The status of this script is the status of the export, its last command.
-cat >"${inputs}/export_lar_tables_inside.sh" <<INSIDE
-unset KRB5CCNAME X509_USER_PROXY
-export HOME=/w/inputs/home
-cd /w/inputs
-export ATLAS_LOCAL_ROOT_BASE=/cvmfs/atlas.cern.ch/repo/ATLASLocalRootBase
-source "\${ATLAS_LOCAL_ROOT_BASE}/user/atlasLocalSetup.sh" -q
-asetup Athena,${release} >asetup.log 2>&1
-python export_lar_tables.py >export_lar_tables.log 2>&1
-INSIDE
-
 rm -f "${inputs}/lar_cells.txt" "${inputs}/lar_geometry.txt"
-status=0
-apptainer exec --cleanenv --contain --no-home -B /cvmfs -B "${top}:/w" "${image}" \
-    bash /w/inputs/export_lar_tables_inside.sh || status=$?
-rm -rf "${inputs:?}/home" "${inputs}/export_lar_tables_inside.sh" "${inputs}/export_lar_tables.py" \
-    "${inputs}/export_lar_tables.hxx" "${inputs}/asetup.log" "${inputs}/.asetup.save" \
+set +e
+in_athena inputs python export_lar_tables.py >"${inputs}/export_lar_tables.log" 2>&1
+status=$?
+set -e
+rm -f "${inputs}/export_lar_tables.py" "${inputs}/export_lar_tables.hxx" \
     "${inputs}/hostnamelookup.tmp"
 if [[ ${status} -ne 0 || ! -s "${inputs}/lar_cells.txt" ||
     ! -s "${inputs}/lar_geometry.txt" ]]; then

@@ -18,16 +18,12 @@
 # and the fallback r and z values of each region, in mm).
 set -euo pipefail
 
-readonly release=25.0.62
-readonly geometry=ATLAS-P2-RUN4-05-00-00
-readonly conditions=OFLCOND-MC21-SDR-RUN4-05
-readonly image=/cvmfs/atlas.cern.ch/repo/containers/fs/singularity/x86_64-almalinux9
-
-top=$(git rev-parse --show-toplevel)
+# shellcheck source=scripts/lib/reference.sh
+source "${BASH_SOURCE[0]%/*}/lib/reference.sh"
 inputs="${top}/inputs"
 work="${inputs}/export_simulation_input"
 rm -rf "${work}"
-mkdir -p "${work}" "${inputs}/home"
+mkdir -p "${work}"
 
 cat >"${work}/export.py" <<PYTHON
 from AthenaConfiguration.AllConfigFlags import initConfigFlags
@@ -49,7 +45,7 @@ with open("extra_particles.txt", "w") as out:
 flags = initConfigFlags()
 flags.Input.Files = []
 flags.Input.isMC = True
-flags.Input.RunNumbers = [350000]
+flags.Input.RunNumbers = [${run}]
 flags.Common.ProductionStep = ProductionStep.Simulation
 flags.GeoModel.AtlasVersion = "${geometry}"
 flags.IOVDb.GlobalTag = "${conditions}"
@@ -66,21 +62,10 @@ with open("envelopes.txt", "w") as out:
         out.write(f"{region} {getattr(service, node)}\n  r {rs}\n  z {zs}\n")
 PYTHON
 
-# The script in single quotes is expanded inside the container, not here.
-# shellcheck disable=SC2016
-apptainer exec --cleanenv --contain --no-home -B /cvmfs -B "${top}:/w" "${image}" \
-    bash -c '
-        unset KRB5CCNAME X509_USER_PROXY
-        export HOME=/w/inputs/home
-        cd /w/inputs/export_simulation_input
-        export ATLAS_LOCAL_ROOT_BASE=/cvmfs/atlas.cern.ch/repo/ATLASLocalRootBase
-        source "${ATLAS_LOCAL_ROOT_BASE}/user/atlasLocalSetup.sh" -q
-        asetup Athena,'"${release}"' >asetup.log 2>&1
-        python export.py >export.log 2>&1
-    '
+in_athena inputs/export_simulation_input python export.py >"${work}/export.log" 2>&1
 
 for file in extra_particles.txt G4particle_acceptlist_ExtraParticles.txt envelopes.txt; do
     mv "${work}/${file}" "${inputs}/${file}"
 done
 rm -rf "${work}"
-echo "wrote inputs/extra_particles.txt, G4particle_acceptlist_ExtraParticles.txt and envelopes.txt"
+echo "Wrote inputs/extra_particles.txt, G4particle_acceptlist_ExtraParticles.txt and envelopes.txt"

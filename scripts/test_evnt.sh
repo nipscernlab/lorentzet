@@ -11,14 +11,8 @@ set -euo pipefail
 readonly evnt=inputs/epos900311_3.EVNT.root
 readonly events=3
 
-top=$(git rev-parse --show-toplevel)
-cd "${top}"
-
-status=0
-fail() {
-    echo "FAILED: $*" >&2
-    status=1
-}
+# shellcheck source=scripts/lib/test.sh
+source "${BASH_SOURCE[0]%/*}/lib/test.sh"
 
 # The Athena converter reads the generator events of the EVNT file and writes them back unchanged.
 if scripts/run.sh build/lorentzet-read-evnt --round-trip "${evnt}" >build/test_evnt_round_trip.log \

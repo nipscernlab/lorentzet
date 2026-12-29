@@ -13,16 +13,11 @@
 # Writes tests/reference/fcal_modules.txt, which scripts/test_geometry.sh reads.
 set -euo pipefail
 
-readonly release=25.0.62
-readonly geometry=ATLAS-P2-RUN4-05-00-00
-readonly conditions=OFLCOND-MC21-SDR-RUN4-05
-readonly run=350000
-readonly image=/cvmfs/atlas.cern.ch/repo/containers/fs/singularity/x86_64-almalinux9
-
-top=$(git rev-parse --show-toplevel)
+# shellcheck source=scripts/lib/reference.sh
+source "${BASH_SOURCE[0]%/*}/lib/reference.sh"
 inputs="${top}/inputs"
 reference="${top}/tests/reference/fcal_modules.txt"
-mkdir -p "${inputs}/home"
+mkdir -p "${inputs}"
 
 # The algorithm reads the detector manager when the job finalises, once the conditions
 # time is set and the LAr alignment applied (scripts/dump_geometry.sh).
@@ -118,24 +113,13 @@ cfg.addEventAlgo(ExportFcalModules("ExportFcalModules"))
 sys.exit(cfg.run().isFailure())
 PYTHON
 
-# The status of this script is the status of the export, its last command.
-cat >"${inputs}/export_fcal_modules_inside.sh" <<INSIDE
-unset KRB5CCNAME X509_USER_PROXY
-export HOME=/w/inputs/home
-cd /w/inputs
-export ATLAS_LOCAL_ROOT_BASE=/cvmfs/atlas.cern.ch/repo/ATLASLocalRootBase
-source "\${ATLAS_LOCAL_ROOT_BASE}/user/atlasLocalSetup.sh" -q
-asetup Athena,${release} >asetup.log 2>&1
-python export_fcal_modules.py >export_fcal_modules.log 2>&1
-INSIDE
-
 rm -f "${inputs}/fcal_modules.txt"
-status=0
-apptainer exec --cleanenv --contain --no-home -B /cvmfs -B "${top}:/w" "${image}" \
-    bash /w/inputs/export_fcal_modules_inside.sh || status=$?
-rm -rf "${inputs:?}/home" "${inputs}/export_fcal_modules_inside.sh" \
-    "${inputs}/export_fcal_modules.py" "${inputs}/asetup.log" "${inputs}/.asetup.save" \
-    "${inputs}/hostnamelookup.tmp" "${inputs}/InDetIdDict.xml"
+set +e
+in_athena inputs python export_fcal_modules.py >"${inputs}/export_fcal_modules.log" 2>&1
+status=$?
+set -e
+rm -f "${inputs}/export_fcal_modules.py" "${inputs}/hostnamelookup.tmp" \
+    "${inputs}/InDetIdDict.xml"
 if [[ ${status} -ne 0 || ! -s "${inputs}/fcal_modules.txt" ]]; then
     echo "The export failed (status ${status}); see inputs/export_fcal_modules.log" >&2
     exit 1
