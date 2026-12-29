@@ -24,6 +24,9 @@ the reference does, up to the Geant4 primaries, and records the event informatio
 particles as Athena does, with the physics options, the default production cut, the neutron time
 cut, the electromagnetic Geant4 commands, the stacking action, the magnetic field and the fast
 simulation of the reference.
+On 1000 events of each of the two samples that the Run 4 pile-up mixes, its hits agree with those of
+Athena under the acceptance rule of [`docs/reproduce.md`](docs/reproduce.md) (D45, D58). The
+summaries and figures of the two comparisons are in [`docs/validation`](docs/validation/).
 Work is planned and tracked in the
 [issues](https://github.com/nipscernlab/lorentzet/issues).
 
@@ -35,7 +38,7 @@ geometry is not stored in this repository. It is read from the public geometry d
 
 ## Inputs
 
-Seven scripts produce the inputs of the simulation in `inputs/`, which git ignores. They run
+Eight scripts produce the inputs of the simulation in `inputs/`, which git ignores. They run
 Athena 25.0.62 from CVMFS inside the AlmaLinux 9 container of ATLAS, or AthGeneration 21.6.65 inside
 the CentOS 7 one for the event generation, with `apptainer`, and need no CERN account.
 
@@ -46,6 +49,7 @@ scripts/export_emec_data.sh     # the parameters of the EMEC wheels
 scripts/export_tile_lookup.sh   # the Tile lookup and the Tile PMT identifiers
 scripts/export_lar_tables.sh    # the LAr cell identifiers and the LAr data of the calculators
 scripts/export_simulation_input.sh # the extra particles and the envelopes of the input filters
+scripts/export_cell_positions.sh # the positions of the calorimeter cells, for the validation
 scripts/generate_evnt.sh 3 3    # an EVNT file of 3 minimum bias events of EPOS LHC, seed 3
 ```
 
@@ -176,8 +180,8 @@ reads with the converters of Athena 25.0.62, as the reference does.
 The hits file then also holds, in each entry, the truth record of the event in the branch
 `McEventCollection_p6_TruthEvent`, the class and the name of the ATLAS HITS files, and the event
 information in plain branches named `EventInfo_<field>` after the members of `xAOD::EventInfo`. The
-truth record holds the particles of the generator; the particles that the simulation adds to it in
-Athena are still to come ([issue #21](https://github.com/nipscernlab/lorentzet/issues/21)).
+truth record holds the particles of the generator and those that the simulation adds to it, as in
+Athena.
 `scripts/test_evnt.sh` simulates the same events with Athena and checks that the event information,
 the vertex of each event and every particle of the generator are the same, line by line.
 

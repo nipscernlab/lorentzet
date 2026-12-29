@@ -40,7 +40,7 @@ diff -ruN a/TileCalorimeter/TileG4/TileGeoG4SD/src/TileGeoG4LookupBuilder.cc b/T
 -TileGeoG4LookupBuilder::TileGeoG4LookupBuilder(StoreGateSvc* pDetStore, const int verboseLevel)
 -  : m_tileID(0),
 -    m_dbManager(0),
-+TileGeoG4LookupBuilder::TileGeoG4LookupBuilder(StoreGateSvc* /*pDetStore*/, const int verboseLevel)
++TileGeoG4LookupBuilder::TileGeoG4LookupBuilder(StoreGateSvc* /*pDetStore*/, const int verboseLevel)  // lorentzet: the detector store is not used.
 +  : m_theManager(nullptr),
 +    m_tileID(nullptr),
 +    m_dbManager(nullptr),

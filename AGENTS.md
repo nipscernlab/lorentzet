@@ -87,7 +87,7 @@ If any of these fails, the agent does not merge and says why.
 3. Code taken from Athena lives in `third_party/athena`, copied from the reference release by
    `scripts/import_athena.sh`, which lists every file. It keeps its copyright notice and is not
    edited by hand: a change is a patch in `third_party/athena/patches`, applied by the script, with
-   every changed line marked `lorentzet:` and the patch described in [`NOTICE`](NOTICE). CI checks
+   each change marked `lorentzet:` and the patch described in [`NOTICE`](NOTICE). CI checks
    that the directory is exactly what the script produces. The directory is third-party code, so it
    is excluded from the formatter and the linter.
 4. When Athena settles a choice, follow Athena and say so in the commit body, with the file and
