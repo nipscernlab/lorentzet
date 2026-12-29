@@ -103,6 +103,9 @@
     "pseudorapidity",
     "secondaries",
     "Brem",
-    "acmd"
+    "acmd",
+    "pythia",
+    "minbias",
+    "highjetphotonlepton"
   ]
 }
