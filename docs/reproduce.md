@@ -39,6 +39,18 @@ scripts/run.sh python scripts/validate.py build/validation/athena.HITS.root \
     build/validation/lorentzet.HITS.root          # build/validation/result/
 ```
 
+The same validation on the high-pT sample (D58) changes the input only:
+
+```bash
+scripts/generate_evnt.sh 1000 1 800831           # inputs/pythia800831_1.EVNT.root
+scripts/simulate_athena.sh inputs/pythia800831_1.EVNT.root 1000 \
+    build/validation/athena_hard.HITS.root
+scripts/run.sh build/lorentzet-simulate --evnt inputs/pythia800831_1.EVNT.root --events 1000 \
+    --output build/validation/lorentzet_hard.HITS.root
+scripts/run.sh python scripts/validate.py --output build/validation/result_hard \
+    build/validation/athena_hard.HITS.root build/validation/lorentzet_hard.HITS.root
+```
+
 `scripts/check.sh` runs the same steps and every other check; CI runs it on each pull request, on a
 GitHub runner, so the recipe is exercised from scratch outside CERN every time.
 
@@ -53,6 +65,10 @@ Its input is minimum bias of EPOS LHC at 14 TeV, the job option of dataset 90031
 `Gen_tf.py` of AthGeneration 21.6.65 and seed 3 (`scripts/generate_evnt.sh`). That EVNT file was
 made with these public tools too, so the whole chain from the generator to the HITS file of the
 reference can be redone outside the collaboration.
+
+The Run 4 pile-up of ATLAS mixes that sample with a second one, the events it leaves out: minimum
+bias of Pythia 8 with a jet, a photon or a B hadron with a lepton at high transverse momentum, the
+job option of dataset 800831. The validation runs on both (D43, D58).
 
 ## Decisions, in the order of the build
 
@@ -513,6 +529,23 @@ D1 to D54 are stable, so that commits and issues can refer to them.
   those lines of the log of the reference.
   ([issue #46](https://github.com/nipscernlab/lorentzet/issues/46))
 
+### High-pT sample
+
+- D58. **The validation runs on the high-pT sample of the pile-up too.** The job option of dataset
+  900311 keeps the events without a jet above 35 GeV and without a photon above 8 GeV; the job
+  option of dataset 800831, `mc.Py8EG_minbias_inelastic_highjetphotonlepton.py`, keeps the others:
+  minimum bias of Pythia 8 with the A3 tune and a jet above 35 GeV, a direct photon above 8 GeV or
+  a B hadron with a lepton. `scripts/generate_evnt.sh 1000 1 800831` generates it as it does the
+  first sample (D32): the job option from the `MCJobOptions` area of CVMFS, unchanged, with
+  AthGeneration 21.6.65, the release in the `log.generate.short` that the validation pipeline of
+  `atlas-physics/pmg/mcjoboptions` committed with the job option. The filter keeps 1000 of 288381
+  events, an efficiency of 0.35 %, and the generation takes about 80 minutes on one core. Both
+  simulations then run on the same 1000 events (D43), at about 14.5 s per event each, and the
+  acceptance rule is that of D45, unchanged. These events put 3 to 8 times the energy of the first
+  sample in each sampling, so the second validation tests the showers of high energy, which the
+  first one seldom has.
+  ([issue #50](https://github.com/nipscernlab/lorentzet/issues/50))
+
 ## Known differences and open checks
 
 - **Envelope overlaps:** the `LArMgr` envelope out of `CALO` by 7.3 cm, `Muon::MuonSys` out of
@@ -526,7 +559,11 @@ D1 to D54 are stable, so that commits and issues can refer to them.
   times, the largest departure 2.3 errors (HEC3). The histograms of CaloHitAnalysis give
   probabilities of 0.10 or more with the event as the unit. The rule sees departures of 2 to 3 %
   in the electromagnetic samplings and in FCAL0, and of 10 % or more in the samplings with little
-  energy; smaller ones need more events. The comparison is followed in
+  energy; smaller ones need more events. On the 1000 events of the high-pT sample (D58) the
+  comparison passes too: hits 0.97 to 1.02 times, the largest departure 2.1 errors (TileExt0), and
+  energy 0.87 to 1.07 times, the largest departure 2.5 errors (TileExt0, probability 0.012 against
+  the threshold of 0.00083). The histograms of CaloHitAnalysis give 0.13 or more there, except
+  the sum of the energy per event, with 0.030. The comparison is followed in
   [issue #9](https://github.com/nipscernlab/lorentzet/issues/9).
 - **Generator weight names** are not written (D40).
 

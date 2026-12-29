@@ -22,6 +22,8 @@ that answers an anonymous request.
 | CentOS 7 container of ATLAS | cvmfs | `/cvmfs/atlas.cern.ch/repo/containers/fs/singularity/x86_64-centos7` | Running AthGeneration 21.6.65 |
 | Validation log of the job option of dataset 900311 | url | `https://gitlab.cern.ch/atlas-physics/pmg/mcjoboptions/-/raw/706fc357/900xxx/900311/log.generate.short` | The release of the event generation, AthGeneration 21.6.65 (D32) |
 | Job option of dataset 900311 | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/Generators/MCJobOptions/900xxx/900311` | The minimum bias of EPOS LHC at 14 TeV of the reference input |
+| Validation log of the job option of dataset 800831 | url | `https://gitlab.cern.ch/atlas-physics/pmg/mcjoboptions/-/raw/dfcdf1f7/800xxx/800831/log.generate.short` | The release of the event generation of the high-pT sample, AthGeneration 21.6.65 (D58) |
+| Job option of dataset 800831 | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/Generators/MCJobOptions/800xxx/800831` | The high-pT minimum bias of Pythia 8 at 14 TeV, second sample of the validation (D58) |
 | Geant4 10.6.patch03.atlasmt15 | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/Geant4/share/geant4.10.6.patch03.atlasmt15` | Geant4, as Athena 25.0.62 uses it |
 | Athena source code, release 25.0.62 | url | `https://gitlab.cern.ch/atlas/athena/-/tree/release/25.0.62` | Configuration taken from Athena, and the code of `third_party/athena`, which `scripts/import_athena.sh` downloads file by file |
 | Athena licence | url | `https://gitlab.cern.ch/atlas/athena/-/raw/release/25.0.62/LICENSE` | The licence of code taken from Athena |
