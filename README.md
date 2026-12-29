@@ -98,11 +98,12 @@ On 2026-12-22, on a 32-core machine, it built 69 315 logical and 870 378 physica
 regions, in 4.3 s with 0.87 GB of memory (`--tree DEPTH` prints the hierarchy).
 
 The overlap check finds overlaps that come from the ATLAS geometry and the envelope dimensions of
-Athena, which the reference uses as they are: 128 inside the LAr (cryostat cylinders, feedthrough
+Athena, which the reference uses as they are: 126 inside the LAr (cryostat cylinders, feedthrough
 envelopes, dead material sectors and the FCal cable troughs and gaps), the `LArMgr` envelope out of
 `CALO` by 7.3 cm near z = -3546 mm, `Muon::MuonSys` out of `MUONQ02` by 1 cm, and 2 µm between
-`ITkPixel` and `HGTD`. The reference log runs no overlap check, so that these are the same in Athena
-is an inference from the same code, configuration and inputs.
+`ITkPixel` and `HGTD`. Athena has them too: `scripts/check_overlaps_athena.sh` runs the overlap
+check of Athena on the reference geometry, and it reports the same overlaps
+([issue #52](https://github.com/nipscernlab/lorentzet/issues/52)).
 
 ## Calorimeter hits
 
