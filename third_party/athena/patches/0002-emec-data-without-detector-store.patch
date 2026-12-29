@@ -35,7 +35,7 @@ diff -ruN a/Simulation/G4Utilities/Geo2G4/src/Geo2G4SolidFactory.cxx b/Simulatio
  Geo2G4SolidFactory::Geo2G4SolidFactory() :
 -    AthMessaging("Geo2G4SolidFactory"),
 -    m_detStore( "StoreGateSvc/DetectorStore", "Geo2G4SolidFactory" )
-+    AthMessaging("Geo2G4SolidFactory")
++    AthMessaging("Geo2G4SolidFactory")  // lorentzet: no detector store handle.
  {
  }
  

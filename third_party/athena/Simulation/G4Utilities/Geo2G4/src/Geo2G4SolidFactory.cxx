@@ -137,7 +137,7 @@ const Geo2G4SolidFactory::LArWheelSolid_typemap Geo2G4SolidFactory::s_lwsTypes =
 };
 
 Geo2G4SolidFactory::Geo2G4SolidFactory() :
-    AthMessaging("Geo2G4SolidFactory")
+    AthMessaging("Geo2G4SolidFactory")  // lorentzet: no detector store handle.
 {
 }
 

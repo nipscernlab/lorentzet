@@ -18,6 +18,7 @@ scripts/export_emec_data.sh     # inputs/emec_data.txt
 scripts/export_tile_lookup.sh   # inputs/tile_lookup.txt
 scripts/export_lar_tables.sh    # inputs/lar_cells.txt and inputs/lar_geometry.txt
 scripts/export_simulation_input.sh # inputs/extra_particles.txt, the accept list, inputs/envelopes.txt
+scripts/export_cell_positions.sh # inputs/cell_positions.txt
 scripts/generate_evnt.sh 3 3    # inputs/epos900311_3.EVNT.root
 scripts/build.sh                # build/
 scripts/test_geometry.sh        # compares with the log of the reference
@@ -25,17 +26,17 @@ scripts/test_lar.sh             # LAr hits
 scripts/test_tile.sh            # Tile hits
 scripts/test_hits_file.sh       # hits file
 scripts/test_evnt.sh            # EVNT input, against Athena on the same events
+scripts/test_looper.sh          # looper killer
 ```
 
 The validation against the reference (D43 to D47) adds:
 
 ```bash
-scripts/export_cell_positions.sh                 # inputs/cell_positions.txt
 scripts/generate_evnt.sh 1000 1                  # inputs/epos900311_1.EVNT.root
 scripts/simulate_athena.sh inputs/epos900311_1.EVNT.root 1000 build/validation/athena.HITS.root
 scripts/run.sh build/lorentzet-simulate --evnt inputs/epos900311_1.EVNT.root --events 1000 \
     --output build/validation/lorentzet.HITS.root
-scripts/run.sh python scripts/validate.py build/validation/athena.HITS.root \
+scripts/run.sh python scripts/validate.py --require-pass build/validation/athena.HITS.root \
     build/validation/lorentzet.HITS.root          # build/validation/result/
 ```
 
@@ -47,12 +48,16 @@ scripts/simulate_athena.sh inputs/pythia800831_1.EVNT.root 1000 \
     build/validation/athena_hard.HITS.root
 scripts/run.sh build/lorentzet-simulate --evnt inputs/pythia800831_1.EVNT.root --events 1000 \
     --output build/validation/lorentzet_hard.HITS.root
-scripts/run.sh python scripts/validate.py --output build/validation/result_hard \
+scripts/run.sh python scripts/validate.py --require-pass --output build/validation/result_hard \
     build/validation/athena_hard.HITS.root build/validation/lorentzet_hard.HITS.root
 ```
 
-`scripts/check.sh` runs the same steps and every other check; CI runs it on each pull request, on a
-GitHub runner, so the recipe is exercised from scratch outside CERN every time.
+`scripts/check.sh` runs the steps of the first block and every other check; CI runs it on each pull
+request, on a GitHub runner, so that recipe is exercised from scratch outside CERN every time. It
+runs `scripts/validate.py` on 3 events only, where the acceptance rule is not applied. The two
+validations take several hours of simulation each and are run by hand: `--require-pass` makes
+`scripts/validate.py` fail when the acceptance rule does not pass, and the summaries and figures of
+the runs that this document quotes are in [`docs/validation`](validation/).
 
 ## The reference
 
@@ -73,7 +78,7 @@ job option of dataset 800831. The validation runs on both (D43, D58).
 ## Decisions, in the order of the build
 
 Each entry says what lorentzet does, why, and where in Athena the answer comes from. The numbers
-D1 to D54 are stable, so that commits and issues can refer to them.
+are stable, so that commits and issues can refer to them.
 
 ### Inputs
 
@@ -102,10 +107,11 @@ D1 to D54 are stable, so that commits and issues can refer to them.
 
 ### Build
 
-- D6. **The Athena code is imported, not rewritten.** `scripts/import_athena.sh` copies the 81 files
-  of Geo2G4, GeoMaterial2G4, GeoSpecialShapes and their helpers from the public repository and
-  applies three patches, described in [`NOTICE`](../NOTICE), that replace the detector store and the
-  geometry database. CI checks that `third_party/athena` is exactly what the script produces.
+- D6. **The Athena code is imported, not rewritten.** `scripts/import_athena.sh` copies the files
+  it lists, one path of the Athena repository per line, from the public repository and applies the
+  patches of `third_party/athena/patches`, described in [`NOTICE`](../NOTICE), which replace what
+  the files need from a running Athena job. CI checks that `third_party/athena` is exactly what the
+  script produces.
   ([#13](https://github.com/nipscernlab/lorentzet/pull/13))
 - D7. **The LAr shapes are built with `PORTABLE_LAR_SHAPE`, the switch Athena provides to build them
   without Gaudi, but the polynomial fit of the wheels keeps ROOT**, as in Athena, instead of the
@@ -319,7 +325,7 @@ D1 to D54 are stable, so that commits and issues can refer to them.
   `ExtraParticlesPhysicsTool` of Athena, with the 522 particles that `PDGHelpers` of Athena lists
   for the reference, exported by `scripts/export_simulation_input.sh` with their accept list, the
   same as in the reference job. The quasi-stable particles need them. The other physics options of
-  the reference are still to come.
+  the reference are in D52.
 - D40. **The hits file of an EVNT run holds the input of each event.** The truth record in
   `McEventCollection_p6_TruthEvent`, written by the Athena converter and split as the hits (D29),
   with the classes, versions and checksums of the Athena file. The event information in plain

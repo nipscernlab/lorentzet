@@ -30,7 +30,7 @@ std::mutex& TileGeoG4LookupBuilder::GetDbManagerMutex()
   return s_dbManagerMutex;
 }
 
-TileGeoG4LookupBuilder::TileGeoG4LookupBuilder(StoreGateSvc* /*pDetStore*/, const int verboseLevel)
+TileGeoG4LookupBuilder::TileGeoG4LookupBuilder(StoreGateSvc* /*pDetStore*/, const int verboseLevel)  // lorentzet: the detector store is not used.
   : m_theManager(nullptr),
     m_tileID(nullptr),
     m_dbManager(nullptr),

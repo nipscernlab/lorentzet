@@ -222,12 +222,10 @@ files=(
     Generators/AtlasHepMC/AtlasHepMC/GenVertex_fwd.h
     Generators/AtlasHepMC/AtlasHepMC/HeavyIon.h
     Generators/AtlasHepMC/AtlasHepMC/IteratorRange.h
-    Generators/AtlasHepMC/AtlasHepMC/Operators.h
     Generators/AtlasHepMC/AtlasHepMC/PdfInfo.h
     Generators/AtlasHepMC/AtlasHepMC/Polarization.h
     Generators/AtlasHepMC/AtlasHepMC/Relatives.h
     Generators/AtlasHepMC/AtlasHepMC/SimpleVector.h
-    Generators/AtlasHepMC/AtlasHepMC/SimpleVector_fwd.h
     Generators/AtlasHepMC/AtlasHepMC/WeightContainer.h
     Generators/TruthUtils/TruthUtils/MagicNumbers.h
     # The beam effects applied to the generator events before the simulation: the validity check and
