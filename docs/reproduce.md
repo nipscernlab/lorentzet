@@ -548,9 +548,18 @@ D1 to D54 are stable, so that commits and issues can refer to them.
 
 ## Known differences and open checks
 
-- **Envelope overlaps:** the `LArMgr` envelope out of `CALO` by 7.3 cm, `Muon::MuonSys` out of
-  `MUONQ02` by 1 cm and 2 µm between `ITkPixel` and `HGTD` follow from the Athena configuration;
-  that the reference has them too is an inference, since its log runs no overlap check.
+- **Overlaps:** the `LArMgr` envelope out of `CALO` by 7.3 cm, `Muon::MuonSys` out of `MUONQ02`
+  by 1 cm and 2 µm between `ITkPixel` and `HGTD` follow from the Athena configuration, and the
+  reference has them too. Its log runs no overlap check, so `scripts/check_overlaps_athena.sh` adds
+  the `VolumeDebugger` user action of Athena (`G4DebuggingTools`) to the simulation of one event
+  of the reference job and lists what it reports, with the 1000 points per volume and the zero
+  tolerance of `lorentzet-geometry --overlaps`. On 2026-12-29 it checked 1 024 701 placed volumes
+  in 22 minutes and reported the three envelope overlaps (the one of `Muon::MuonSys` by at least
+  6.2 mm; the depth is that of the deepest of the 1000 points) and, inside the LAr, the same 126
+  overlaps as `lorentzet-geometry --overlaps LArMgr::`, in the same 11 volumes with the same count
+  in each. The action removes the EMEC wheels before it checks, so they are outside this
+  comparison. The check is not part of `scripts/check.sh`, which it would lengthen by 25 minutes.
+  ([issue #52](https://github.com/nipscernlab/lorentzet/issues/52))
 - **Hits that differ from the reference:** none in the calorimeter samplings. On the 1000 events
   of the validation (D43), with every part of the reference that makes hits (D13, D48 to D54),
   the comparison passes the acceptance rule (D45). lorentzet leaves in each of the 24 samplings as
