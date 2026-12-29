@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Athena headers of the FCAL readout geometry. LArFCALCalculatorBase reads
 // them only for the high voltage of the conditions database, which the reference does not use
 // (LArHV/HighVoltageStubs.h); the tube map it uses is FCAL_ChannelMap, which lorentzet takes from

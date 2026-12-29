@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // The ATLAS geometry of the reference simulation, built in Geant4 as Athena builds it.
 //
 // The GeoModel tree comes from the database that scripts/dump_geometry.sh writes; the LAr alignment

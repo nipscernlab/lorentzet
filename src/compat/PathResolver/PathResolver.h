@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Athena header of the same name: finds a data file or directory in the
 // directories of an environment variable, as PathResolver does. In the AlmaLinux 9 container with
 // Athena 25.0.62 set up (scripts/run.sh), DATAPATH holds the share directory of the release and

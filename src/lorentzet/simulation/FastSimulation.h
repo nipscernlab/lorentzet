@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // The fast simulation of the reference, as FastSimulationToolListCfg
 // (G4AtlasTools/G4AtlasToolsConfig.py) configures it for tag s4676, with BeamPipeSimMode FastSim
 // and LArParameterization FrozenShowersFCalOnly: SimpleFastKiller in the region BeampipeFwdCut,

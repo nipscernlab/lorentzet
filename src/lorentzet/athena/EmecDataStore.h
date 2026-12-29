@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // The EMECData of the reference geometry, for the Athena code in third_party/athena.
 //
 // Athena fills EMECData with toEMECData() from the ATLAS geometry database when it builds the EMEC

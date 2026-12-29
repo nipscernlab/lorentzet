@@ -5,9 +5,9 @@ time deposited in each calorimeter cell. Its aim is to produce hits that match t
 simulation, Athena, for Run 4, in content and in file format, so that they can feed tools built for
 the ATLAS hits outside the ATLAS software.
 
-It is built only from what anyone can obtain without a CERN account: the open source code of
-Athena, the public CVMFS repository `atlas.cern.ch` and public documents, so that a person outside
-the collaboration can reproduce every step.
+It is built only from what anyone can obtain without a CERN account: the open source code of Athena,
+the public CernVM File System (CVMFS) repository `atlas.cern.ch` and public documents, so that a
+person outside the collaboration can reproduce every step.
 
 ## Public inputs
 
@@ -18,16 +18,15 @@ and CI checks each of them with no credentials on every pull request.
 ## Status
 
 The repository builds the Geant4 world of the reference, with its alignment, volume names, regions
-and production cuts, produces the LAr and Tile hits with the sensitive detectors of Athena and
-writes them in the classes of the ATLAS HITS files. It simulates the events of an ATLAS EVNT file as
-the reference does, up to the Geant4 primaries, and records the event information and the generator
-particles as Athena does, with the physics options, the default production cut, the neutron time
-cut, the electromagnetic Geant4 commands, the stacking action, the magnetic field and the fast
-simulation of the reference.
-On 1000 events of each of the two samples that the Run 4 pile-up mixes, its hits agree with those of
-Athena under the acceptance rule of [`docs/reproduce.md`](docs/reproduce.md) (D45, D58). The
-summaries and figures of the two comparisons are in [`docs/validation`](docs/validation/).
-Work is planned and tracked in the
+and production cuts, produces the liquid argon (LAr) and Tile hits with the sensitive detectors of
+Athena and writes them in the classes of the ATLAS HITS files. It simulates the events of an ATLAS
+file of generated events (EVNT) as the reference does, up to the Geant4 primaries, and records the
+event information and the generator particles as Athena does, with the physics options, the default
+production cut, the neutron time cut, the electromagnetic Geant4 commands, the stacking action, the
+magnetic field and the fast simulation of the reference. On 1000 events of each of the two samples
+that the Run 4 pile-up mixes, its hits agree with those of Athena under the acceptance rule of
+[`docs/reproduce.md`](docs/reproduce.md) (D45, D58). The summaries and figures of the two
+comparisons are in [`docs/validation`](docs/validation/). Work is planned and tracked in the
 [issues](https://github.com/nipscernlab/lorentzet/issues).
 
 ## Reference
@@ -35,6 +34,11 @@ Work is planned and tracked in the
 The reference is the Athena 25.0.62 simulation of Run 4: the geometry `ATLAS-P2-RUN4-05-00-00`, the
 simulation flavour `FullG4MT_QS` and the conditions `OFLCOND-MC21-SDR-RUN4-05`. The detector
 geometry is not stored in this repository. It is read from the public geometry database on CVMFS.
+
+The detectors keep their ATLAS names. The LAr calorimeters are the electromagnetic barrel (EMB),
+the electromagnetic endcap (EMEC), the hadronic endcap (HEC) and the forward calorimeter (FCal,
+FCAL in the code). Around them the geometry has the inner tracker (ITk), the high-granularity
+timing detector (HGTD), the pixel luminosity rings (PLR) and the muon chambers.
 
 ## Inputs
 
@@ -46,7 +50,7 @@ the CentOS 7 one for the event generation, with `apptainer`, and need no CERN ac
 scripts/dump_geometry.sh        # the geometry database ATLAS-P2-RUN4-05-00-00, with the PLR
 scripts/export_lar_alignment.sh # the LAr alignment of the reference
 scripts/export_emec_data.sh     # the parameters of the EMEC wheels
-scripts/export_tile_lookup.sh   # the Tile lookup and the Tile PMT identifiers
+scripts/export_tile_lookup.sh   # the Tile lookup and the Tile photomultiplier identifiers
 scripts/export_lar_tables.sh    # the LAr cell identifiers and the LAr data of the calculators
 scripts/export_simulation_input.sh # the extra particles and the envelopes of the input filters
 scripts/export_cell_positions.sh # the positions of the calorimeter cells, for the validation
@@ -173,9 +177,10 @@ event generation, all of them unless `--events` says otherwise, with the Athena 
 reference runs between the EVNT and Geant4: the beam effects (`BeamEffectsAlg`, which moves each
 event to a vertex drawn from the beam spot of the reference, with the random numbers that Athena
 draws), the patch of the quasi-stable particles, the filters of the input converter and the
-converter of ISF, which hands the particles and their predefined decays to Geant4. The EVNT files
-of AthGeneration 21.6 hold their events in `McEventCollection_p5` and `EventInfo_p4`, which it
-reads with the converters of Athena 25.0.62, as the reference does.
+converter of the Integrated Simulation Framework (ISF), which hands the particles and their
+predefined decays to Geant4. The EVNT files of AthGeneration 21.6 hold their events in
+`McEventCollection_p5` and `EventInfo_p4`, which it reads with the converters of Athena 25.0.62, as
+the reference does.
 
 The hits file then also holds, in each entry, the truth record of the event in the branch
 `McEventCollection_p6_TruthEvent`, the class and the name of the ATLAS HITS files, and the event

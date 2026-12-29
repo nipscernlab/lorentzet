@@ -1,0 +1,10 @@
+# GUIDELINES.md section 9: dependency updates. The only dependencies that this repository pins
+# outside CVMFS are the GitHub Actions of its workflows.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci

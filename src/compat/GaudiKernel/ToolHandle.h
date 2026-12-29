@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Gaudi header of the same name. In Athena a handle reaches the tools that the
 // job configuration attaches to a property; in lorentzet the tools are made by lorentzet, which
 // passes them to the property with lorentzet::athena::configure before it makes the tool that holds

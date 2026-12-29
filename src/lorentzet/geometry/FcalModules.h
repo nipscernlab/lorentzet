@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // The position and size of the FCAL modules in the Geant4 world. The frozen showers of the
 // reference read them from FCALDetectorManager of Athena (FCALFastSimDedicatedSD): the absolute
 // transform of the absorber of each module and its tube. lorentzet reads them from the Geant4

@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Athena header of the same name. In Athena a HepMcParticleLink finds its
 // particle through the event store; the simulation input of lorentzet only records in it, as the
 // input converter of Athena does, the unique identifier of the particle and the number of its

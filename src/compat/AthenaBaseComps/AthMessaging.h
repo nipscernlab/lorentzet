@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Athena header of the same name, for the Athena files in third_party/athena.
 // Athena sends these messages to the Gaudi message service; outside Athena they go to standard
 // output through PortableMsgStream, the stream that Athena itself provides for builds without

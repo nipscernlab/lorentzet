@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Athena header of the same name: the PMT identifiers of TileID, as
 // scripts/export_tile_lookup.sh exported them from Athena for every Tile PMT.
 #ifndef LORENTZET_COMPAT_TILEID_H

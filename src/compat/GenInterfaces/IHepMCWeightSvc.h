@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Athena header of the same name. In Athena the service keeps the names of the
 // generator weights in the metadata of the file, once per file, and the converters of the generator
 // events read and write them through it. lorentzet writes no file metadata, so the service keeps

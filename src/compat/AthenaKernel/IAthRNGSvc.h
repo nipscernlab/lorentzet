@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Athena header of the same name, with the service of AthRNGSvc.cxx (RngComps)
 // in Athena 25.0.62: each client stream gets an RNGWrapper of dSFMT engines, the engine type that
 // the simulation of the reference uses (EngineType dSFMT). A service handle to AthRNGSvc reaches it

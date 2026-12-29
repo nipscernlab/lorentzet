@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Athena header of the same name: the vector of hits that owns them, as
 // LArHitContainer derives from it. It keeps the part of the interface that the LAr code uses; the
 // Athena version also logs through the message service and supports other ownership policies.

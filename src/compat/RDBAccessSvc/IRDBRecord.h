@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Athena header of the same name: a row of a table of the geometry database,
 // with the columns that were exported (RDBAccessSvc/IRDBAccessSvc.h).
 #ifndef LORENTZET_COMPAT_IRDBRECORD_H

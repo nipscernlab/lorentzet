@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // The Geant4 world of the reference simulation, built as Athena 25.0.62 builds it for Run 4.
 //
 // Athena does not convert the GeoModel world as a whole. G4AtlasDetectorConstructionTool builds the

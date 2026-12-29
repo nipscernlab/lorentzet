@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Athena header of the same name: the hit collections of the current event, by
 // name. In Athena the event information of Geant4 holds it; lorentzet keeps one per event.
 #ifndef LORENTZET_COMPAT_HITCOLLECTIONMAP_H

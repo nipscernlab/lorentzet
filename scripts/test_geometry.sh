@@ -43,7 +43,8 @@ fi
 # The physical volumes keep the names the builder gives them, as in the reference, where
 # PVNotifier is off (G4GeometryToolConfig.py): the field manager of the muons in the calorimeter
 # finds the physical volume LArBarrel by that name (G4FieldConfig.py).
-if scripts/run.sh build/lorentzet-geometry --tree 3 2>&1 | grep -E "^      LArBarrel \[" >/dev/null; then
+if scripts/run.sh build/lorentzet-geometry --tree 3 2>&1 \
+    | grep -E "^      LArBarrel \[" >/dev/null; then
     echo "ok: the physical volume LArBarrel keeps its name"
 else
     echo "FAILED: no physical volume named LArBarrel" >&2

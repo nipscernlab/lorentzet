@@ -23,7 +23,7 @@ if [[ "${simulation}" -ne 0 ]] \
     && grep -q "event 0 was aborted by the looper killer" "${log}" \
     && ! grep -q "^event 0:" "${log}" \
     && ! grep -q "^event 1:" "${log}"; then
-    echo "ok: a track at the step limit is killed, its event aborted and the run stopped with an error"
+    echo "ok: a track at the step limit is killed, its event aborted and the run stopped"
 else
     fail "the looper killer did not stop the run as the reference does (${log})"
 fi

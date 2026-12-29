@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // The simulation truth of the reference (issue #21): the interactions of Geant4 that the ISF kernel
 // of Athena 25.0.62 adds to the truth record in the job of tag s4676, with the MC15aPlus truth
 // strategy of the simulator FullG4MT_QS. As ISFFullUserActionSvcCfg

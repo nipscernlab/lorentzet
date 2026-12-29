@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Athena header of the same name: the hit container of the simulation, with the
 // interface of Athena 25.0.62 (HitManagement/AtlasHitsVector.h). Athena adds a debug message in the
 // constructor and the StoreGate type registration, which have no use outside Athena.

@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Athena header of the same name. TileTBID numbers the test beam scintillators;
 // the Tile calculator uses it only in test beam mode, which the reference does not use.
 #ifndef LORENTZET_COMPAT_TILETBID_H

@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Gaudi header of the same name. lorentzet runs one event at a time in one
 // slot; the context of the event carries its run and event numbers, which seed the random numbers
 // of the Athena tools as in Athena (AthenaKernel/RNGWrapper.h). lorentzet sets them before each

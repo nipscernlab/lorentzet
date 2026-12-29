@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Athena header of the same name: the LAr identifier helpers that the LAr
 // sensitive detector takes from the detector store.
 #ifndef LORENTZET_COMPAT_CALOIDMANAGER_H

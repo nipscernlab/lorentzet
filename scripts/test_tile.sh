@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Simulates single particles through the Tile calorimeter and checks the Tile hits (tests/README.md).
+# Simulates single particles through the Tile calorimeter and checks the Tile hits
+# (tests/README.md).
 # Needs the inputs of scripts/ in inputs/ and the build of scripts/build.sh.
 #
 # Usage: scripts/test_tile.sh

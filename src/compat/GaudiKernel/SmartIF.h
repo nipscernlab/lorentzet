@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Gaudi header of the same name, with the services that lorentzet makes in
 // place of the Gaudi service manager. A service is found by its name and interface, as lorentzet
 // declared it, or else through the lorentzet replacement of that interface (T::instance()).

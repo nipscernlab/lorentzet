@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // lorentzet-simulate: simulates the events of an ATLAS EVNT file (--evnt), as the simulation of the
 // reference reads them (lorentzet/input/EvntInput.h), or single particles from the origin, in the
 // world of the reference, and reports the calorimeter hits of each event (LAr and Tile); with

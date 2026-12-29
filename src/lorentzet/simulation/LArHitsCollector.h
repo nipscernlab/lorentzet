@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // The LAr hits of the reference simulation, collected as the LAr sensitive detector tools of
 // Athena 25.0.62 do (LArG4SDToolConfig with CalibrationRun off: EMBSDTool, EMECSDTool, FCALSDTool
 // and HECSDTool).

@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Athena header of the same name: the vector of pointers that owns its
 // elements, from which Athena containers such as McEventCollection derive. lorentzet keeps the part
 // that the generator converters use. A DataVector owns its elements and deletes them, the default

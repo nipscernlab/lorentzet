@@ -1,3 +1,6 @@
+// Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// SPDX-License-Identifier: Apache-2.0
+//
 // Replacement for the Athena header of the same name: the Geant4 event information through which
 // the Athena sensitive detectors reach the hit collections of the event and the truth user actions
 // of the ISF follow the generator particle of the current track.
