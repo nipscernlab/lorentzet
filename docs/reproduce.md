@@ -64,7 +64,9 @@ the runs that this document quotes are in [`docs/validation`](validation/).
 Athena 25.0.62, tag s4676: `Sim_tf.py` with `FullG4MT_QS`, geometry `ATLAS-P2-RUN4-05-00-00`,
 conditions `OFLCOND-MC21-SDR-RUN4-05`, `preInclude Campaigns.MC23PhaseIISimulation`,
 `postInclude PyJobTransforms.UseFrontier`, `preExec flags.IOVDb.UseCREST=False`, run 350000.
-`scripts/simulate_athena.sh` runs it on any EVNT file.
+`scripts/simulate_athena.sh` runs it on any EVNT file. `scripts/lib/reference.sh` holds the
+release, the tags, the run number and the container images once, with the function that every
+script uses to enter a container with the release set up; a change of reference starts there.
 
 Its input is minimum bias of EPOS LHC at 14 TeV, the job option of dataset 900311, generated with
 `Gen_tf.py` of AthGeneration 21.6.65 and seed 3 (`scripts/generate_evnt.sh`). That EVNT file was

@@ -13,8 +13,6 @@
 # in build/generate_evnt_SEED/ or build/generate_evnt_800831_SEED/.
 set -euo pipefail
 
-readonly release=21.6.65
-readonly image=/cvmfs/atlas.cern.ch/repo/containers/fs/singularity/x86_64-centos7
 readonly job_options=/cvmfs/atlas.cern.ch/repo/sw/Generators/MCJobOptions
 
 if [[ $# -lt 2 || $# -gt 3 ]]; then
@@ -25,7 +23,8 @@ events=$1
 seed=$2
 dataset=${3:-900311}
 
-top=$(git rev-parse --show-toplevel)
+# shellcheck source=scripts/lib/reference.sh
+source "${BASH_SOURCE[0]%/*}/lib/reference.sh"
 case "${dataset}" in
     900311)
         job_option=mc.Epos_minbias_inelastic_lowjetphoton.py
@@ -43,23 +42,12 @@ case "${dataset}" in
         ;;
 esac
 rm -rf "${top:?}/${work}"
-mkdir -p "${top}/${work}/${dataset}" "${top}/build/home" "${top}/inputs"
+mkdir -p "${top}/${work}/${dataset}" "${top}/inputs"
 cp "${job_options}/${dataset:0:3}xxx/${dataset}/${job_option}" "${top}/${work}/${dataset}/"
 
-# The arguments are passed as positional parameters, and the script in single quotes is expanded
-# inside the container, not here.
-# shellcheck disable=SC2016
-apptainer exec --cleanenv --contain --no-home -B /cvmfs -B "${top}:/w" "${image}" \
-    bash -c '
-        unset KRB5CCNAME X509_USER_PROXY
-        export HOME=/w/build/home
-        cd "/w/$1"
-        export ATLAS_LOCAL_ROOT_BASE=/cvmfs/atlas.cern.ch/repo/ATLASLocalRootBase
-        source "${ATLAS_LOCAL_ROOT_BASE}/user/atlasLocalSetup.sh" -q
-        asetup AthGeneration,'"${release}"' >asetup.log 2>&1
-        Gen_tf.py --ecmEnergy=14000. --jobConfig="/w/$1/$4" --randomSeed="$2" \
-            --maxEvents="$3" --outputEVNTFile=evnt.root >gen.log 2>&1
-    ' generate "${work}" "${seed}" "${events}" "${dataset}"
+in_generation "${work}" Gen_tf.py --ecmEnergy=14000. \
+    --jobConfig="/w/${work}/${dataset}" --randomSeed="${seed}" --maxEvents="${events}" \
+    --outputEVNTFile=evnt.root >"${top}/${work}/gen.log" 2>&1
 
 mv "${top}/${work}/evnt.root" "${top}/inputs/${name}_${seed}.EVNT.root"
-echo "wrote inputs/${name}_${seed}.EVNT.root"
+echo "Wrote inputs/${name}_${seed}.EVNT.root"

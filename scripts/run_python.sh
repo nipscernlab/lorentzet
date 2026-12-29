@@ -7,14 +7,14 @@
 set -euo pipefail
 
 readonly view=/cvmfs/sft.cern.ch/lcg/views/LCG_109/x86_64-el9-gcc14-opt
-readonly image=/cvmfs/atlas.cern.ch/repo/containers/fs/singularity/x86_64-almalinux9
 
 if [[ $# -eq 0 ]]; then
     echo "usage: scripts/run_python.sh COMMAND [ARGUMENTS...]" >&2
     exit 2
 fi
 
-top=$(git rev-parse --show-toplevel)
+# shellcheck source=scripts/lib/reference.sh
+source "${BASH_SOURCE[0]%/*}/lib/reference.sh"
 mkdir -p "${top}/build/home"
 apptainer exec --cleanenv --contain --no-home -B /cvmfs -B "${top}:/w" "${image}" \
     bash -c '

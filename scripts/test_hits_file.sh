@@ -6,14 +6,8 @@
 # Usage: scripts/test_hits_file.sh
 set -euo pipefail
 
-top=$(git rev-parse --show-toplevel)
-cd "${top}"
-
-status=0
-fail() {
-    echo "FAILED: $*" >&2
-    status=1
-}
+# shellcheck source=scripts/lib/test.sh
+source "${BASH_SOURCE[0]%/*}/lib/test.sh"
 
 # Three runs of three events that fill every collection: electrons in the EMB and the Tile behind
 # it, pions in the EMEC and the HEC, electrons in the FCAL.

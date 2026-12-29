@@ -11,9 +11,6 @@
 # keeps the logs in build/overlaps_athena/. About 25 minutes on one core.
 set -euo pipefail
 
-readonly release=25.0.62
-readonly image=/cvmfs/atlas.cern.ch/repo/containers/fs/singularity/x86_64-almalinux9
-
 if [[ $# -ne 2 ]]; then
     echo "usage: scripts/check_overlaps_athena.sh EVNT OUTPUT" >&2
     exit 2
@@ -21,44 +18,35 @@ fi
 evnt=$(realpath "$1")
 output=$(realpath -m "$2")
 
-top=$(git rev-parse --show-toplevel)
+# shellcheck source=scripts/lib/reference.sh
+source "${BASH_SOURCE[0]%/*}/lib/reference.sh"
 work="build/overlaps_athena"
 rm -rf "${top:?}/${work}"
-mkdir -p "${top}/${work}" "${top}/build/home"
+mkdir -p "${top}/${work}"
 if [[ "${evnt}" != "${top}"/* ]]; then
     echo "check_overlaps_athena.sh: ${evnt} is not inside the repository" >&2
     exit 2
 fi
 
+action=G4DebuggingTools.G4DebuggingToolsConfig.VolumeDebuggerToolCfg
+flags="flags.IOVDb.UseCREST=False; flags.Sim.OptionalUserActionList+=[\"${action}\"]"
+tool='[t for s in cfg.getServices() if hasattr(s, "UserActionTools")'
+tool+=' for t in s.UserActionTools if "VolumeDebugger" in t.getName()][0]'
+settings="d = ${tool}; d.RunGeoTest = True; d.Verbose = True; d.DumpGDML = False"
+settings+="; d.Resolution = 1000; d.Tolerance = 0."
+
 # The transform ends with an error status, because it takes the overlap reports for errors of
-# the job; the line that the check prints at its end tells whether it ran. The arguments are
-# passed as positional parameters, and the script in single quotes is expanded inside the
-# container, not here.
-# shellcheck disable=SC2016
-apptainer exec --cleanenv --contain --no-home -B /cvmfs -B "${top}:/w" "${image}" \
-    bash -c '
-        unset KRB5CCNAME X509_USER_PROXY
-        export HOME=/w/build/home
-        cd "/w/$1"
-        export ATLAS_LOCAL_ROOT_BASE=/cvmfs/atlas.cern.ch/repo/ATLASLocalRootBase
-        source "${ATLAS_LOCAL_ROOT_BASE}/user/atlasLocalSetup.sh" -q
-        asetup Athena,'"${release}"' >asetup.log 2>&1
-        export ATHENA_CORE_NUMBER=1
-        action=G4DebuggingTools.G4DebuggingToolsConfig.VolumeDebuggerToolCfg
-        flags="flags.IOVDb.UseCREST=False; flags.Sim.OptionalUserActionList+=[\"${action}\"]"
-        tool="[t for s in cfg.getServices() if hasattr(s, \"UserActionTools\")"
-        tool+=" for t in s.UserActionTools if \"VolumeDebugger\" in t.getName()][0]"
-        settings="d = ${tool}; d.RunGeoTest = True; d.Verbose = True; d.DumpGDML = False"
-        settings+="; d.Resolution = 1000; d.Tolerance = 0."
-        Sim_tf.py --CA --multithreaded=False --inputEVNTFile="/w/$2" --outputHITSFile=hits.root \
-            --maxEvents=1 --simulator=FullG4MT_QS \
-            --geometryVersion=default:ATLAS-P2-RUN4-05-00-00 \
-            --conditionsTag=default:OFLCOND-MC21-SDR-RUN4-05 \
-            --preInclude=EVNTtoHITS:Campaigns.MC23PhaseIISimulation \
-            --postInclude=default:PyJobTransforms.UseFrontier \
-            --preExec="EVNTtoHITS:${flags}" \
-            --postExec="EVNTtoHITS:${settings}" >sim.log 2>&1 || true
-    ' overlaps "${work}" "${evnt#"${top}"/}"
+# the job; the line that the check prints at its end tells whether it ran.
+set +e
+in_athena "${work}" env ATHENA_CORE_NUMBER=1 Sim_tf.py --CA --multithreaded=False \
+    --inputEVNTFile="/w/${evnt#"${top}"/}" --outputHITSFile=hits.root \
+    --maxEvents=1 --simulator=FullG4MT_QS \
+    --geometryVersion="default:${geometry}" --conditionsTag="default:${conditions}" \
+    --preInclude=EVNTtoHITS:Campaigns.MC23PhaseIISimulation \
+    --postInclude=default:PyJobTransforms.UseFrontier \
+    --preExec="EVNTtoHITS:${flags}" --postExec="EVNTtoHITS:${settings}" \
+    >"${top}/${work}/sim.log" 2>&1
+set -e
 
 log="${top}/${work}/log.EVNTtoHITS"
 if ! grep -q "VolumeDebugger .*Overlap check:" "${log}"; then
@@ -78,4 +66,4 @@ sed 's/^[0-9:]* *//' "${log}" \
     | uniq -c >"${output}"
 checked=$(grep -c "Checking overlaps for volume" "${log}")
 pairs=$(wc -l <"${output}")
-echo "wrote ${output}: ${pairs} pairs in ${checked} volumes checked"
+echo "Wrote ${output}: ${pairs} pairs in ${checked} volumes checked"

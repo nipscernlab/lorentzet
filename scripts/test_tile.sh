@@ -5,14 +5,8 @@
 # Usage: scripts/test_tile.sh
 set -euo pipefail
 
-top=$(git rev-parse --show-toplevel)
-cd "${top}"
-
-status=0
-fail() {
-    echo "FAILED: $*" >&2
-    status=1
-}
+# shellcheck source=scripts/lib/test.sh
+source "${BASH_SOURCE[0]%/*}/lib/test.sh"
 
 muons=build/test_tile_muons.log
 electrons=build/test_tile_electrons.log

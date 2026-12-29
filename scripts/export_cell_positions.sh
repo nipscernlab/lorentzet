@@ -15,14 +15,10 @@
 # Writes inputs/cell_positions.txt.
 set -euo pipefail
 
-readonly release=25.0.62
-readonly geometry=ATLAS-P2-RUN4-05-00-00
-readonly conditions=OFLCOND-MC21-SDR-RUN4-05
-readonly image=/cvmfs/atlas.cern.ch/repo/containers/fs/singularity/x86_64-almalinux9
-
-top=$(git rev-parse --show-toplevel)
+# shellcheck source=scripts/lib/reference.sh
+source "${BASH_SOURCE[0]%/*}/lib/reference.sh"
 inputs="${top}/inputs"
-mkdir -p "${inputs}/home"
+mkdir -p "${inputs}"
 
 cat >"${inputs}/export_cell_positions.hxx" <<'CXX'
 #include <cstdio>
@@ -112,7 +108,7 @@ flags.Exec.MaxEvents = 0
 flags.Concurrency.NumThreads = 0
 flags.Input.Files = []
 flags.Input.ProjectName = "mc21_14TeV"
-flags.Input.RunNumbers = [350000]
+flags.Input.RunNumbers = [${run}]
 flags.Input.TimeStamps = [1]
 flags.Input.TypedCollections = []
 flags.Input.isMC = True
@@ -150,23 +146,13 @@ cfg.merge(algorithms)
 sys.exit(cfg.run().isFailure())
 PYTHON
 
-cat >"${inputs}/export_cell_positions_inside.sh" <<INSIDE
-unset KRB5CCNAME X509_USER_PROXY
-export HOME=/w/inputs/home
-cd /w/inputs
-export ATLAS_LOCAL_ROOT_BASE=/cvmfs/atlas.cern.ch/repo/ATLASLocalRootBase
-source "\${ATLAS_LOCAL_ROOT_BASE}/user/atlasLocalSetup.sh" -q
-asetup Athena,${release} >asetup.log 2>&1
-python export_cell_positions.py >export_cell_positions.log 2>&1
-INSIDE
-
 rm -f "${inputs}/cell_positions.txt"
-status=0
-apptainer exec --cleanenv --contain --no-home -B /cvmfs -B "${top}:/w" "${image}" \
-    bash /w/inputs/export_cell_positions_inside.sh || status=$?
-rm -rf "${inputs:?}/home" "${inputs}/export_cell_positions_inside.sh" \
-    "${inputs}/export_cell_positions.py" "${inputs}/export_cell_positions.hxx" \
-    "${inputs}/asetup.log" "${inputs}/.asetup.save" "${inputs}/hostnamelookup.tmp"
+set +e
+in_athena inputs python export_cell_positions.py >"${inputs}/export_cell_positions.log" 2>&1
+status=$?
+set -e
+rm -f "${inputs}/export_cell_positions.py" "${inputs}/export_cell_positions.hxx" \
+    "${inputs}/hostnamelookup.tmp"
 if [[ ${status} -ne 0 || ! -s "${inputs}/cell_positions.txt" ]]; then
     echo "The export failed (status ${status}); see inputs/export_cell_positions.log" >&2
     exit 1
