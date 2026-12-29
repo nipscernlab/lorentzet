@@ -112,7 +112,18 @@ base=$(git merge-base origin/main HEAD)
 # installed there (node_modules is ignored by git), as the organization CI does.
 npm install --no-save --no-package-lock --silent \
     @commitlint/cli@19.8.1 @commitlint/config-conventional@19.8.1
-npx --no-install commitlint --extends @commitlint/config-conventional \
-    --from "${base}" --to HEAD
+# Dependabot writes the body of its commits itself, with the links of the release notes on one
+# line each, so its commits are held to every rule but the length of the body lines. The
+# guidelines of the organisation do not yet say how to treat them (nipscernlab/.github issue
+# #36).
+commits=$(git rev-list --reverse "${base}..HEAD")
+for commit in ${commits}; do
+    author=$(git log -1 --format=%an "${commit}")
+    rules=.commitlintrc.json
+    if [[ "${author}" == "dependabot[bot]" ]]; then
+        rules=.commitlintrc.dependabot.json
+    fi
+    git log -1 --format=%B "${commit}" | npx --no-install commitlint --config "${rules}"
+done
 
 echo "All checks passed."
