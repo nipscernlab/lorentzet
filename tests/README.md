@@ -84,3 +84,11 @@ With the step limit of the reference no track of a test event reaches it, so the
 must reach the limit and be killed, the event must be aborted and not reported, and
 `lorentzet-simulate` must stop there with an error that names the event, as the job of the
 reference stops.
+
+## Coverage
+
+`scripts/coverage.sh` builds with line counters, runs every test and fails when the tests run less
+than 90 % of the lines of `src/`, the floor that only goes up. On 2026-12-30 they ran 90.7 %, 1960
+of 2161 lines; most of the others report inputs that are missing or malformed. The Athena code is
+not counted. CI runs it once a week and on demand (`.github/workflows/coverage.yml`), not on pull
+requests, because it needs a build of its own.

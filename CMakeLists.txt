@@ -7,6 +7,15 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# scripts/coverage.sh turns this on: gcov counts the lines of src/ that the tests run, not those of
+# the Athena code.
+option(LORENTZET_COVERAGE "Count the lines of src/ that run" OFF)
+if(LORENTZET_COVERAGE)
+    file(GLOB_RECURSE COVERED_SOURCES CONFIGURE_DEPENDS src/*.cxx)
+    set_source_files_properties(${COVERED_SOURCES} PROPERTIES COMPILE_OPTIONS --coverage)
+    link_libraries(--coverage)
+endif()
+
 find_package(Geant4 10.6.3 EXACT REQUIRED CONFIG)
 find_package(GeoModelCore REQUIRED CONFIG)
 find_package(GeoModelIO REQUIRED CONFIG)
