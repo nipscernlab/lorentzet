@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Runs locally what CI runs, in the same order (AGENTS.md, "The one command").
+# Runs locally what CI runs, in the same order (AGENTS.md, "The one command"), but for the commit
+# messages, which the workflow of the organisation checks on the pull request.
 # The formatters and linters are those of the code style workflow of the organisation
 # (nipscernlab/.github, code-style.yml), in the versions it pins; a tool on the path in another
 # version stops the check.
@@ -105,14 +106,5 @@ scripts/test_evnt.sh
 
 echo "== Looper killer"
 scripts/test_looper.sh
-
-echo "== Commit messages"
-base=$(git merge-base origin/main HEAD)
-# commitlint resolves its configuration from the working tree, so it is
-# installed there (node_modules is ignored by git), as the organization CI does.
-npm install --no-save --no-package-lock --silent \
-    @commitlint/cli@19.8.1 @commitlint/config-conventional@19.8.1
-npx --no-install commitlint --extends @commitlint/config-conventional \
-    --from "${base}" --to HEAD
 
 echo "All checks passed."
