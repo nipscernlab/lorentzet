@@ -8,6 +8,8 @@
 set -euo pipefail
 
 readonly jobs=${1:-4}
+# ON in scripts/coverage.sh only.
+readonly coverage=${LORENTZET_COVERAGE:-OFF}
 # asetup does not put every package of the LCG release of Athena 25.0.62 on the CMake path; these
 # are the ones that Geant4 of AthenaExternals and this project need, from that same release.
 readonly lcg=/cvmfs/atlas.cern.ch/repo/sw/software/25.0/sw/lcg/releases/LCG_109a_ATLAS_5
@@ -24,6 +26,7 @@ source "${BASH_SOURCE[0]%/*}/lib/reference.sh"
 # shellcheck disable=SC2016
 in_athena . bash -c '
     set -e
-    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PREFIX_PATH=$1;${CMAKE_PREFIX_PATH:-}"
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release "-DLORENTZET_COVERAGE=$3" \
+        "-DCMAKE_PREFIX_PATH=$1;${CMAKE_PREFIX_PATH:-}"
     cmake --build build --parallel "$2"
-' build "${prefix}" "${jobs}"
+' build "${prefix}" "${jobs}" "${coverage}"

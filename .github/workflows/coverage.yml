@@ -1,0 +1,35 @@
+name: Coverage
+
+# GUIDELINES.md section 6: the coverage floor, which scripts/coverage.sh holds. It needs a build of
+# its own and all the simulation tests, so it runs once a week and on demand, not on pull requests.
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    name: scripts/coverage.sh
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: cvmfs-contrib/github-action-cvmfs@d705955b32075b4b0178f3a0160b6fe527483cf8 # v5.7
+        with:
+          cvmfs_repositories: atlas.cern.ch,atlas-condb.cern.ch,sft.cern.ch
+          cvmfs_client_profile: single
+
+      - uses: eWaterCycle/setup-apptainer@95b5c781df5f72fd2271cc3cff06904a09d2a087 # v3.0.0
+
+      - name: Measure the coverage of the tests
+        run: scripts/coverage.sh
+
+      - name: Show the coverage of each file
+        if: always()
+        run: cat build/coverage.txt
