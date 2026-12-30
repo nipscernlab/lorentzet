@@ -3,11 +3,11 @@
 # read back with the Athena converters, and the same hits read with uproot without ROOT or Athena.
 # Needs the inputs of scripts/ in inputs/ and the build of scripts/build.sh.
 #
-# Usage: scripts/test_hits_file.sh
+# Usage: tests/test_hits_file.sh
 set -euo pipefail
 
-# shellcheck source=scripts/lib/test.sh
-source "${BASH_SOURCE[0]%/*}/lib/test.sh"
+# shellcheck source=tests/common.sh
+source "${BASH_SOURCE[0]%/*}/common.sh"
 
 # Three runs of three events that fill every collection: electrons in the EMB and the Tile behind
 # it, pions in the EMEC and the HEC, electrons in the FCAL.

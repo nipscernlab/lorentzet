@@ -2,11 +2,11 @@
 # Makes the looper killer of the reference fire and checks that it stops the run (tests/README.md).
 # Needs the inputs of scripts/ in inputs/ and the build of scripts/build.sh.
 #
-# Usage: scripts/test_looper.sh
+# Usage: tests/test_looper.sh
 set -euo pipefail
 
-# shellcheck source=scripts/lib/test.sh
-source "${BASH_SOURCE[0]%/*}/lib/test.sh"
+# shellcheck source=tests/common.sh
+source "${BASH_SOURCE[0]%/*}/common.sh"
 
 # With the step limit of the reference no track of a test event reaches it, so the test lowers it
 # to 300: in the first event of a 50 GeV pion with seed 1 a track of the shower goes on for more

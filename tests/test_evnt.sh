@@ -5,14 +5,14 @@
 # hits. Needs the inputs of scripts/ in inputs/, the EVNT file of scripts/generate_evnt.sh and the
 # build of scripts/build.sh.
 #
-# Usage: scripts/test_evnt.sh
+# Usage: tests/test_evnt.sh
 set -euo pipefail
 
 readonly evnt=inputs/epos900311_3.EVNT.root
 readonly events=3
 
-# shellcheck source=scripts/lib/test.sh
-source "${BASH_SOURCE[0]%/*}/lib/test.sh"
+# shellcheck source=tests/common.sh
+source "${BASH_SOURCE[0]%/*}/common.sh"
 
 # The Athena converter reads the generator events of the EVNT file and writes them back unchanged.
 if scripts/run.sh build/lorentzet-read-evnt --round-trip "${evnt}" >build/test_evnt_round_trip.log \

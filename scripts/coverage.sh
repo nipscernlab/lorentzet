@@ -18,10 +18,7 @@ cd "${top}"
 scripts/produce_inputs.sh
 LORENTZET_COVERAGE=ON scripts/build.sh "${1:-4}"
 find build -name '*.gcda' -delete
-for test in geometry lar tile hits_file evnt looper; do
-    echo "== ${test}"
-    "scripts/test_${test}.sh"
-done
+scripts/run.sh ctest --test-dir build --output-on-failure --parallel 4
 
 scripts/run_python.sh gcovr --root /w --object-directory build --gcov-executable "${gcov}" \
     --filter 'src/' --txt build/coverage.txt --print-summary --fail-under-line "${floor}"

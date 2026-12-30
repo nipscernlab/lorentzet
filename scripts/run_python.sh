@@ -16,8 +16,12 @@ fi
 # shellcheck source=scripts/lib/reference.sh
 source "${BASH_SOURCE[0]%/*}/lib/reference.sh"
 mkdir -p "${top}/build/home"
-apptainer exec --cleanenv --contain --no-home -B /cvmfs -B "${top}:/w" "${image}" \
-    bash -c '
+# In the container already (scripts/lib/reference.sh), a clean environment takes its place.
+enter=(apptainer exec --cleanenv --contain --no-home -B /cvmfs -B "${top}:/w" "${image}")
+if [[ -n "${LORENTZET_PROJECT:-}" ]]; then
+    enter=(env -i)
+fi
+"${enter[@]}" bash -c '
         export HOME=/w/build/home
         source "'"${view}"'/setup.sh"
         cd /w

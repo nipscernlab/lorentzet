@@ -2,30 +2,27 @@
 # Builds the world of the reference and compares it with what Athena reports (tests/README.md).
 # Needs the inputs of scripts/ in inputs/ and the build of scripts/build.sh.
 #
-# Usage: scripts/test_geometry.sh
+# Usage: tests/test_geometry.sh
 set -euo pipefail
 
-top=$(git rev-parse --show-toplevel)
-cd "${top}"
+# shellcheck source=tests/common.sh
+source "${BASH_SOURCE[0]%/*}/common.sh"
 
 output=build/test_geometry.log
 scripts/run.sh build/lorentzet-geometry >"${output}" 2>&1
 
-status=0
 pattern='No volumes matching.*|Set VoxelDensity for .*|not in G4 logical volume store.*'
 if grep -o -E "${pattern}" "${output}" | diff -u tests/reference/regions_and_voxels.txt -; then
     echo "ok: regions and voxel densities as in the reference"
 else
-    echo "FAILED: regions or voxel densities differ from the reference (diff above)" >&2
-    status=1
+    fail "regions or voxel densities differ from the reference (diff above)"
 fi
 
 aligned=$(grep -c -E "LAr alignment key [A-Z0-9_]+: 1 transform" "${output}" || true)
 if [[ "${aligned}" -eq 20 ]]; then
     echo "ok: the 20 LAr alignment keys are applied once each"
 else
-    echo "FAILED: ${aligned} of the 20 LAr alignment keys applied once" >&2
-    status=1
+    fail "${aligned} of the 20 LAr alignment keys applied once"
 fi
 # The FCAL modules, which the frozen showers place their energy in, sit where Athena puts them and
 # have the size it gives them (tests/reference/fcal_modules.txt, from
@@ -37,8 +34,7 @@ if grep -E "^  FCAL module " "${output}" | sed -e 's/^  FCAL module //' \
          END { exit (bad || n != 6 || m != 6) }' tests/reference/fcal_modules.txt -; then
     echo "ok: the FCAL modules as in the reference"
 else
-    echo "FAILED: the FCAL modules differ from the reference" >&2
-    status=1
+    fail "the FCAL modules differ from the reference"
 fi
 # The physical volumes keep the names the builder gives them, as in the reference, where
 # PVNotifier is off (G4GeometryToolConfig.py): the field manager of the muons in the calorimeter
@@ -47,7 +43,6 @@ if scripts/run.sh build/lorentzet-geometry --tree 3 2>&1 \
     | grep -E "^      LArBarrel \[" >/dev/null; then
     echo "ok: the physical volume LArBarrel keeps its name"
 else
-    echo "FAILED: no physical volume named LArBarrel" >&2
-    status=1
+    fail "no physical volume named LArBarrel"
 fi
 exit "${status}"

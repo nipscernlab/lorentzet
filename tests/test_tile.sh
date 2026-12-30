@@ -3,11 +3,11 @@
 # (tests/README.md).
 # Needs the inputs of scripts/ in inputs/ and the build of scripts/build.sh.
 #
-# Usage: scripts/test_tile.sh
+# Usage: tests/test_tile.sh
 set -euo pipefail
 
-# shellcheck source=scripts/lib/test.sh
-source "${BASH_SOURCE[0]%/*}/lib/test.sh"
+# shellcheck source=tests/common.sh
+source "${BASH_SOURCE[0]%/*}/common.sh"
 
 muons=build/test_tile_muons.log
 electrons=build/test_tile_electrons.log

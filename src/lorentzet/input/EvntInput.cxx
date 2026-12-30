@@ -14,11 +14,7 @@
 #include <vector>
 
 #include "DetDescrDBEnvelopeSvc.h"
-#include "ExtraParticlesPhysicsTool.h"
-#include "G4EMProcessesPhysicsTool.h"
 #include "G4Event.hh"
-#include "G4StepLimitationTool.h"
-#include "G4VPhysicsConstructor.hh"
 #include "BeamSpotConditionsData/BeamSpotData.h"
 #include "GaudiKernel/SmartIF.h"
 #include "GaudiKernel/ThreadLocalContext.h"
@@ -86,27 +82,6 @@ std::map<std::string, Envelope> readEnvelopes(const std::string &path, bool &ena
     return envelopes;
 }
 
-// The extra particles of inputs/extra_particles.txt, in the form of the property
-// ExtraParticlesConfig: name to mass, width, charge, PDG code and lifetime.
-std::map<std::string, std::vector<double>> readExtraParticles(const std::string &path) {
-    std::ifstream in(path);
-    if (!in) {
-        throw std::runtime_error("EVNT input: cannot read " + path +
-                                 " (scripts/export_simulation_input.sh)");
-    }
-    std::map<std::string, std::vector<double>> particles;
-    std::string name;
-    double mass = 0;
-    double width = 0;
-    double charge = 0;
-    double pdg = 0;
-    double lifetime = 0;
-    while (in >> name >> mass >> width >> charge >> pdg >> lifetime) {
-        particles[name] = {mass, width, charge, pdg, lifetime};
-    }
-    return particles;
-}
-
 template <typename T>
 std::unique_ptr<T> makeTool(const std::string &type, const std::string &name) {
     auto tool = std::make_unique<T>(type, name, nullptr);
@@ -123,26 +98,6 @@ template <typename T> std::unique_ptr<T> makeService(const std::string &name) {
 }
 
 } // namespace
-
-G4VPhysicsConstructor *makeExtraParticlesPhysics(const std::string &inputs) {
-    athena::configure("ExtraParticlesConfig", readExtraParticles(inputs + "/extra_particles.txt"));
-    const auto tool = makeTool<ExtraParticlesPhysicsTool>("ExtraParticlesPhysicsTool",
-                                                          "ExtraParticlesPhysicsTool");
-    return tool->GetPhysicsOption().release();
-}
-
-G4VPhysicsConstructor *makeExtraProcessesPhysics() {
-    athena::configure("ParticleList", std::vector<int>{5132});
-    const auto tool =
-        makeTool<G4EMProcessesPhysicsTool>("G4EMProcessesPhysicsTool", "G4EMProcessesPhysicsTool");
-    return tool->GetPhysicsOption().release();
-}
-
-G4VPhysicsConstructor *makeStepLimitationPhysics() {
-    const auto tool =
-        makeTool<G4StepLimitationTool>("G4StepLimitationTool", "G4StepLimitationTool");
-    return tool->GetPhysicsOption().release();
-}
 
 EvntInput::EvntInput(const std::string &evntFile, const std::string &inputs) : m_reader(evntFile) {
     setReferenceBeamSpot();

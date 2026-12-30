@@ -29,9 +29,7 @@
 #include "lorentzet/io/EvntFile.h"
 
 class G4Event;
-class G4VPhysicsConstructor;
 class DetDescrDBEnvelopeSvc;
-class ExtraParticlesPhysicsTool;
 
 namespace ISF {
 class GeoIDSvc;
@@ -50,21 +48,6 @@ class ZeroLifetimePositioner;
 } // namespace Simulation
 
 namespace lorentzet::input {
-
-// The physics constructor that adds the extra particles of the reference to Geant4 (Athena
-// ExtraParticlesPhysicsTool), read from inputs/extra_particles.txt (export_simulation_input.sh).
-// The caller registers it in the physics list, which takes ownership of it.
-G4VPhysicsConstructor *makeExtraParticlesPhysics(const std::string &inputs);
-
-// The physics constructor that adds multiple scattering and ionisation to the extra particles of
-// the reference (Athena G4EMProcessesPhysicsTool), with the particle list of
-// G4EMProcessesPhysicsToolCfg (G4ExtraProcesses/G4ExtraProcessesConfig.py). The caller registers it
-// in the physics list, which takes ownership of it.
-G4VPhysicsConstructor *makeExtraProcessesPhysics();
-
-// The physics constructor that adds the step limiter to every particle (Athena
-// G4StepLimitationTool). The caller registers it in the physics list, which takes ownership of it.
-G4VPhysicsConstructor *makeStepLimitationPhysics();
 
 class EvntInput {
   public:

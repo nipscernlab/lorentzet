@@ -26,6 +26,11 @@ readonly top
 in_container() {
     local container_image=$1 project=$2 directory=$3
     shift 3
+    # The tests run under CTest inside the container, and call the scripts that enter it.
+    if [[ "${LORENTZET_PROJECT:-}" == "${project}" ]]; then
+        (cd "${top}/${directory}" && "$@")
+        return
+    fi
     mkdir -p "${top}/build/home" "${top}/build/tmp"
     # The command is passed as positional parameters, so that no argument is split or expanded
     # twice. The script in single quotes is expanded inside the container, not here.
@@ -42,6 +47,7 @@ in_container() {
             export ATLAS_LOCAL_ROOT_BASE=/cvmfs/atlas.cern.ch/repo/ATLASLocalRootBase
             source "${ATLAS_LOCAL_ROOT_BASE}/user/atlasLocalSetup.sh" -q
             asetup "$1" >asetup.log 2>&1
+            export LORENTZET_PROJECT=$1
             cd "/w/$2"
             shift 2
             exec "$@"

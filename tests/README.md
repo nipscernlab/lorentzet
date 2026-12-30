@@ -1,6 +1,14 @@
 # Tests
 
-`scripts/test_geometry.sh` builds the world of the reference with `lorentzet-geometry` and compares
+After `scripts/produce_inputs.sh` and `scripts/build.sh`, this runs every test, four at a time:
+
+```bash
+scripts/run.sh ctest --test-dir build --output-on-failure --parallel 4
+```
+
+Each test is a script that also runs on its own from the top of the repository.
+
+`tests/test_geometry.sh` builds the world of the reference with `lorentzet-geometry` and compares
 what it reports with what Athena reports for the same step.
 
 [`reference/regions_and_voxels.txt`](reference/regions_and_voxels.txt) holds the messages of
@@ -24,7 +32,7 @@ tube of each module as `FCALDetectorManager` of Athena 25.0.62 gives them, with 
 the reference; `scripts/export_fcal_modules.sh` writes it with no CERN account. The values that
 lorentzet reads from the Geant4 volumes must agree to 1e-9.
 
-`scripts/test_lar.sh` simulates 50 GeV electrons from the origin at eta 0.35, 2.0 and 3.8, into the
+`tests/test_lar.sh` simulates 50 GeV electrons from the origin at eta 0.35, 2.0 and 3.8, into the
 EMB, the EMEC and the FCAL, and 50 GeV pions at eta 2.0, into the HEC, with `lorentzet-simulate`.
 [`reference/lar_calculators.txt`](reference/lar_calculators.txt) holds the messages of the LAr
 calculators in the log of the reference: the Birks constant of each calculator and the eta maps of
@@ -38,7 +46,7 @@ energy within bounds set around the visible fraction of a shower in it (6 to 14 
 to 7.5 GeV in the EMEC, 0.3 to 1 GeV in the FCAL, 10 MeV to 5 GeV for pions in the HEC). Like those
 of the Tile test, these bounds check the sensitive detectors, not the agreement with Athena.
 
-`scripts/test_tile.sh` simulates 50 GeV muons and electrons from the origin at eta 0.35 with
+`tests/test_tile.sh` simulates 50 GeV muons and electrons from the origin at eta 0.35 with
 `lorentzet-simulate`. [`reference/tile_calculator.txt`](reference/tile_calculator.txt) holds the
 Birks constants that `TileGeoG4SDCalc` reports in the log of the reference. The muons must leave
 between 10 and 300 MeV of Tile hits in every event, as a minimum ionising particle that crosses the
@@ -46,7 +54,7 @@ three samples does, and the electrons, which shower in the LAr, below 10 MeV. Th
 sensitive detector, not the agreement with Athena, which the validation against the reference does
 ([issue #9](https://github.com/nipscernlab/lorentzet/issues/9)).
 
-`scripts/test_hits_file.sh` writes hits files of three events of 50 GeV electrons at eta 0.35 and
+`tests/test_hits_file.sh` writes hits files of three events of 50 GeV electrons at eta 0.35 and
 3.8 and 50 GeV pions at eta 2.0, which fill every collection.
 [`reference/hits_file_layout.txt`](reference/hits_file_layout.txt) holds the layout of the file as
 `scripts/read_hits.py --layout` prints it: the tree, its compression and flush interval, the
@@ -57,7 +65,7 @@ Athena converters must read back the same number of hits in every collection and
 same energy within the precision of the 18 bit packing, uproot must read exactly what the Athena
 converters read, and every LAr hit must carry the hash of a cell of its calorimeter.
 
-`scripts/test_evnt.sh` checks the reading of EVNT against Athena itself, with no stored reference.
+`tests/test_evnt.sh` checks the reading of EVNT against Athena itself, with no stored reference.
 It reads the 3 events of `inputs/epos900311_3.EVNT.root` and writes them back with the Athena
 converter, which must give the same particles and vertices. It then simulates them with Athena, with
 the configuration of the reference (`scripts/simulate_athena.sh`), and with `lorentzet-simulate`.
@@ -78,7 +86,7 @@ that of the ITk without retrieving it (`docs/reproduce.md`, D57). The comparison
 the validation against the reference
 ([issue #9](https://github.com/nipscernlab/lorentzet/issues/9)).
 
-`scripts/test_looper.sh` makes the looper killer of the reference fire (`docs/reproduce.md`, D56).
+`tests/test_looper.sh` makes the looper killer of the reference fire (`docs/reproduce.md`, D56).
 With the step limit of the reference no track of a test event reaches it, so the test simulates
 50 GeV pions from the origin at eta 0.35 with `--looper-max-steps 300`. A track of the first event
 must reach the limit and be killed, the event must be aborted and not reported, and

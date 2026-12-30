@@ -204,12 +204,17 @@ add_executable(lorentzet-geometry src/apps/lorentzet_geometry.cxx)
 target_link_libraries(lorentzet-geometry PRIVATE lorentzet_geometry)
 
 add_library(lorentzet_simulation STATIC
+    src/lorentzet/simulation/DetectorConstruction.cxx
+    src/lorentzet/simulation/EventAction.cxx
     src/lorentzet/simulation/FastSimulation.cxx
     src/lorentzet/simulation/LArHitsCollector.cxx
     src/lorentzet/simulation/MagneticField.cxx
+    src/lorentzet/simulation/PrimaryGenerators.cxx
+    src/lorentzet/simulation/ReferencePhysics.cxx
     src/lorentzet/simulation/SimulationTruth.cxx
     src/lorentzet/simulation/TileHitsCollector.cxx)
-target_link_libraries(lorentzet_simulation PUBLIC lorentzet_athena lorentzet_geometry)
+target_link_libraries(lorentzet_simulation PUBLIC lorentzet_athena lorentzet_geometry
+    lorentzet_input lorentzet_io)
 
 # The ROOT dictionary of the persistent classes of the hits file and of the generator events of the
 # EVNT files, made by genreflex from the Athena headers, as Athena makes it (issues #7 and #8). With
@@ -240,11 +245,11 @@ target_compile_definitions(lorentzet_hits_dict PRIVATE HEPMC3)
 target_link_libraries(lorentzet_hits_dict PRIVATE lorentzet_root)
 
 add_library(lorentzet_io STATIC src/lorentzet/io/HitsFile.cxx src/lorentzet/io/EvntFile.cxx)
+target_link_libraries(lorentzet_io PUBLIC lorentzet_athena lorentzet_hits_dict)
 
 add_library(lorentzet_input STATIC src/lorentzet/input/BeamEffects.cxx
     src/lorentzet/input/EvntInput.cxx)
 target_link_libraries(lorentzet_input PUBLIC lorentzet_athena lorentzet_io)
-target_link_libraries(lorentzet_io PUBLIC lorentzet_athena lorentzet_hits_dict)
 
 add_executable(lorentzet-simulate src/apps/lorentzet_simulate.cxx)
 target_link_libraries(lorentzet-simulate PRIVATE lorentzet_geometry lorentzet_simulation
@@ -255,3 +260,10 @@ target_link_libraries(lorentzet-read-hits PRIVATE lorentzet_io)
 
 add_executable(lorentzet-read-evnt src/apps/lorentzet_read_evnt.cxx)
 target_link_libraries(lorentzet-read-evnt PRIVATE lorentzet_io lorentzet_input)
+
+# The tests, described in tests/README.md. They run in the container of the build:
+# scripts/run.sh ctest --test-dir build
+enable_testing()
+foreach(TEST geometry lar tile hits_file evnt looper)
+    add_test(NAME ${TEST} COMMAND tests/test_${TEST}.sh WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+endforeach()
