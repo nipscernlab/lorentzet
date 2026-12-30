@@ -19,7 +19,8 @@ The organization owner responsible for the project is named in [`CODEOWNERS`](CO
 scripts/check.sh
 ```
 
-It runs what CI runs, in the same order. It is green before every push. It needs `apptainer`, CVMFS
+It runs what CI runs, in the same order, but for the commit messages, which CI checks on the pull
+request. It is green before every push. It needs `apptainer`, CVMFS
 with the repositories `atlas.cern.ch`, `atlas-condb.cern.ch` and `sft.cern.ch`, Node.js and, on the
 path, the style tools in the versions that the code style workflow of the organisation pins:
 ShellCheck 0.12.0, shfmt 3.15.0, clang-format 23.1.8 and Ruff 0.17.7. It stops if one of them is

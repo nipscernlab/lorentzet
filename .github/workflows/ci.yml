@@ -2,8 +2,8 @@ name: CI
 
 # Section 6 of the nipscernlab guidelines: CI runs on every pull request and
 # runs what scripts/check.sh runs: the documents, the shell scripts, the public
-# inputs, the Athena code, the C++ build, format and lint, the commit messages
-# and the workflow files.
+# inputs, the Athena code, the C++ build, format and lint, and the tests. The
+# commit messages and the workflow files are checked here only.
 
 on:
   pull_request:
@@ -77,6 +77,12 @@ jobs:
       python: true
       shell: true
       markdown: true
+
+  # Section 4 of the nipscernlab guidelines: the commit messages. The workflow skips the pull
+  # requests of Dependabot, which writes its own messages.
+  commits:
+    name: Commit messages
+    uses: nipscernlab/.github/.github/workflows/commit-messages.yml@35d9723b3d0bcda518f21087d33473c66ddcf4f1
 
   workflows:
     name: actionlint
