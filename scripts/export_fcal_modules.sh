@@ -10,7 +10,7 @@
 #
 # Usage: scripts/export_fcal_modules.sh
 # Needs apptainer on the host and CVMFS mounted at /cvmfs.
-# Writes tests/reference/fcal_modules.txt, which scripts/test_geometry.sh reads.
+# Writes tests/reference/fcal_modules.txt, which tests/test_geometry.sh reads.
 set -euo pipefail
 
 # shellcheck source=scripts/lib/reference.sh

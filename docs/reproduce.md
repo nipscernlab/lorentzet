@@ -29,12 +29,12 @@ scripts/export_simulation_input.sh # inputs/extra_particles.txt, the accept list
 scripts/export_cell_positions.sh # inputs/cell_positions.txt
 scripts/generate_evnt.sh 3 3    # inputs/epos900311_3.EVNT.root
 scripts/build.sh                # build/
-scripts/test_geometry.sh        # compares with the log of the reference
-scripts/test_lar.sh             # LAr hits
-scripts/test_tile.sh            # Tile hits
-scripts/test_hits_file.sh       # hits file
-scripts/test_evnt.sh            # EVNT input, against Athena on the same events
-scripts/test_looper.sh          # looper killer
+tests/test_geometry.sh          # compares with the log of the reference
+tests/test_lar.sh               # LAr hits
+tests/test_tile.sh              # Tile hits
+tests/test_hits_file.sh         # hits file
+tests/test_evnt.sh              # EVNT input, against Athena on the same events
+tests/test_looper.sh            # looper killer
 ```
 
 The validation against the reference (D43 to D47) adds:
@@ -410,7 +410,7 @@ reference. `BeamEffectsAlg` runs `GenEventValidityChecker` and `GenEventVertexPo
 and unpatched. The beam spot is that of `/Indet/Beampos` in `OFLCOND-MC21-SDR-RUN4-05` for run
 350000: centre at the origin, widths 0.012, 0.012 and 50 mm, no tilt. lorentzet keeps these
 numbers in `src/lorentzet/input/BeamEffects.cxx`, as the reference prints them in its log, and
-`scripts/test_evnt.sh` checks them on every pull request against Athena reading the conditions
+`tests/test_evnt.sh` checks them on every pull request against Athena reading the conditions
 through the public Frontier servers. The random numbers come from the dSFMT engine of
 AthenaExternals, seeded as `RNGWrapper::setSeed` of AthenaKernel seeds it for MC21 (from the
 tool name, the event number and the run number), so each event gets the vertex of the reference.
@@ -466,7 +466,7 @@ written.
 
 CI checks the input against Athena on the same events (decision of the maintainer for
 issue #8). `scripts/check.sh` generates `inputs/epos900311_3.EVNT.root`, 3 events of seed 3, and
-`scripts/test_evnt.sh` simulates them with Athena (`scripts/simulate_athena.sh`, about 5 minutes
+`tests/test_evnt.sh` simulates them with Athena (`scripts/simulate_athena.sh`, about 5 minutes
 and 3 GB) and with lorentzet, and requires the same event information, first vertex and generator
 particles, and the same class layouts.
 
@@ -630,7 +630,7 @@ one patch (`NOTICE`): of the sensitive detectors of the frozen showers it keeps 
 only one the reference uses, which writes to `LArHitFCAL` like the FCAL sensitive detectors. That
 detector reads the position and the tube of each FCAL module from `FCALDetectorManager`.
 lorentzet reads them from the Geant4 volumes of the module absorbers, built from the same GeoModel
-tree with the same LAr alignment. `scripts/test_geometry.sh` checks them against the values of
+tree with the same LAr alignment. `tests/test_geometry.sh` checks them against the values of
 Athena (`tests/reference/fcal_modules.txt`, written by `scripts/export_fcal_modules.sh`).
 ([issue #39](https://github.com/nipscernlab/lorentzet/issues/39))
 
@@ -685,7 +685,7 @@ the event store handle that the file names; the handle reads the `EventInfo` onl
 is set to flag an error (`SetError`), which the reference does not do. At the end of the run
 lorentzet prints the number of killed tracks, as `LooperKillerTool` does in its report. The
 option `--looper-max-steps` of `lorentzet-simulate` sets the step limit; its default is that of
-the reference, and only `scripts/test_looper.sh` lowers it, to make the action fire.
+the reference, and only `tests/test_looper.sh` lowers it, to make the action fire.
 ([issue #42](https://github.com/nipscernlab/lorentzet/issues/42))
 
 ### ITk alignment
@@ -701,7 +701,7 @@ retrieves it. `ITkPixelDetectorTool` and `ITkStripDetectorTool` take `Alignable`
 channel, `PLRDetectorTool` registers none in any case, and the HGTD configuration has no
 alignment. The log of the reference ends with the warning
 `Folder /Indet/Align is requested but no data retrieved`, while `/LAR/Align` is retrieved.
-lorentzet therefore applies the LAr alignment only (D4, D12), and `scripts/test_evnt.sh` checks
+lorentzet therefore applies the LAr alignment only (D4, D12), and `tests/test_evnt.sh` checks
 those lines of the log of the reference.
 ([issue #46](https://github.com/nipscernlab/lorentzet/issues/46))
 

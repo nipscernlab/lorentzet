@@ -79,23 +79,8 @@ pinned ruff 0.17.7
 ruff format --check
 ruff check
 
-echo "== Geometry"
+echo "== Tests"
 scripts/produce_inputs.sh
-scripts/test_geometry.sh
-
-echo "== LAr hits"
-scripts/test_lar.sh
-
-echo "== Tile hits"
-scripts/test_tile.sh
-
-echo "== Hits file"
-scripts/test_hits_file.sh
-
-echo "== EVNT input"
-scripts/test_evnt.sh
-
-echo "== Looper killer"
-scripts/test_looper.sh
+scripts/run.sh ctest --test-dir build --output-on-failure --parallel 4
 
 echo "All checks passed."

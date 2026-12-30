@@ -2,11 +2,11 @@
 # Simulates single particles through the LAr calorimeters and checks the LAr hits (tests/README.md).
 # Needs the inputs of scripts/ in inputs/ and the build of scripts/build.sh.
 #
-# Usage: scripts/test_lar.sh
+# Usage: tests/test_lar.sh
 set -euo pipefail
 
-# shellcheck source=scripts/lib/test.sh
-source "${BASH_SOURCE[0]%/*}/lib/test.sh"
+# shellcheck source=tests/common.sh
+source "${BASH_SOURCE[0]%/*}/common.sh"
 
 # One run per calorimeter: 50 GeV electrons in the EMB, the EMEC and the FCAL, 50 GeV pions in the
 # HEC, four events each.

@@ -98,7 +98,7 @@ Atlas::Atlas
 It then creates the physics regions with their production cuts and sets the voxel densities, as
 `RegionCreator` and `VoxelDensityTool` of Athena do for the reference: ITkPixel, ITkStrip, HGTD,
 BeampipeFwdCut, EMB, EMEC, HEC, FCAL, FCALPara, FCAL2Para, PreSampLAr, DeadMaterial and the three
-drift wall regions of the muon system. `scripts/test_geometry.sh` checks the result against the log
+drift wall regions of the muon system. `tests/test_geometry.sh` checks the result against the log
 of the reference (`tests/README.md`): the volume names that the region lists do not find and the
 voxel densities set are the same, line by line.
 
@@ -129,14 +129,14 @@ configured as `LArG4SDToolConfig` does for the reference, and are kept in the co
 identifier of its cell, taken from the identifiers of the Athena helpers
 (`scripts/export_lar_tables.sh`). A 50 GeV electron leaves about 9 GeV of hits in the EMB, 5 GeV in
 the EMEC and 0.55 GeV in the FCAL, the visible fraction of each sampling calorimeter.
-`scripts/test_lar.sh` checks this, that every hit finds its cell and that the calculators report the
+`tests/test_lar.sh` checks this, that every hit finds its cell and that the calculators report the
 same constants and maps as in the reference.
 
 The Tile hits come from the Tile sensitive detector and calculator of Athena (`TileGeoG4SD`,
 `TileGeoG4SDCalc`, in `third_party/athena`), with the Tile lookup that `TileGeoG4LookupBuilder` of
 Athena builds (`scripts/export_tile_lookup.sh`), and are kept in a `TileHitVector` named
 `TileHitVec`, as in Athena. A 50 GeV muon leaves 40 to 85 MeV of Tile hits, a 50 GeV electron below
-2 MeV. `scripts/test_tile.sh` checks this and that the calculator is configured as in the reference.
+2 MeV. `tests/test_tile.sh` checks this and that the calculator is configured as in the reference.
 
 ## Hits file
 
@@ -161,7 +161,7 @@ its energy in MeV packed to 18 bits and its time in ns packed to 16 bits, as Ath
 `scripts/read_hits.py` shows how to unpack them in Python. A Tile hit holds the identifier of its
 PMT and its energies and times. In a run of the particle gun entry N is the N-th event of the gun;
 in a run of an EVNT file each entry also holds the input of the event (next section).
-`scripts/test_hits_file.sh` checks the layout, that the Athena converters read back the hits written
+`tests/test_hits_file.sh` checks the layout, that the Athena converters read back the hits written
 and that uproot reads the same hits.
 
 ## Events of an EVNT file
@@ -187,7 +187,7 @@ The hits file then also holds, in each entry, the truth record of the event in t
 information in plain branches named `EventInfo_<field>` after the members of `xAOD::EventInfo`. The
 truth record holds the particles of the generator and those that the simulation adds to it, as in
 Athena.
-`scripts/test_evnt.sh` simulates the same events with Athena and checks that the event information,
+`tests/test_evnt.sh` simulates the same events with Athena and checks that the event information,
 the vertex of each event and every particle of the generator are the same, line by line.
 
 ## Validation against the reference

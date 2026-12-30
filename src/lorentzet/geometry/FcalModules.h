@@ -5,7 +5,7 @@
 // reference read them from FCALDetectorManager of Athena (FCALFastSimDedicatedSD): the absolute
 // transform of the absorber of each module and its tube. lorentzet reads them from the Geant4
 // volumes, which it builds from the same GeoModel tree with the same LAr alignment
-// (docs/reproduce.md, D54); scripts/test_geometry.sh compares them with the values of Athena
+// (docs/reproduce.md, D54); tests/test_geometry.sh compares them with the values of Athena
 // (tests/reference/fcal_modules.txt).
 #ifndef LORENTZET_GEOMETRY_FCALMODULES_H
 #define LORENTZET_GEOMETRY_FCALMODULES_H
