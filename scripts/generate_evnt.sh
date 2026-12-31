@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Generates an EVNT file of the reference input (issues #8 and #50) at 14 TeV, with the job option
 # of the dataset from the MCJobOptions area of CVMFS and Gen_tf of AthGeneration 21.6.65, the
-# release with which ATLAS validated the job options below (log.generate.short of merge requests
-# 1094 and 1205 of mcjoboptions), in the CentOS 7 container of ATLAS. The two datasets are those
-# of the validation (docs/reproduce.md, D43 and D58):
+# release with which the authors of the job options below tested them (log.generate.short of merge
+# requests 1094 and 1205 of mcjoboptions), in the CentOS 7 container of ATLAS. The two datasets are
+# those of the validation (docs/reproduce.md, D43 and D58):
 #   900311  minimum bias of EPOS LHC, the default;
 #   800831  minimum bias of Pythia 8 with a jet, a photon or a B hadron with a lepton at high pT.
 # Nothing here needs a CERN account.

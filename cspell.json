@@ -34,6 +34,10 @@
     "Compressor",
     "LZMA",
     "liblorentzet",
+    "evtgen",
+    "LHAPDF",
+    "lhapdfsets",
+    "NNPDF",
     // Terms of detector physics that the British dictionary lacks.
     "lumi",
     "alignable",
