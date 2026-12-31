@@ -22,15 +22,20 @@ instead a probability with the event as the unit (issue #44). The two files hold
 events in the same order, so a permutation swaps the two members of each pair of events with
 probability one half; the probability is the fraction of the permutations, the measured arrangement
 counted among them, whose Kolmogorov distance between the two summed histograms is at least the
-measured one.
+measured one. The script stops if the two files do not hold the same events: the number and the
+generator particles of each event, in the truth record, must be the same in both.
 
-The acceptance rule (issue #48) takes as tests the histograms, with the probability of the
-event-unit test, and the ratios of the hits and of the energy of each sampling, with the two-sided
-normal probability of their departure from one. The comparison passes when no test has a
-probability below 0.05 over the number of tests, so that a simulation equal to the reference fails
-about once in twenty. The rule applies from 1000 paired events up. A histogram or a sampling that
-only one of the files fills is a difference like any other: its probability is that of the hits of
-all its events falling on the same side by chance.
+One calorimeter can hide in the sum of all of them, as the Tile does with 1 to 2 % of the hits, so
+the histograms of the energy, the position and the time of the hits and of the energy of each cell
+are also compared for each calorimeter on its own (issue #72).
+
+The acceptance rule (issue #48) takes as tests the histograms, those of each calorimeter included,
+with the probability of the event-unit test, and the ratios of the hits and of the energy of each
+sampling, with the two-sided normal probability of their departure from one. The comparison passes
+when no test has a probability below 0.05 over the number of tests, so that a simulation equal to
+the reference fails about once in twenty. The rule applies from 1000 paired events up. A histogram
+or a sampling that only one of the files fills is a difference like any other: its probability is
+that of the hits of all its events falling on the same side by chance.
 
 The HITS files of Athena keep their branches unsplit, which uproot does not read, so both files are
 read with ROOT, in the environment of Athena 25.0.62 that scripts/run.sh sets up, which also has
@@ -50,7 +55,15 @@ import cppyy
 import matplotlib
 import numpy as np
 import ROOT
-from read_hits import LAR_COLLECTIONS, TILE_COLLECTION, TREE, expand_energies, expand_times
+from read_hits import (
+    LAR_COLLECTIONS,
+    SIM_BARCODE_THRESHOLD,
+    TILE_COLLECTION,
+    TREE,
+    TRUTH,
+    expand_energies,
+    expand_times,
+)
 from scipy import stats
 
 matplotlib.use("Agg")
@@ -61,6 +74,13 @@ SAMPLINGS = (
     "PreSamplerB", "EMB1", "EMB2", "EMB3", "PreSamplerE", "EME1", "EME2", "EME3",
     "HEC0", "HEC1", "HEC2", "HEC3", "TileBar0", "TileBar1", "TileBar2", "TileGap1",
     "TileGap2", "TileGap3", "TileExt0", "TileExt1", "TileExt2", "FCAL0", "FCAL1", "FCAL2",
+)  # fmt: skip
+# The calorimeters, by the range of their samplings, and the histograms compared for each of them.
+CALORIMETERS = {
+    "EMB": (0, 4), "EMEC": (4, 8), "HEC": (8, 12), "Tile": (12, 21), "FCAL": (21, 24),
+}  # fmt: skip
+CALORIMETER_HISTOGRAMS = (
+    "cell_e", "cell_eta", "cell_phi", "cell_radius", "time", "time_long", "cell_sum_log",
 )  # fmt: skip
 LATE = 150.0  # ns
 # The acceptance rule: the probability that a simulation equal to the reference fails, shared by
@@ -119,9 +139,11 @@ def read_cells(path: pathlib.Path):
 
 
 class Accumulator:
-    """Histograms and per-event quantities of one file."""
+    """Histograms and per-event quantities of one file, or of one calorimeter of it."""
 
-    def __init__(self):
+    def __init__(self, split: bool = True):
+        self.calorimeters = {name: Accumulator(split=False) for name in CALORIMETERS if split}
+        self.identities = []  # per event, its number and a hash of its generator particles
         self.histograms = {
             name: np.zeros(bins + 2) for name, (bins, *_rest) in (HISTOGRAMS | EXTRA).items()
         }
@@ -166,12 +188,24 @@ class Accumulator:
         for name, histogram in self.histograms.items():
             self.per_event[name].append(histogram - before[name])
         self.events += 1
+        for name, calorimeter in self.calorimeters.items():
+            low, high = CALORIMETERS[name]
+            of_hit = (layer >= low) & (layer < high)
+            of_time = (time_layer >= low) & (time_layer < high)
+            calorimeter.event(
+                layer[of_hit], energy[of_hit], cell[of_hit], position[of_hit],
+                time_layer[of_time], time[of_time],
+            )  # fmt: skip
 
 
-# TileHit_p1 keeps its members private, for its converter alone; they are read at the offsets that
-# ROOT gives for them: the sum of the energies and of the times of each hit, as CaloHitAnalysis
+# The classes of the files keep their members private, for their converters alone; they are read at
+# the offsets that ROOT gives for them. Of the truth record, the number of the event and a hash of
+# the barcode, PDG code and momentum of its generator particles, the same whatever their order. Of
+# each Tile hit, the sum of the energies and of the times of each hit, as CaloHitAnalysis
 # takes them, and the time of each of its time bins.
 TILE_SUMS = """
+#include <functional>
+#include <string>
 #include <vector>
 namespace lorentzet_validate {
 template <typename T> const T &member(const void *object, long offset) {
@@ -200,6 +234,26 @@ void tile(const Hits &hits, long id, long energy, long time, std::vector<long lo
         times.push_back(t);
     }
 }
+template <typename Truth>
+std::vector<unsigned long long> identity(const Truth &truth, const std::vector<long> &offsets,
+                                         int threshold) {
+    std::vector<unsigned long long> result;
+    const auto &events =
+        member<std::vector<GenEvent_p6>>(&truth, offsets[0]);
+    for (const auto &event : events) result.push_back(member<int>(&event, offsets[1]));
+    unsigned long long sum = 0;
+    for (const auto &particle : member<std::vector<GenParticle_p6>>(&truth, offsets[2])) {
+        const int barcode = member<int>(&particle, offsets[3]);
+        if (barcode > threshold) continue;
+        std::string bytes(reinterpret_cast<const char *>(&barcode), sizeof(barcode));
+        for (std::size_t i = 4; i < offsets.size(); ++i) {
+            bytes.append(reinterpret_cast<const char *>(&particle) + offsets[i], 4);
+        }
+        sum += std::hash<std::string>{}(bytes);
+    }
+    result.push_back(sum);
+    return result;
+}
 }
 """
 
@@ -220,13 +274,28 @@ def read_file(path: pathlib.Path, lar_cells, tile_cells, events: int | None):
     offsets = [
         hit_class.GetDataMemberOffset(name) for name in ("m_channelID", "m_energy", "m_time")
     ]
+    truth_offsets = ROOT.std.vector["long"]()
+    for class_name, *names in (
+        ("McEventCollection_p6", "m_genEvents"),
+        ("GenEvent_p6", "m_eventNbr"),
+        ("McEventCollection_p6", "m_genParticles"),
+        ("GenParticle_p6", "m_barcode", "m_pdgId", "m_px", "m_py", "m_pz"),
+    ):
+        for name in names:
+            truth_offsets.push_back(ROOT.TClass.GetClass(class_name).GetDataMemberOffset(name))
     ids, owners = ROOT.std.vector["long long"](), ROOT.std.vector["long long"]()
     energies, times, bin_times = (ROOT.std.vector["double"]() for _ in range(3))
     file = ROOT.TFile.Open(str(path))
     tree = file.Get(TREE)
+    if not tree.GetBranch(TRUTH):
+        raise SystemExit(f"error: {path} has no truth record, so its events cannot be paired")
     stop = tree.GetEntries() if events is None else min(events, tree.GetEntries())
     for entry in range(stop):
         tree.GetEntry(entry)
+        identity = cppyy.gbl.lorentzet_validate.identity(
+            getattr(tree, TRUTH), truth_offsets, SIM_BARCODE_THRESHOLD
+        )
+        accumulator.identities.append(tuple(int(value) for value in identity))
         parts = []
         for name in LAR_COLLECTIONS:
             container = getattr(tree, f"LArHitContainer_p2_{name}")
@@ -382,6 +451,22 @@ def summary(
         lines.append(f"  {name:22s} {probability:9.3g}")
         tests.append((name, probability))
     lines.append("")
+    lines.append("The same for each calorimeter on its own")
+    lines.append(" " * 14 + "".join(f"{name:>13s}" for name in CALORIMETER_HISTOGRAMS))
+    for place, name in enumerate(CALORIMETERS):
+        first, second = reference.calorimeters[name], candidate.calorimeters[name]
+        if not any(np.any(hits) for hits in first.hits + second.hits):
+            continue
+        line = f"  {name:12s}"
+        for number, histogram in enumerate(CALORIMETER_HISTOGRAMS):
+            probability = event_unit(
+                np.array(first.per_event[histogram]), np.array(second.per_event[histogram]),
+                permutations, [seed, 1 + place, number],
+            )  # fmt: skip
+            line += f"{probability:13.3g}"
+            tests.append((f"{name} {histogram}", probability))
+        lines.append(line)
+    lines.append("")
     header = (
         f"  {'sampling':12s} {'hits ref':>10s} {'hits cand':>10s} {'ratio':>14s} {'KS p':>8s}"
         f" {'E ref MeV':>11s} {'E cand MeV':>11s} {'ratio':>14s} {'KS p':>8s}"
@@ -513,6 +598,14 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
+    for number, pair in enumerate(zip(reference.identities, candidate.identities, strict=True)):
+        if pair[0] != pair[1]:
+            print(
+                f"error: event {number} is not the same in the two files; the event-unit test"
+                " pairs them",
+                file=sys.stderr,
+            )
+            return 1
     arguments.output.mkdir(parents=True, exist_ok=True)
     text, verdict = summary(reference, candidate, arguments.permutations, arguments.seed)
     (arguments.output / "summary.txt").write_text(text)

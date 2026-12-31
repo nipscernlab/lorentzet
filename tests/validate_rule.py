@@ -12,7 +12,9 @@ EVENTS = 1000
 PERMUTATIONS = 2000
 
 
-def simulate(seed: int, per_event=(20, 5, 1), shift: float = 1.0) -> validate.Accumulator:
+def simulate(
+    seed: int, per_event=(20, 5, 1), shift: float = 1.0, tile_delay: float = 0.0
+) -> validate.Accumulator:
     """Hits of EVENTS events in the first samplings, `per_event` of each on average."""
     generator = np.random.default_rng(seed)
     accumulator = validate.Accumulator()
@@ -23,12 +25,13 @@ def simulate(seed: int, per_event=(20, 5, 1), shift: float = 1.0) -> validate.Ac
         position = np.column_stack(
             [generator.normal(0, 1, layer.size), generator.uniform(-3, 3, layer.size), 2000 + layer]
         )
-        time = generator.exponential(20.0, layer.size)
+        time = generator.exponential(20.0, layer.size) + tile_delay * (layer >= 12)
         accumulator.event(layer, energy, np.arange(layer.size), position, layer, time)
     return accumulator
 
 
 reference = simulate(1)
+with_tile = (60, 15, 3) + (0,) * 9 + (1,)  # one hit in eighty in the Tile
 rare = (20, 5, 0.02)  # too few hits in the last sampling for the histograms to show its loss
 cases = {
     "another seed": (reference, simulate(2), True),
@@ -40,6 +43,16 @@ cases = {
         False,
     ),
     "a sampling gained": (reference, simulate(2, per_event=(20, 5, 1, 1)), False),
+    "a calorimeter with few hits": (
+        simulate(1, per_event=with_tile),
+        simulate(2, per_event=with_tile),
+        True,
+    ),
+    "later hits in a calorimeter with few hits": (
+        simulate(1, per_event=with_tile),
+        simulate(2, per_event=with_tile, tile_delay=3.0),
+        False,
+    ),
     "energies 10 % higher": (reference, simulate(2, shift=1.1), False),
 }
 wrong = 0
