@@ -34,3 +34,17 @@ setting field manager of 208 volumes from BeamPipe::BeamPipe: delta intersection
 setting field manager of 16672 volumes from HGTD::HGTD: delta intersection 1e-05 mm, one step 0.0001 mm, epsilon 1e-05 to 0.001, stepper of order 4
 setting field manager of 301 volumes from LArMgr::LAr::Barrel::Cryostat::Cylinder::#0: delta intersection 2e-08 mm, one step 1e-06 mm, epsilon 9e-07 to 1e-06, stepper of order 4
 setting field manager of 16288 volumes from MUONQ02::MUONQ02: delta intersection 2e-08 mm, one step 1e-06 mm, epsilon 9e-07 to 1e-06, stepper of order 4
+setting sensitive detector LAr::Barrel::Presampler::Module: 8 volumes
+setting sensitive detector LAr::EMB::STAC: 1 volumes
+setting sensitive detector LAr::EMEC::Neg::BackOuterBarrette::Module::Phidiv: 1 volumes
+setting sensitive detector LAr::EMEC::Neg::InnerWheel: 1 volumes
+setting sensitive detector LAr::EMEC::Neg::OuterWheel: 1 volumes
+setting sensitive detector LAr::EMEC::Pos::BackOuterBarrette::Module::Phidiv: 1 volumes
+setting sensitive detector LAr::EMEC::Pos::InnerWheel: 1 volumes
+setting sensitive detector LAr::EMEC::Pos::OuterWheel: 1 volumes
+setting sensitive detector LAr::Endcap::Presampler::LiquidArgon: 2 volumes
+setting sensitive detector LAr::FCAL::Module1::Gap: 1 volumes
+setting sensitive detector LAr::FCAL::Module2::Gap: 1 volumes
+setting sensitive detector LAr::FCAL::Module3::Gap: 1 volumes
+setting sensitive detector LAr::HEC::Module::Depth::Slice::Wheel: 6 volumes
+setting sensitive detector TileGeoG4SD: 10504 volumes

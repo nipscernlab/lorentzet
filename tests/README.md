@@ -37,10 +37,20 @@ lorentzet reads from the Geant4 volumes must agree to 1e-9.
 `tests/test_settings.sh` initialises the simulation without events and compares what Geant4 then
 holds with [`reference/simulation_settings.txt`](reference/simulation_settings.txt): the production
 cuts of each region, the electromagnetic options, the time at which neutrons are killed, the
-stacking action, the magnetic field at four points and the parameters of each field manager.
+stacking action, the magnetic field at four points, the parameters of each field manager and the
+number of volumes of each sensitive detector.
 `lorentzet-simulate` prints these lines in every run. The file holds what lorentzet reported when
 the test was written, not what Athena prints, so the test catches a setting that is lost or changed;
 the agreement of each value with Athena rests on the sources in `docs/reproduce.md`.
+
+The test also compares the numbers, strings and lists that the Athena components hold in their
+properties with [`reference/component_properties.txt`](reference/component_properties.txt), where
+they are those of the job of the reference in Athena 25.0.62: the calculators of the calorimeters,
+the frozen showers, the field managers, the input filters and the truth strategies.
+`scripts/export_component_properties.sh` writes the file with no CERN account.
+
+`tests/test_inputs.sh` checks that `lorentzet-simulate` refuses a table of `inputs/` that was cut or
+lost lines, and an output that is the input file or a directory.
 
 `tests/test_validate.sh` checks the acceptance rule of `scripts/validate.py` on invented hits: it
 must pass two simulations that differ only by their random numbers, and fail one that loses a

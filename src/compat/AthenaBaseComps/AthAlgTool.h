@@ -34,6 +34,7 @@ class AthAlgTool : public AthMessaging, virtual public IAlgTool {
     template <typename T>
     void declareProperty(const std::string &property, T &member, const std::string & /*doc*/ = "") {
         lorentzet::athena::declareConfigured(property, member);
+        lorentzet::athena::recordProperty(this, property, member);
     }
 
   private:
