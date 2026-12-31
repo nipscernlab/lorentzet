@@ -537,7 +537,8 @@ quantity per event stays in the summary as information, since it does not use th
 rule, then with the 60 tests that leave out those of each calorimeter, was checked on three
 comparisons: lorentzet passes (smallest probability 0.020), the reference with another seed passes
 (0.012), and lorentzet before the fast simulation of the reference (D54) fails in 23 tests. With the
-95 tests the reference with another seed passes too (0.012).
+95 tests the reference with another seed passes too (0.012), and so does lorentzet on both samples
+(0.028 and 0.0062, [`docs/validation`](validation/README.md)).
 
 The rule was fixed on 2026-12-28, when the comparison on the EPOS LHC sample had been seen and that
 on the Pythia 8 sample (D58) had not been made, so the second is the independent confirmation. The
@@ -805,16 +806,17 @@ property that lorentzet configures and no component declares now stops the progr
   1000 events of the validation (D43), with every part of the reference that makes hits (D13, D48 to
   D54), the comparison passes the acceptance rule (D45). lorentzet leaves in each of the 24
   samplings as many hits and as much energy per event as the reference, within the error for paired
-  events: hits 0.96 to 1.14 times, the largest departure 2.1 errors (TileExt2), and energy 0.87 to
-  1.09 times, the largest departure 2.3 errors (HEC3). The histograms of CaloHitAnalysis give
-  probabilities of 0.096 or more with the event as the unit. A smaller difference can remain: the
-  rule detects half of the time a departure of the energy of 2 % in FCAL0, 2 to 3 % in EMB1, EMB2,
-  EME1 and EME2, 10 % in EMB3 and up to 60 % in the Tile gap, where there is little energy
+  events: hits 0.97 to 1.07 times, the largest departure 2.1 errors (FCAL2), and energy 0.92 to
+  1.07 times, the largest departure 2.2 errors (FCAL2, probability 0.028 against the threshold of
+  0.00053). The histograms of CaloHitAnalysis give probabilities of 0.44 or more with the event as
+  the unit, and of 0.072 or more for each calorimeter on its own. A smaller difference can remain:
+  the rule detects half of the time a departure of the energy of 2 % in FCAL0, 2 to 3 % in EMB1,
+  EMB2, EME1 and EME2, 9 % in EMB3 and up to 60 % in the Tile samplings with little energy
   ([`docs/validation`](validation/README.md) has the table). On the 1000 events of the high-pT
-  sample (D58) the comparison passes too: hits 0.97 to 1.02 times, the largest departure 2.1 errors
-  (TileExt0), and energy 0.87 to 1.07 times, the largest departure 2.5 errors (TileExt0, probability
-  0.012 against the threshold of 0.00083). The histograms of CaloHitAnalysis give 0.13 or more
-  there, except the energy of each cell summed in an event, with 0.030.
+  sample (D58) the comparison passes too: hits 0.98 to 1.05 times, the largest departure 2.0 errors
+  (HEC1), and energy 0.89 to 1.09 times, the largest departure 2.7 errors (TileExt1, probability
+  0.0062). The histograms of CaloHitAnalysis give 0.080 or more there, and 0.013 or more for each
+  calorimeter on its own.
 - Generator weight names are not written (D40).
 
 - Random numbers: each event has the vertex of the reference (D35) and starts Geant4 from the
