@@ -481,6 +481,8 @@ files=(
     Control/CxxUtils/CxxUtils/vec_fb.h
 )
 
+# What is not in the list goes: the directory holds these files and the patches, nothing else.
+find "${target}" -mindepth 1 -maxdepth 1 ! -name patches -exec rm -rf {} +
 for file in "${files[@]}"; do
     mkdir -p "${target}/$(dirname "${file}")"
     curl --silent --fail --show-error --output "${target}/${file}" "${base}/${file}"

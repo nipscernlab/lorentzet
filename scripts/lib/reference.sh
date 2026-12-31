@@ -46,7 +46,10 @@ in_container() {
             cd /w/build
             export ATLAS_LOCAL_ROOT_BASE=/cvmfs/atlas.cern.ch/repo/ATLASLocalRootBase
             source "${ATLAS_LOCAL_ROOT_BASE}/user/atlasLocalSetup.sh" -q
-            asetup "$1" >asetup.log 2>&1
+            if ! asetup "$1" >asetup.log 2>&1; then
+                echo "asetup $1 failed (build/asetup.log)" >&2
+                exit 1
+            fi
             export LORENTZET_PROJECT=$1
             cd "/w/$2"
             shift 2

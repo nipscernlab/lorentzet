@@ -116,7 +116,9 @@ void HitsFileWriter::write(const std::array<const LArHitContainer *, 4> &lar,
     if (m_withInput) {
         throw std::runtime_error("hits file: an event without its truth record");
     }
-    m_tree->Fill();
+    if (m_tree->Fill() < 0) {
+        throw std::runtime_error("hits file: an event could not be written");
+    }
 }
 
 void HitsFileWriter::write(const std::array<const LArHitContainer *, 4> &lar,
@@ -142,10 +144,14 @@ void HitsFileWriter::close() {
     if (m_tree == nullptr) {
         return;
     }
+    // ROOT reports a failed write, on a full disk for instance, only through these values.
     m_file->cd();
-    m_tree->Write();
+    const bool written = m_tree->Write() > 0;
     m_tree = nullptr;
     m_file->Close();
+    if (!written || m_file->TestBit(TFile::kWriteError)) {
+        throw std::runtime_error("hits file: the file could not be written completely");
+    }
 }
 
 HitsFileReader::HitsFileReader(const std::string &path)

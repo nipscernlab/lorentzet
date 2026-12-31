@@ -18,11 +18,13 @@ else
     fail "regions or voxel densities differ from the reference (diff above)"
 fi
 
-aligned=$(grep -c -E "LAr alignment key [A-Z0-9_]+: 1 transform" "${output}" || true)
-if [[ "${aligned}" -eq 20 ]]; then
-    echo "ok: the 20 LAr alignment keys are applied once each"
+# Each key of the LAr alignment moves one transform, by the translation in /LAR/Align, or by none
+# when the folder has no entry for it (tests/reference/lar_alignment.txt).
+if grep -E "^  LAr alignment " "${output}" | sed -e 's/^  LAr alignment //' \
+    | diff -u -I '^#' tests/reference/lar_alignment.txt -; then
+    echo "ok: the 20 LAr alignment keys are applied once each, with the translations of /LAR/Align"
 else
-    fail "${aligned} of the 20 LAr alignment keys applied once"
+    fail "the LAr alignment differs from the reference (diff above)"
 fi
 # The FCAL modules, which the frozen showers place their energy in, sit where Athena puts them and
 # have the size it gives them (tests/reference/fcal_modules.txt, from

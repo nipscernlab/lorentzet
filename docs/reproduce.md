@@ -175,7 +175,8 @@ twice; Athena keeps it in `Geo2G4Svc` for the whole job, and lorentzet until the
 The LAr alignment is applied as `LArAlignHelper::applyAlignments` does: each alignable
 transform is found by the volume it places (the keys of `LArGeoAlgsNV`, `LArGeoBarrel`,
 `LArGeoEndcap`, `LArGeoHec`, `LArGeoFcal`), its delta is set from the table, or cleared when the
-table has no entry. All 20 keys are found once.
+table has no entry, which is the case of `FCAL_POS` and `FCAL_NEG`. All 20 keys are found once, and
+a key of the table that matches no transform stops the program.
 ([#13](https://github.com/nipscernlab/lorentzet/pull/13))
 
 #### D13
@@ -499,9 +500,8 @@ The comparison passes when no test falls below 0.05 over the number of tests. At
 gives no rule that applies: its simulation tests compare two files exactly, with the same seeds
 (`acmd.py diff-root`), and DCube applies binned tests to each histogram. The binned Kolmogorov
 test of `TH1::KolmogorovTest` takes every hit as independent, and the hits of one shower fall
-together, so it rejects the reference against itself; `scripts/validate.py` still writes its
-probability, which users of `CaloHitAnalysis` know, but it does not count. The tests that count
-use that the two files hold the same EVNT events in the same order
+together, so `scripts/validate.py` does not use it. Its tests use that the two files hold the same
+EVNT events in the same order
 ([issue #44](https://github.com/nipscernlab/lorentzet/issues/44),
 [issue #48](https://github.com/nipscernlab/lorentzet/issues/48)):
 
@@ -516,9 +516,11 @@ use that the two files hold the same EVNT events in the same order
   0.41 (energy) of the error of independent samples, in the median.
 
 These are 60 tests on the events of the validation, and the comparison passes when none has a
-probability below 0.05/60, so that a simulation equal to the reference fails at most once in
-twenty. The rule applies from 1000 paired events up, the summary ends with the verdict, and
-`--require-pass` makes the script fail without it. The two-sample Kolmogorov test of each
+probability below 0.05/60, so that a simulation equal to the reference fails about once in
+twenty. A histogram or a sampling that only one of the files fills counts too, with the
+probability that all its events fall in the same file by chance. The rule applies from 1000 paired
+events up, the summary ends with the verdict, and `--require-pass` makes the script fail without
+it. The two-sample Kolmogorov test of each
 quantity per event stays in the summary as information, since it does not use the pairing. The
 rule was checked on three comparisons: lorentzet passes (smallest probability 0.020), the
 reference with another seed passes (0.012), and lorentzet before the fast simulation of the

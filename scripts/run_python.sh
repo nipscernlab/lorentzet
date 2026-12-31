@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs a command in the AlmaLinux 9 container of ATLAS with the public LCG view of CERN on CVMFS
-# (sft.cern.ch), without Athena: the Python, uproot, NumPy and Ruff of LCG_109. It shows that a
+# (sft.cern.ch), without Athena: the Python, uproot, NumPy and gcovr of LCG_109. It shows that a
 # hits file reads with no ATLAS software (issue #7).
 #
 # Usage: scripts/run_python.sh COMMAND [ARGUMENTS...]

@@ -47,9 +47,10 @@ for name in emb emec fcal hec; do
     if ! grep -q "^LAr fields without a cell in the identifier tables: 0$" \
         "build/test_lar_${name}.log"; then
         fail "the ${name} run has LAr fields without a cell (build/test_lar_${name}.log)"
+    else
+        echo "ok: every LAr hit of the ${name} run has a cell of the identifier tables"
     fi
 done
-echo "ok: every LAr hit has a cell of the identifier tables"
 
 # check RUN COLLECTION MIN MAX TEXT: in every event the collection holds hits of a total energy
 # between MIN and MAX MeV.

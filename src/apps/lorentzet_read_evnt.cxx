@@ -116,9 +116,13 @@ bool same(const McEventCollection &first, const McEventCollection &second) {
             }
         }
         for (std::size_t j = 0; j < a.vertices().size(); ++j) {
-            const auto &v = a.vertices().at(j)->position();
-            const auto &w = b.vertices().at(j)->position();
-            if (v.x() != w.x() || v.y() != w.y() || v.z() != w.z() || v.t() != w.t()) {
+            const auto &vertexA = a.vertices().at(j);
+            const auto &vertexB = b.vertices().at(j);
+            const auto &v = vertexA->position();
+            const auto &w = vertexB->position();
+            if (HepMC::barcode(vertexA) != HepMC::barcode(vertexB) ||
+                vertexA->status() != vertexB->status() || v.x() != w.x() || v.y() != w.y() ||
+                v.z() != w.z() || v.t() != w.t()) {
                 return false;
             }
         }
@@ -189,7 +193,6 @@ int run(const Options &options) {
                               << position.t() << std::defaultfloat << '\n';
                 }
             }
-            continue;
         }
         std::cout << "event " << event << ": run " << info.runNumber << ", event "
                   << info.eventNumber << ", channel " << info.mcChannelNumber << ", "
@@ -246,6 +249,9 @@ int run(const Options &options) {
                 ++failed;
             }
         }
+    }
+    if (options.roundTrip && reader.events() == 0) {
+        throw std::runtime_error("no event to compare in the round trip");
     }
     if (options.roundTrip) {
         std::cout << (failed == 0 ? "round trip: identical\n" : "round trip: FAILED\n");

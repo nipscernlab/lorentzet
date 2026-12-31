@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs locally what CI runs, in the same order (AGENTS.md, "The one command"), but for the commit
-# messages, which the workflow of the organisation checks on the pull request.
+# messages, which the workflow of the organisation checks on the pull request, and the workflow
+# files, which actionlint checks there.
 # The formatters and linters are those of the code style workflow of the organisation
 # (nipscernlab/.github, code-style.yml), in the versions it pins; a tool on the path in another
 # version stops the check.
@@ -55,6 +56,12 @@ echo "== Athena code"
 # repository and the patches; this also checks that every file still downloads anonymously.
 scripts/import_athena.sh
 git diff --exit-code -- third_party/athena
+stray=$(git ls-files --others --exclude-standard -- third_party/athena)
+if [[ -n "${stray}" ]]; then
+    echo "check.sh: files of third_party/athena that are not committed:" >&2
+    echo "${stray}" >&2
+    exit 1
+fi
 
 echo "== C++ build"
 scripts/build.sh

@@ -50,6 +50,7 @@
 #include "lorentzet/simulation/MagneticField.h"
 #include "lorentzet/simulation/PrimaryGenerators.h"
 #include "lorentzet/simulation/ReferencePhysics.h"
+#include "lorentzet/simulation/SettingsReport.h"
 #include "lorentzet/simulation/SimulationTruth.h"
 #include "lorentzet/simulation/TileHitsCollector.h"
 
@@ -88,6 +89,9 @@ Options parse(const std::vector<std::string> &arguments) {
             options.particle.phi = std::stod(value);
         } else if (argument == "--events") {
             options.events = std::stoi(value);
+            if (options.events < 0) {
+                throw std::invalid_argument("--events cannot be negative");
+            }
         } else if (argument == "--seed") {
             options.seed = std::stol(value);
         } else if (argument == "--output") {
@@ -170,6 +174,7 @@ int main(int argc, char **argv) {
         lorentzet::simulation::sendElectromagneticCommands();
         runManager->Initialize();
         lorentzet::simulation::applyReferenceCuts(*physics);
+        lorentzet::simulation::reportSettings(std::cout);
         runManager->BeamOn(events);
         if (file) {
             file->close();
@@ -181,7 +186,9 @@ int main(int argc, char **argv) {
                                      "the reference");
         }
         std::cout << "LAr fields without a cell in the identifier tables: "
-                  << lorentzet::athena::larIdentifierMisses() << '\n';
+                  << lorentzet::athena::larIdentifierMisses() << '\n'
+                  << "Tile fields without a cell in the lookup: "
+                  << lorentzet::athena::tileIdentifierMisses() << '\n';
         // The run manager is not deleted: its destructor cleans the volume stores, which the
         // assemblies of the geometry still reference until the end of the process.
         return EXIT_SUCCESS;

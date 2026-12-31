@@ -75,7 +75,7 @@ std::optional<std::string> keyFor(const std::string &name, double z, int identif
 struct Walk {
     const AlignmentTable &table;
     std::map<const GeoAlignableTransform *, std::string> assigned;
-    std::map<std::string, int> counts;
+    std::map<std::string, AlignedKey> keys;
 
     void assign(const GeoAlignableTransform *transform, const std::string &key) {
         const auto [it, inserted] = assigned.emplace(transform, key);
@@ -86,13 +86,18 @@ struct Walk {
             }
             return;
         }
-        ++counts[key];
+        AlignedKey &aligned = keys[key];
+        ++aligned.transforms;
         // GeoModel keeps the delta in the node; the tree is ours, so the const of the read
         // interface is cast away here, as Athena changes the same nodes through StoredAlignX.
         auto *node = const_cast<GeoAlignableTransform *>(transform);
         const auto delta = table.find(key);
         if (delta != table.end()) {
             node->setDelta(delta->second);
+            aligned.inTable = true;
+            // GeoModel gives the delta only as part of the transform.
+            aligned.translation =
+                (node->getDefTransform().inverse() * node->getTransform()).translation();
         } else {
             node->clearDelta();
         }
@@ -169,16 +174,24 @@ AlignmentTable readLArAlignment(const std::string &path) {
         for (std::size_t k = 0; k < m.size(); ++k) {
             delta(static_cast<Eigen::Index>(k / 4), static_cast<Eigen::Index>(k % 4)) = m[k];
         }
-        table.emplace(key, delta);
+        if (!table.emplace(key, delta).second) {
+            throw std::runtime_error("LAr alignment: repeated key at line " +
+                                     std::to_string(number) + " of " + path);
+        }
     }
     return table;
 }
 
-std::map<std::string, int> applyLArAlignment(const PVConstLink &world,
-                                             const AlignmentTable &table) {
+std::map<std::string, AlignedKey> applyLArAlignment(const PVConstLink &world,
+                                                    const AlignmentTable &table) {
     Walk walk{table, {}, {}};
     walk.descend(*world, GeoTrf::Transform3D::Identity());
-    return walk.counts;
+    for (const auto &[key, delta] : table) {
+        if (!walk.keys.contains(key)) {
+            throw std::runtime_error("LAr alignment: no transform for the key " + key);
+        }
+    }
+    return walk.keys;
 }
 
 } // namespace lorentzet::geometry

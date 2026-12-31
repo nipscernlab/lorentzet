@@ -130,7 +130,8 @@ class ExportTileLookup(PyAthena.Alg):
             "int lorentzetTileUshape(IGeoModelSvc* service) {"
             " const auto* tool = dynamic_cast<const TileDetectorTool*>("
             " service->getTool(\\"TileDetectorTool\\"));"
-            " return tool ? tool->uShape() : 0; }"
+            " if (!tool) throw std::runtime_error(\\"no TileDetectorTool\\");"
+            " return tool->uShape(); }"
         )
         geo_model = PyAthena.py_svc("GeoModelSvc", iface="IGeoModelSvc")
         lines.append(f"ushape {cppyy.gbl.lorentzetTileUshape(geo_model)}")

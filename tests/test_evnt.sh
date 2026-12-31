@@ -28,6 +28,14 @@ scripts/simulate_athena.sh "${evnt}" "${events}" build/test_evnt_athena.root \
 scripts/run.sh build/lorentzet-simulate --evnt "${evnt}" --events "${events}" \
     --output build/test_evnt.root >build/test_evnt.log 2>&1
 
+# Every hit of the events finds its cell in the identifier tables.
+if grep -q "^LAr fields without a cell in the identifier tables: 0$" build/test_evnt.log \
+    && grep -q "^Tile fields without a cell in the lookup: 0$" build/test_evnt.log; then
+    echo "ok: every hit of the generator events has an identifier"
+else
+    fail "hits without an identifier (build/test_evnt.log)"
+fi
+
 # The reference requests the alignment of the ITk and never retrieves it, while it retrieves that of
 # the LAr, the only one lorentzet applies (docs/reproduce.md, D57).
 readonly reference_log=build/simulate_athena/log.EVNTtoHITS
@@ -41,12 +49,9 @@ fi
 
 # What the truth record of the Athena file holds, read with the Athena converter, and what the
 # lorentzet file holds, read with uproot, without ROOT or Athena. Sorted, since the two readers
-# print the vertices and the particles in separate passes.
-{
-    scripts/run.sh build/lorentzet-read-evnt --truth --vertices build/test_evnt_athena.root
-    scripts/run.sh build/lorentzet-read-evnt --truth --event-info --particles \
-        build/test_evnt_athena.root
-} 2>build/test_evnt_athena.read.err | grep -E '^(info |particle |event [0-9]+: first vertex)' \
+# print the lines in another order.
+scripts/run.sh build/lorentzet-read-evnt --truth --vertices --event-info --particles \
+    build/test_evnt_athena.root 2>build/test_evnt_athena.read.err | grep -E '^(info |particle |event [0-9]+: first vertex)' \
     | LC_ALL=C sort >build/test_evnt_athena.input
 scripts/run_python.sh python scripts/read_hits.py --truth build/test_evnt.root \
     2>build/test_evnt.input.err | LC_ALL=C sort >build/test_evnt.input
