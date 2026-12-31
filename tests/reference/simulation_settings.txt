@@ -1,0 +1,36 @@
+# The settings that Geant4 holds once lorentzet-simulate is initialised, as it reports them
+# (src/lorentzet/simulation/SettingsReport.h), run on 2026-12-31. The values that lorentzet sets come
+# from the configuration of Athena 25.0.62: docs/reproduce.md gives the source of each. The field is
+# that of the public map of ATLAS. A line that changes is a change of the simulation.
+setting cuts BeampipeFwdCut gamma 10 mm e- 10 mm e+ 10 mm proton 1 mm
+setting cuts DeadMaterial gamma 1 mm e- 1 mm e+ 1 mm proton 1 mm
+setting cuts DefaultRegionForParallelWorld gamma 1 mm e- 1 mm e+ 1 mm proton 1 mm
+setting cuts DefaultRegionForTheWorld gamma 1 mm e- 1 mm e+ 1 mm proton 1 mm
+setting cuts DriftWall gamma 1 mm e- 0.05 mm e+ 0.05 mm proton 1 mm
+setting cuts DriftWall1 gamma 1 mm e- 1 mm e+ 1 mm proton 1 mm
+setting cuts DriftWall2 gamma 1 mm e- 1 mm e+ 1 mm proton 1 mm
+setting cuts EMB gamma 0.1 mm e- 0.1 mm e+ 0.1 mm proton 1 mm
+setting cuts EMEC gamma 0.1 mm e- 0.1 mm e+ 0.1 mm proton 1 mm
+setting cuts FCAL gamma 0.03 mm e- 0.03 mm e+ 0.03 mm proton 1 mm
+setting cuts FCAL2Para gamma 0.03 mm e- 0.03 mm e+ 0.03 mm proton 1 mm
+setting cuts FCALPara gamma 0.03 mm e- 0.03 mm e+ 0.03 mm proton 1 mm
+setting cuts HEC gamma 1 mm e- 1 mm e+ 1 mm proton 1 mm
+setting cuts HGTD gamma 0.05 mm e- 0.05 mm e+ 0.05 mm proton 1 mm
+setting cuts ITkPixel gamma 0.05 mm e- 0.05 mm e+ 0.05 mm proton 1 mm
+setting cuts ITkStrip gamma 0.05 mm e- 0.05 mm e+ 0.05 mm proton 1 mm
+setting cuts PreSampLAr gamma 1 mm e- 1 mm e+ 1 mm proton 1 mm
+setting em applyCuts 1
+setting em generalProcess 1
+setting em woodcock EMEC
+setting neutron 1 MeV at 149.9 ns lives
+setting neutron 1 MeV at 150.1 ns killed
+setting stacking AthenaStackingAction set
+setting field at 0 0 0 mm: 0.00080 -0.00100 1.99720 T
+setting field at 800 300 2000 mm: 0.23513 0.08875 1.68423 T
+setting field at 1600 0 500 mm: 0.03663 0.00000 -0.05680 T
+setting field at 6000 3000 1000 mm: -0.32577 0.59092 -0.00042 T
+setting field manager of the world: delta intersection 0.001 mm, one step 0.01 mm, epsilon 5e-05 to 0.001, stepper of order 4
+setting field manager of 208 volumes from BeamPipe::BeamPipe: delta intersection 1e-05 mm, one step 0.0001 mm, epsilon 1e-05 to 0.001, stepper of order 4
+setting field manager of 16672 volumes from HGTD::HGTD: delta intersection 1e-05 mm, one step 0.0001 mm, epsilon 1e-05 to 0.001, stepper of order 4
+setting field manager of 301 volumes from LArMgr::LAr::Barrel::Cryostat::Cylinder::#0: delta intersection 2e-08 mm, one step 1e-06 mm, epsilon 9e-07 to 1e-06, stepper of order 4
+setting field manager of 16288 volumes from MUONQ02::MUONQ02: delta intersection 2e-08 mm, one step 1e-06 mm, epsilon 9e-07 to 1e-06, stepper of order 4

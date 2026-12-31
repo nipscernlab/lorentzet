@@ -84,8 +84,17 @@ int main(int argc, char **argv) {
         lorentzet::geometry::AtlasGeometry geometry(
             lorentzet::geometry::GeometryInputs::inDirectory(options.inputs));
         std::cout << "GeoModel tree read and aligned in " << secondsSince(start) << " s\n";
-        for (const auto &[key, count] : geometry.alignedKeys()) {
-            std::cout << "  LAr alignment key " << key << ": " << count << " transform(s)\n";
+        // In the columns of tests/reference/lar_alignment.txt.
+        for (const auto &[key, aligned] : geometry.alignedKeys()) {
+            std::cout << "  LAr alignment " << key << ' ' << aligned.transforms;
+            if (aligned.inTable) {
+                const auto &shift = aligned.translation;
+                std::cout << std::flush;
+                std::printf(" %.4f %.4f %.4f\n", shift.x(), shift.y(), shift.z());
+                std::fflush(stdout);
+            } else {
+                std::cout << " none\n";
+            }
         }
 
         G4VPhysicalVolume *world = geometry.buildWorld();
@@ -123,6 +132,9 @@ int main(int argc, char **argv) {
                 if (volume->CheckOverlaps(options.points, 0., false, 1)) {
                     ++overlaps;
                 }
+            }
+            if (checked == 0) {
+                throw std::runtime_error("no volume starts with " + options.overlapPrefix);
             }
             std::cout << "Overlap check of " << checked << " volumes starting with "
                       << options.overlapPrefix << ": " << overlaps << " overlap(s), "

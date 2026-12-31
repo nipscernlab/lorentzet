@@ -74,9 +74,18 @@ std::map<std::string, Envelope> readEnvelopes(const std::string &path, bool &ena
             while (words >> value) {
                 values.push_back(value);
             }
+            if (!words.eof()) {
+                throw std::runtime_error("EVNT input: malformed envelope in " + path);
+            }
         } else if (!first.empty()) {
             region = first;
             words >> envelopes[region].node;
+        }
+    }
+    for (const auto &entry : envelopes) {
+        const Envelope &envelope = entry.second;
+        if (envelope.node.empty() || envelope.r.empty() || envelope.r.size() != envelope.z.size()) {
+            throw std::runtime_error("EVNT input: incomplete envelope in " + path);
         }
     }
     return envelopes;

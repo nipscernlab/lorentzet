@@ -23,7 +23,9 @@ The test also checks that the physical volumes keep the names the builder gives 
 reference (D13 in `docs/reproduce.md`): the field managers and the photon Russian roulette of the
 reference read these names, and the test finds the physical volume `LArBarrel` by its name.
 
-The test also checks that each of the 20 LAr alignment keys is applied to exactly one transform.
+The test also checks that each of the 20 LAr alignment keys moves exactly one transform, by the
+translation that [`reference/lar_alignment.txt`](reference/lar_alignment.txt) gives, read back from
+the geometry.
 
 The test also checks the position and size of the FCAL modules, which the frozen showers of the
 reference read to place their energy (`docs/reproduce.md`, D54).
@@ -31,6 +33,18 @@ reference read to place their energy (`docs/reproduce.md`, D54).
 tube of each module as `FCALDetectorManager` of Athena 25.0.62 gives them, with the conditions of
 the reference; `scripts/export_fcal_modules.sh` writes it with no CERN account. The values that
 lorentzet reads from the Geant4 volumes must agree to 1e-9.
+
+`tests/test_settings.sh` initialises the simulation without events and compares what Geant4 then
+holds with [`reference/simulation_settings.txt`](reference/simulation_settings.txt): the production
+cuts of each region, the electromagnetic options, the time at which neutrons are killed, the
+stacking action, the magnetic field at four points and the parameters of each field manager.
+`lorentzet-simulate` prints these lines in every run. The file holds what lorentzet reported when
+the test was written, not what Athena prints, so the test catches a setting that is lost or changed;
+the agreement of each value with Athena rests on the sources in `docs/reproduce.md`.
+
+`tests/test_validate.sh` checks the acceptance rule of `scripts/validate.py` on invented hits: it
+must pass two simulations that differ only by their random numbers, and fail one that loses a
+sampling, one that gains a sampling and one whose energies are 10 % higher.
 
 `tests/test_lar.sh` simulates 50 GeV electrons from the origin at eta 0.35, 2.0 and 3.8, into the
 EMB, the EMEC and the FCAL, and 50 GeV pions at eta 2.0, into the HEC, with `lorentzet-simulate`.
@@ -65,25 +79,25 @@ Athena converters must read back the same number of hits in every collection and
 same energy within the precision of the 18 bit packing, uproot must read exactly what the Athena
 converters read, and every LAr hit must carry the hash of a cell of its calorimeter.
 
-`tests/test_evnt.sh` checks the reading of EVNT against Athena itself, with no stored reference.
-It reads the 3 events of `inputs/epos900311_3.EVNT.root` and writes them back with the Athena
-converter, which must give the same particles and vertices. It then simulates them with Athena, with
-the configuration of the reference (`scripts/simulate_athena.sh`), and with `lorentzet-simulate`.
-The event information, the first vertex of each event and the barcode, PDG code, status and
-momentum of every particle of the generator, read from the truth record of the Athena file with the
-Athena converter and from the lorentzet file with uproot, must be the same, line by line; so must
-the versions, checksums and members of the classes of the hits and of the truth record. Both truth
-records must also hold, in every event, the vertices and particles that the simulation adds with the
-truth strategy of the reference (`docs/reproduce.md`, D55), numbered as its barcode service numbers
-them: particles from 200001 and vertices from -200001, one after the other. Which interactions are
-recorded depends on the random numbers of Geant4, so they are not compared line by line. The hits are
-not compared line by line, since Geant4 draws other random numbers; the test only runs
+`tests/test_evnt.sh` checks the reading of EVNT against Athena itself, with no stored reference. It
+reads the 3 events of `inputs/epos900311_3.EVNT.root` and writes them back with the Athena
+converter, which must give the same particles and vertices. It then simulates them with Athena,
+with the configuration of the reference (`scripts/simulate_athena.sh`), and with
+`lorentzet-simulate`. The event information, the first vertex of each event and the barcode, PDG
+code, status and momentum of every particle of the generator, read from the truth record of the
+Athena file with the Athena converter and from the lorentzet file with uproot, must be the same,
+line by line, and every hit of lorentzet must find its identifier. The versions, checksums and
+members of the classes of the hits and of the truth record must be the same too. Both truth records
+must also hold, in every event, the vertices and particles that the simulation adds with the truth
+strategy of the reference (`docs/reproduce.md`, D55), numbered as its barcode service numbers them:
+particles from 200001 and vertices from -200001, one after the other. Which interactions are
+recorded depends on the random numbers of Geant4, so they are not compared line by line. The hits
+are not compared line by line, since Geant4 draws other random numbers; the test only runs
 `scripts/validate.py` on the two files, which must read the 3 events of each, pair them for its
 test with the event as the unit (`docs/reproduce.md`, D45), say that the acceptance rule is not
-applied to so few events and draw its figures.
-The test also reads the log of the reference, which must retrieve the LAr alignment and request
-that of the ITk without retrieving it (`docs/reproduce.md`, D57). The comparison in distribution is
-the validation against the reference
+applied to so few events and draw its figures. The test also reads the log of the reference, which
+must retrieve the LAr alignment and request that of the ITk without retrieving it
+(`docs/reproduce.md`, D57). The comparison in distribution is the validation against the reference
 ([issue #9](https://github.com/nipscernlab/lorentzet/issues/9)).
 
 `tests/test_looper.sh` makes the looper killer of the reference fire (`docs/reproduce.md`, D56).

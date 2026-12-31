@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Checks that every input listed in SOURCES.md is reachable with no credentials
-# (issue #3). A cvmfs row must exist under a CVMFS mount; a url row must answer
-# an anonymous request.
+# (issue #3). A cvmfs row must exist under a CVMFS mount; a url row must answer an
+# anonymous request with the file itself. No source is a web page, so an answer in
+# HTML is a login page or a challenge to robots, which GitLab returns with status
+# 200, and fails.
 set -euo pipefail
 
 top=$(git rev-parse --show-toplevel)
@@ -24,10 +26,13 @@ while IFS="|" read -r _ name kind location _; do
             fi
             ;;
         url)
-            if curl --silent --fail --location --output /dev/null "${location}"; then
-                result=ok
-            else
+            if ! content=$(curl --silent --fail --location --output /dev/null \
+                --write-out "%{content_type}" "${location}"); then
                 result=UNREACHABLE
+            elif [[ "${content}" == text/html* ]]; then
+                result="NOT A FILE"
+            else
+                result=ok
             fi
             ;;
         *)

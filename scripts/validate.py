@@ -11,24 +11,26 @@ scripts/export_cell_positions.sh. Added to them, per calorimeter sampling: the n
 the energy of each event, the energy of each cell summed over its hits in an event, and the time
 of each LAr hit and of each time bin of a Tile hit, with the fraction of them later than 150 ns.
 
-Each pair of histograms is compared with the binned Kolmogorov test of ROOT (TH1::KolmogorovTest,
-overflows included as StatOverflows does), and each per-event quantity with the two-sample
-Kolmogorov test. The ratio of the means, candidate over reference, carries its statistical error
-with the events paired, since both files simulate the same events: the standard error of the
-candidate minus the ratio times the reference, event by event, over the mean of the reference.
+Each per-event quantity is compared with the two-sample Kolmogorov test. The ratio of the means,
+candidate over reference, carries its statistical error with the events paired, since both files
+simulate the same events: the standard error of the candidate minus the ratio times the reference,
+event by event, over the mean of the reference.
 
-The binned test takes every entry as independent, and the hits of one shower are not: they fall
-together, so its probability comes out too small. Each pair of histograms therefore also gets a
-probability with the event as the unit (issue #44). The two files hold the same EVNT events in the
-same order, so a permutation swaps the two members of each pair of events with probability one
-half; the probability is the fraction of the permutations, the measured arrangement counted among
-them, whose Kolmogorov distance between the two summed histograms is at least the measured one.
+The binned Kolmogorov test of ROOT takes every entry as independent, and the hits of one shower are
+not: they fall together, so its probability would come out too small. Each pair of histograms gets
+instead a probability with the event as the unit (issue #44). The two files hold the same EVNT
+events in the same order, so a permutation swaps the two members of each pair of events with
+probability one half; the probability is the fraction of the permutations, the measured arrangement
+counted among them, whose Kolmogorov distance between the two summed histograms is at least the
+measured one.
 
 The acceptance rule (issue #48) takes as tests the histograms, with the probability of the
 event-unit test, and the ratios of the hits and of the energy of each sampling, with the two-sided
 normal probability of their departure from one. The comparison passes when no test has a
 probability below 0.05 over the number of tests, so that a simulation equal to the reference fails
-at most once in twenty. The rule applies from 1000 paired events up.
+about once in twenty. The rule applies from 1000 paired events up. A histogram or a sampling that
+only one of the files fills is a difference like any other: its probability is that of the hits of
+all its events falling on the same side by chance.
 
 The HITS files of Athena keep their branches unsplit, which uproot does not read, so both files are
 read with ROOT, in the environment of Athena 25.0.62 that scripts/run.sh sets up, which also has
@@ -49,7 +51,7 @@ import matplotlib
 import numpy as np
 import ROOT
 from read_hits import LAR_COLLECTIONS, TILE_COLLECTION, TREE, expand_energies, expand_times
-from scipy import special, stats
+from scipy import stats
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -123,6 +125,7 @@ class Accumulator:
         }
         self.per_event = {name: [] for name in self.histograms}  # the same, event by event
         self.events = 0
+        self.no_cell = 0  # Tile hits whose PMT has no cell
         self.hits = []  # per event, per sampling
         self.energy = []  # per event, per sampling
         self.late = np.zeros(len(SAMPLINGS))
@@ -239,6 +242,7 @@ def read_file(path: pathlib.Path, lar_cells, tile_cells, events: int | None):
             where = np.searchsorted(tile_keys, pmts)
             nearest = tile_keys[np.minimum(where, tile_keys.size - 1)]
             found = (where < tile_keys.size) & (nearest == pmts)
+            accumulator.no_cell += np.count_nonzero(~found)
             rows = tile_rows[where[found]]
             energy = array(energies, np.float64)[found]
             # The time of each time bin of the hits whose PMT has a cell.
@@ -261,13 +265,9 @@ def read_file(path: pathlib.Path, lar_cells, tile_cells, events: int | None):
     return accumulator
 
 
-def kolmogorov(first: np.ndarray, second: np.ndarray) -> float:
-    """TH1::KolmogorovTest of ROOT for two unweighted histograms, overflows included."""
-    n1, n2 = first.sum(), second.sum()
-    if n1 == 0 or n2 == 0:
-        return float("nan")
-    distance = np.max(np.abs(np.cumsum(first) / n1 - np.cumsum(second) / n2))
-    return float(special.kolmogorov(distance * math.sqrt(n1 * n2 / (n1 + n2))))
+def one_sided(events: int) -> float:
+    """Probability that `events` events, all in the same file of the two, fall there by chance."""
+    return min(1.0, 2.0 ** (1 - events))
 
 
 def event_unit(first: np.ndarray, second: np.ndarray, permutations: int, seed) -> float:
@@ -278,8 +278,10 @@ def event_unit(first: np.ndarray, second: np.ndarray, permutations: int, seed) -
     leaves the hits of an event together.
     """
     sum_first, sum_second = first.sum(axis=0), second.sum(axis=0)
-    if sum_first.sum() == 0 or sum_second.sum() == 0:
+    if sum_first.sum() == 0 and sum_second.sum() == 0:
         return float("nan")
+    if sum_first.sum() == 0 or sum_second.sum() == 0:
+        return one_sided(np.count_nonzero((first + second).sum(axis=1)))
 
     def distances(one: np.ndarray, other: np.ndarray) -> np.ndarray:
         n1 = one.sum(axis=-1, keepdims=True)
@@ -316,8 +318,15 @@ def ratio(candidate: np.ndarray, reference: np.ndarray):
     return value, residual.std(ddof=1) / math.sqrt(candidate.size) / mr
 
 
-def departure(value: float, error: float) -> float:
-    """Two-sided normal probability of the departure of a ratio from one."""
+def departure(candidate: np.ndarray, reference: np.ndarray) -> float:
+    """Two-sided normal probability of the departure of the ratio of the means from one.
+
+    When only one of the files has something to compare there is no ratio, and the probability is
+    that of one_sided. No probability when neither has, or when the two are equal event by event.
+    """
+    if (candidate.sum() == 0) != (reference.sum() == 0):
+        return one_sided(np.count_nonzero(candidate + reference))
+    value, error = ratio(candidate, reference)
     if not error > 0:
         return float("nan")
     return float(2 * stats.norm.sf(abs(value - 1) / error))
@@ -327,8 +336,11 @@ def acceptance(tests: list[tuple[str, float]], events: int) -> tuple[list[str], 
     """The lines of the acceptance rule and its verdict, None when the rule is not applied."""
     tests = [(name, probability) for name, probability in tests if not math.isnan(probability)]
     lines = ["Acceptance rule (docs/reproduce.md, D45)"]
-    if events < ACCEPTANCE_EVENTS or not tests:
+    if events < ACCEPTANCE_EVENTS:
         lines.append(f"  not applied: fewer than {ACCEPTANCE_EVENTS} paired events")
+        return lines, None
+    if not tests:
+        lines.append("  not applied: nothing to compare")
         return lines, None
     threshold = FAILURE_PROBABILITY / len(tests)
     lines.append(
@@ -350,19 +362,23 @@ def summary(
 ) -> tuple[str, bool | None]:
     """The text of the summary and the verdict of the acceptance rule."""
     tests = []
-    lines = [f"events: reference {reference.events}, candidate {candidate.events}", ""]
+    lines = [
+        f"events: reference {reference.events}, candidate {candidate.events}",
+        "Tile hits without a cell, left out as CaloHitAnalysis does:"
+        f" reference {reference.no_cell}, candidate {candidate.no_cell}",
+        "",
+    ]
     lines.append(
-        "CaloHitAnalysis histograms, Kolmogorov probability: binned, and with the event as the unit"
+        "CaloHitAnalysis histograms, Kolmogorov probability with the event as the unit"
         f" ({permutations} permutations, seed {seed})"
     )
     for number, name in enumerate(HISTOGRAMS | EXTRA):
-        probability = kolmogorov(reference.histograms[name], candidate.histograms[name])
-        by_event = event_unit(
+        probability = event_unit(
             np.array(reference.per_event[name]), np.array(candidate.per_event[name]),
             permutations, [seed, number],
         )  # fmt: skip
-        lines.append(f"  {name:22s} {probability:9.3g} {by_event:9.3g}")
-        tests.append((name, by_event))
+        lines.append(f"  {name:22s} {probability:9.3g}")
+        tests.append((name, probability))
     lines.append("")
     header = (
         f"  {'sampling':12s} {'hits ref':>10s} {'hits cand':>10s} {'ratio':>14s} {'KS p':>8s}"
@@ -385,8 +401,8 @@ def summary(
         re, se = ratio(ec, er)
         ph = stats.ks_2samp(hr, hc).pvalue
         pe = stats.ks_2samp(er, ec).pvalue
-        tests.append((f"{name} hits", departure(rh, sh)))
-        tests.append((f"{name} energy", departure(re, se)))
+        tests.append((f"{name} hits", departure(hc, hr)))
+        tests.append((f"{name} energy", departure(ec, er)))
         lr = reference.late[index] / max(reference.all[index], 1)
         lc = candidate.late[index] / max(candidate.all[index], 1)
         lines.append(

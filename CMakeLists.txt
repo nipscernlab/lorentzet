@@ -211,6 +211,7 @@ add_library(lorentzet_simulation STATIC
     src/lorentzet/simulation/MagneticField.cxx
     src/lorentzet/simulation/PrimaryGenerators.cxx
     src/lorentzet/simulation/ReferencePhysics.cxx
+    src/lorentzet/simulation/SettingsReport.cxx
     src/lorentzet/simulation/SimulationTruth.cxx
     src/lorentzet/simulation/TileHitsCollector.cxx)
 target_link_libraries(lorentzet_simulation PUBLIC lorentzet_athena lorentzet_geometry
@@ -264,6 +265,6 @@ target_link_libraries(lorentzet-read-evnt PRIVATE lorentzet_io lorentzet_input)
 # The tests, described in tests/README.md. They run in the container of the build:
 # scripts/run.sh ctest --test-dir build
 enable_testing()
-foreach(TEST geometry lar tile hits_file evnt looper)
+foreach(TEST geometry settings lar tile hits_file evnt looper validate)
     add_test(NAME ${TEST} COMMAND tests/test_${TEST}.sh WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 endforeach()

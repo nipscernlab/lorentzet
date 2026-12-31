@@ -13,6 +13,7 @@
 #ifndef LORENTZET_ATHENA_TILELOOKUPLOADER_H
 #define LORENTZET_ATHENA_TILELOOKUPLOADER_H
 
+#include <cstdint>
 #include <string>
 
 class TileGeoG4LookupBuilder;
@@ -21,6 +22,9 @@ namespace lorentzet::athena {
 
 // Reads inputs/tile_lookup.txt; throws std::runtime_error if it is missing or malformed.
 void loadTileLookup(const std::string &path);
+
+// How often the calculator asked for a cell that the lookup does not hold; zero in a sound run.
+std::uint64_t tileIdentifierMisses();
 
 class TileLookupLoader {
   public:

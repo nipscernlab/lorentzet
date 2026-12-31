@@ -26,10 +26,20 @@ using AlignmentTable = std::map<std::string, GeoTrf::Transform3D>;
 // Reads inputs/lar_alignment.txt; throws std::runtime_error on a missing or malformed file.
 AlignmentTable readLArAlignment(const std::string &path);
 
+// What one key found in the tree received: the number of its transforms, whether the table has an
+// entry for it, and the translation of the delta read back from the transform.
+struct AlignedKey {
+    int transforms = 0;
+    bool inTable = false;
+    GeoTrf::Vector3D translation = GeoTrf::Vector3D::Zero();
+};
+
 // Sets the delta of every LAr alignable transform under world from the table, or clears it when the
-// table has no entry for its key. Returns, for each key found in the tree, the number of transforms
-// it was applied to. Throws std::runtime_error if one transform would receive two different keys.
-std::map<std::string, int> applyLArAlignment(const PVConstLink &world, const AlignmentTable &table);
+// table has no entry for its key. Returns what each key found in the tree received. Throws
+// std::runtime_error if one transform would receive two different keys, or if a key of the table
+// matches no transform.
+std::map<std::string, AlignedKey> applyLArAlignment(const PVConstLink &world,
+                                                    const AlignmentTable &table);
 
 } // namespace lorentzet::geometry
 

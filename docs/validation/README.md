@@ -11,8 +11,9 @@ The recipe that produces them is the second and third block of `docs/reproduce.m
 | `pythia800831` | high-pT minimum bias of Pythia 8, dataset 800831, seed 1 | 1000 | `631916a` | 0.012 (TileExt0 energy) | passed |
 
 The reference is Athena 25.0.62 on the same EVNT file. The threshold is 0.05/60 = 0.00083. The
-lorentzet column is the commit that simulated the events; the summaries were written by the
-`scripts/validate.py` of commit `d4e1a6c`.
+lorentzet column is the commit that simulated the events. The summaries were written again on
+2026-12-31 from the same hits files, when a sampling lost by one of the two simulations became a
+failure of the acceptance rule; no probability changed.
 
 A change that can move the hits repeats both comparisons and replaces these files in the same pull
 request.

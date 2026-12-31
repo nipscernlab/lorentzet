@@ -6,6 +6,7 @@
 #include <array>
 #include <fstream>
 #include <map>
+#include <sstream>
 #include <stdexcept>
 #include <vector>
 
@@ -87,8 +88,16 @@ std::map<std::string, std::vector<double>> readExtraParticles(const std::string 
     double charge = 0;
     double pdg = 0;
     double lifetime = 0;
-    while (in >> name >> mass >> width >> charge >> pdg >> lifetime) {
+    std::string line;
+    while (std::getline(in, line)) {
+        std::istringstream fields(line);
+        if (!(fields >> name >> mass >> width >> charge >> pdg >> lifetime)) {
+            throw std::runtime_error("physics: malformed line in " + path);
+        }
         particles[name] = {mass, width, charge, pdg, lifetime};
+    }
+    if (particles.empty()) {
+        throw std::runtime_error("physics: no particle in " + path);
     }
     return particles;
 }

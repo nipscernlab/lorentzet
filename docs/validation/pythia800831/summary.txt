@@ -1,18 +1,19 @@
 events: reference 1000, candidate 1000
+Tile hits without a cell, left out as CaloHitAnalysis does: reference 0, candidate 0
 
-CaloHitAnalysis histograms, Kolmogorov probability: binned, and with the event as the unit (10000 permutations, seed 1)
-  cell_e                     0.999     0.666
-  cell_eta                4.99e-37     0.131
-  cell_phi                9.99e-10     0.331
-  cell_radius             2.82e-11     0.452
-  cell_layer              2.62e-06     0.687
-  cell_eta_Eweight        3.51e-36      0.64
-  cell_phi_Eweight        8.69e-55     0.237
-  cell_radius_Eweight     4.18e-33     0.642
-  cell_layer_Eweight      1.75e-25     0.691
-  time                    6.53e-10     0.193
-  time_long               0.000145     0.306
-  cell_sum_log            7.28e-06    0.0295
+CaloHitAnalysis histograms, Kolmogorov probability with the event as the unit (10000 permutations, seed 1)
+  cell_e                     0.666
+  cell_eta                   0.131
+  cell_phi                   0.331
+  cell_radius                0.452
+  cell_layer                 0.687
+  cell_eta_Eweight            0.64
+  cell_phi_Eweight           0.237
+  cell_radius_Eweight        0.642
+  cell_layer_Eweight         0.691
+  time                       0.193
+  time_long                  0.306
+  cell_sum_log              0.0295
 
 Per event and sampling: mean hits, mean energy, with the ratio of the means and its error for paired events, fraction later than 150 ns
   sampling       hits ref  hits cand          ratio     KS p   E ref MeV  E cand MeV          ratio     KS p  late ref late cand

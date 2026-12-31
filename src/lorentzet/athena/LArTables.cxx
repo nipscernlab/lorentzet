@@ -381,10 +381,16 @@ IRDBRecordset_ptr IRDBAccessSvc::getRecordsetPtr(const std::string &table,
     std::vector<IRDBRecord> rows;
     const auto &records = lorentzet::athena::loaded().records;
     const auto found = records.find(table);
-    if (found != records.end()) {
-        for (const auto &columns : found->second) {
-            rows.emplace_back(columns);
+    if (found == records.end()) {
+        // DetDescrDBEnvelopeSvc asks for the envelopes, which the geometry database of the
+        // reference does not have, and then takes those of inputs/envelopes.txt.
+        if (table.ends_with("Envelope")) {
+            return nullptr;
         }
+        throw std::runtime_error("LAr record table " + table + " was not exported");
+    }
+    for (const auto &columns : found->second) {
+        rows.emplace_back(columns);
     }
     return std::make_shared<const IRDBRecordset>(std::move(rows));
 }

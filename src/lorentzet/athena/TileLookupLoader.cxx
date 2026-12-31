@@ -4,6 +4,7 @@
 #include "lorentzet/athena/TileLookupLoader.h"
 
 #include <array>
+#include <atomic>
 #include <cstddef>
 #include <fstream>
 #include <map>
@@ -25,6 +26,11 @@
 
 namespace lorentzet::athena {
 namespace {
+
+std::atomic<std::uint64_t> &cellMisses() {
+    static std::atomic<std::uint64_t> count{0};
+    return count;
+}
 
 struct CellRow {
     int detector = 0;
@@ -298,6 +304,10 @@ void TileLookupLoader::build(TileGeoG4LookupBuilder &builder, bool testBeam) {
     }
 }
 
+std::uint64_t tileIdentifierMisses() {
+    return cellMisses();
+}
+
 } // namespace lorentzet::athena
 
 // The lorentzet replacements of the Athena services that the Tile calculator reads.
@@ -311,7 +321,15 @@ const TileID *TileID::instance() {
 Identifier TileID::pmt_id(int section, int side, int module, int tower, int sample, int pmt) const {
     const auto &pmts = lorentzet::athena::loadedTable().pmts;
     const auto found = pmts.find({section, side, module, tower, sample, pmt});
-    return found == pmts.end() ? Identifier() : Identifier(found->second);
+    if (found == pmts.end()) {
+        // The calculator asks for both PMTs of every cell and leaves out the second of a cell that
+        // has one, so only a cell without its first PMT is missing.
+        if (!pmts.contains({section, side, module, tower, sample, 0})) {
+            ++lorentzet::athena::cellMisses();
+        }
+        return {};
+    }
+    return Identifier(found->second);
 }
 
 std::string TileID::to_string(const Identifier &id, int /*level*/) const {

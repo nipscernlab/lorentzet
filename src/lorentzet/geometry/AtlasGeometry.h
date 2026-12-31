@@ -16,6 +16,8 @@
 
 #include "GeoModelKernel/GeoVPhysVol.h"
 
+#include "lorentzet/geometry/LArAlignment.h"
+
 class G4VPhysicalVolume;
 class GMDBManager;
 
@@ -45,15 +47,15 @@ class AtlasGeometry {
         return m_regionVolumes;
     }
 
-    // For each LAr alignment key, the number of alignable transforms it was applied to.
-    const std::map<std::string, int> &alignedKeys() const {
+    // What each LAr alignment key received (LArAlignment.h).
+    const std::map<std::string, AlignedKey> &alignedKeys() const {
         return m_alignedKeys;
     }
 
   private:
     std::shared_ptr<GMDBManager> m_database;
     PVConstLink m_world;
-    std::map<std::string, int> m_alignedKeys;
+    std::map<std::string, AlignedKey> m_alignedKeys;
     std::map<std::string, int> m_regionVolumes;
 };
 

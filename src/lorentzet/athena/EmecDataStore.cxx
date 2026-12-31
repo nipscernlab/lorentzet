@@ -212,14 +212,22 @@ void loadEmecData(const std::string &path) {
         tables[table].push_back(entry);
     }
 
+    const auto entries = [&](const char *table) -> const std::vector<Entry> & {
+        const auto found = tables.find(table);
+        if (found == tables.end()) {
+            throw std::runtime_error("EMEC data: no table " + std::string(table) + " in " + path);
+        }
+        return found->second;
+    };
+
     EMECData data;
-    fill(data.emecgeometry, tables["emecgeometry"], geometryFields(), "emecgeometry");
-    fill(data.emecparams, tables["emecparams"], paramsFields(), "emecparams");
-    fill(data.emecwheelparameters, tables["emecwheelparameters"], wheelFields(),
+    fill(data.emecgeometry, entries("emecgeometry"), geometryFields(), "emecgeometry");
+    fill(data.emecparams, entries("emecparams"), paramsFields(), "emecparams");
+    fill(data.emecwheelparameters, entries("emecwheelparameters"), wheelFields(),
          "emecwheelparameters");
-    fill(data.emecmagicnumbers, tables["emecmagicnumbers"], magicFields(), "emecmagicnumbers");
-    fill(data.coldcontraction, tables["coldcontraction"], contractionFields(), "coldcontraction");
-    fill(data.emecfan, tables["emecfan"], fanFields(), "emecfan");
+    fill(data.emecmagicnumbers, entries("emecmagicnumbers"), magicFields(), "emecmagicnumbers");
+    fill(data.coldcontraction, entries("coldcontraction"), contractionFields(), "coldcontraction");
+    fill(data.emecfan, entries("emecfan"), fanFields(), "emecfan");
     store() = std::move(data);
 }
 
