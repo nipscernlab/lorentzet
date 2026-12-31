@@ -6,14 +6,23 @@ simulation, Athena, for Run 4, in content and in file format, so that they can f
 the ATLAS hits outside the ATLAS software.
 
 It is built only from what anyone can obtain without a CERN account: the open source code of Athena,
-the public CernVM File System (CVMFS) repository `atlas.cern.ch` and public documents, so that a
-person outside the collaboration can reproduce every step.
+the public CernVM File System (CVMFS) repositories of ATLAS and CERN, the public ATLAS conditions
+server and public documents, so that a person outside the collaboration can reproduce every step.
 
 ## Public inputs
 
 Everything lorentzet uses can be obtained from outside the ATLAS collaboration, with no login, no
 password and no certificate. [`SOURCES.md`](SOURCES.md) lists every input with its public location,
 and CI checks each of them with no credentials on every pull request.
+
+## Requirements
+
+- Linux on x86-64, with `git`, `curl` and `apptainer`.
+- CVMFS with the repositories `atlas.cern.ch`, `atlas-condb.cern.ch` and `sft.cern.ch`.
+- Access to `atlasfrontier-ai.cern.ch` on port 8000, the public server of the ATLAS conditions, and
+  to `gitlab.cern.ch`, both without login.
+
+Compilers, Geant4, ROOT and Athena come from CVMFS; nothing else is installed.
 
 ## Status
 
@@ -23,10 +32,11 @@ Athena and writes them in the classes of the ATLAS HITS files. It simulates the 
 file of generated events (EVNT) as the reference does, up to the Geant4 primaries, and records the
 event information and the generator particles as Athena does, with the physics options, the default
 production cut, the neutron time cut, the electromagnetic Geant4 commands, the stacking action, the
-magnetic field and the fast simulation of the reference. On 1000 events of each of the two samples
-that the Run 4 pile-up mixes, its hits agree with those of Athena under the acceptance rule of
-[`docs/reproduce.md`](docs/reproduce.md) (D45, D58). The summaries and figures of the two
-comparisons are in [`docs/validation`](docs/validation/). Work is planned and tracked in the
+magnetic field and the fast simulation of the reference. On 1000 events of each of two minimum bias
+samples, one of low and one of high transverse momentum, the comparison with Athena detects no
+difference in the hits under the acceptance rule of [`docs/reproduce.md`](docs/reproduce.md) (D45,
+D58). The summaries, the figures and the size of the differences that the comparison can detect are
+in [`docs/validation`](docs/validation/). Work is planned and tracked in the
 [issues](https://github.com/nipscernlab/lorentzet/issues).
 
 ## Reference
@@ -42,11 +52,13 @@ timing detector (HGTD), the pixel luminosity rings (PLR) and the muon chambers.
 
 ## Inputs
 
-Eight scripts produce the inputs of the simulation in `inputs/`, which git ignores. They run
-Athena 25.0.62 from CVMFS inside the AlmaLinux 9 container of ATLAS, or AthGeneration 21.6.65 inside
-the CentOS 7 one for the event generation, with `apptainer`, and need no CERN account.
+`scripts/produce_inputs.sh` runs the eight scripts that produce the inputs of the simulation in
+`inputs/`, which git ignores. They run Athena 25.0.62 from CVMFS inside the AlmaLinux 9 container of
+ATLAS, or AthGeneration 21.6.65 inside the CentOS 7 one for the event generation, with `apptainer`,
+and need no CERN account.
 
 ```bash
+scripts/produce_inputs.sh       # all of the following
 scripts/dump_geometry.sh        # the geometry database ATLAS-P2-RUN4-05-00-00, with the PLR
 scripts/export_lar_alignment.sh # the LAr alignment of the reference
 scripts/export_emec_data.sh     # the parameters of the EMEC wheels
@@ -129,14 +141,15 @@ configured as `LArG4SDToolConfig` does for the reference, and are kept in the co
 identifier of its cell, taken from the identifiers of the Athena helpers
 (`scripts/export_lar_tables.sh`). A 50 GeV electron leaves about 9 GeV of hits in the EMB, 5 GeV in
 the EMEC and 0.55 GeV in the FCAL, the visible fraction of each sampling calorimeter.
-`tests/test_lar.sh` checks this, that every hit finds its cell and that the calculators report the
-same constants and maps as in the reference.
+`tests/test_lar.sh` checks these energies within wider bounds, that every hit finds its cell and
+that the calculators report the same constants and maps as in the reference.
 
 The Tile hits come from the Tile sensitive detector and calculator of Athena (`TileGeoG4SD`,
 `TileGeoG4SDCalc`, in `third_party/athena`), with the Tile lookup that `TileGeoG4LookupBuilder` of
 Athena builds (`scripts/export_tile_lookup.sh`), and are kept in a `TileHitVector` named
 `TileHitVec`, as in Athena. A 50 GeV muon leaves 40 to 85 MeV of Tile hits, a 50 GeV electron below
-2 MeV. `tests/test_tile.sh` checks this and that the calculator is configured as in the reference.
+2 MeV. `tests/test_tile.sh` checks this within wider bounds and that the calculator is configured as
+in the reference.
 
 ## Hits file
 
@@ -146,23 +159,24 @@ scripts/run.sh build/lorentzet-read-hits e.HITS.root   # with ROOT and the Athen
 scripts/run_python.sh python scripts/read_hits.py e.HITS.root   # with uproot, no ROOT or Athena
 ```
 
-With `--output`, `lorentzet-simulate` writes the hits of each event in the persistent classes of
-the ATLAS HITS files, `LArHitContainer_p2` and `TileHitVector_p1`, filled by the converters of
-Athena. They are in the tree `CollectionTree`, one entry per event, in the branches
+With `--output`, `lorentzet-simulate` writes the hits of each event in the persistent classes of the
+ATLAS HITS files, `LArHitContainer_p2` and `TileHitVector_p1`, filled by the converters of Athena.
+They are in the tree `CollectionTree`, one entry per event, in the branches
 `LArHitContainer_p2_LArHitEMB`, `LArHitContainer_p2_LArHitEMEC`, `LArHitContainer_p2_LArHitFCAL`,
 `LArHitContainer_p2_LArHitHEC` and `TileHitVector_p1_TileHitVec`, with the class layouts, the
 compression and the flush interval of the ATLAS files. Each branch is split into one sub-branch per
-member, so that uproot reads the file into NumPy arrays without ROOT. ROOT reads it by the same
-names, and the dictionary that the build makes (`liblorentzet_hits_dict.so` with its rootmap) gives
-it the classes.
+member, where the ATLAS files keep each branch whole, so that uproot reads the file into NumPy
+arrays without ROOT; it cannot read the ATLAS files that way. ROOT reads it by the same names, and
+the dictionary that the build makes (`liblorentzet_hits_dict.so` with its rootmap) gives it the
+classes.
 
 A LAr hit holds the `CaloCell_ID` hash of its cell, stored as the difference from the previous hit,
 its energy in MeV packed to 18 bits and its time in ns packed to 16 bits, as Athena packs them.
 `scripts/read_hits.py` shows how to unpack them in Python. A Tile hit holds the identifier of its
-PMT and its energies and times. In a run of the particle gun entry N is the N-th event of the gun;
-in a run of an EVNT file each entry also holds the input of the event (next section).
-`tests/test_hits_file.sh` checks the layout, that the Athena converters read back the hits written
-and that uproot reads the same hits.
+photomultiplier (PMT) and its energies and times. In a run of the particle gun entry N is the N-th
+event of the gun; in a run of an EVNT file each entry also holds the input of the event (next
+section). `tests/test_hits_file.sh` checks the layout, that the Athena converters read back the hits
+written and that uproot reads the same hits.
 
 ## Events of an EVNT file
 
@@ -209,7 +223,8 @@ below 0.05 over their number. It writes `summary.txt` and two figures in
 
 ## Contributing
 
-Read [`AGENTS.md`](AGENTS.md) before any change. It lists the local check, which runs what CI runs:
+Read [`AGENTS.md`](AGENTS.md) before any change. It lists the local check, which runs what CI runs
+but for the commit messages and the workflow files:
 
 ```bash
 scripts/check.sh
@@ -218,4 +233,7 @@ scripts/check.sh
 ## Licence
 
 Apache License 2.0, in [`LICENSE`](LICENSE), the licence of Athena. Code taken from Athena keeps
-its copyright notice and is listed in [`NOTICE`](NOTICE).
+its copyright notice and is listed in [`NOTICE`](NOTICE). One class of it, `G4ShiftedCone`, derives
+from Geant4 and is under the Geant4 Software License, in [`LICENSE.Geant4`](LICENSE.Geant4). This
+product includes software developed by Members of the Geant4 Collaboration
+(<http://cern.ch/geant4>).

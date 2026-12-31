@@ -71,7 +71,7 @@ the runs that this document quotes are in [`docs/validation`](validation/).
 
 ## The reference
 
-Athena 25.0.62, tag s4676: `Sim_tf.py` with `FullG4MT_QS`, geometry `ATLAS-P2-RUN4-05-00-00`,
+Athena 25.0.62: `Sim_tf.py` with `FullG4MT_QS`, geometry `ATLAS-P2-RUN4-05-00-00`,
 conditions `OFLCOND-MC21-SDR-RUN4-05`, `preInclude Campaigns.MC23PhaseIISimulation`,
 `postInclude PyJobTransforms.UseFrontier`, `preExec flags.IOVDb.UseCREST=False`, run 350000.
 `scripts/simulate_athena.sh` runs it on any EVNT file. `scripts/lib/reference.sh` holds the
@@ -83,9 +83,14 @@ Its input is minimum bias of EPOS LHC at 14 TeV, the job option of dataset 90031
 made with these public tools too, so the whole chain from the generator to the HITS file of the
 reference can be redone outside the collaboration.
 
-The Run 4 pile-up of ATLAS mixes that sample with a second one, the events it leaves out: minimum
-bias of Pythia 8 with a jet, a photon or a B hadron with a lepton at high transverse momentum, the
-job option of dataset 800831. The validation runs on both (D43, D58).
+This is the configuration that ATLAS calls tag s4676. The tag is a name of the ATLAS production
+database, which needs a login; nothing here depends on it, since the options above are public and
+complete.
+
+The second sample of the validation holds the events with high transverse momentum that the first
+mostly leaves out: minimum bias of Pythia 8 with a jet, a photon or a B hadron with a lepton, the
+job option of dataset 800831 (D43, D58). ATLAS mixes a low and a high transverse momentum sample in
+its Run 4 pile-up; that they are these two datasets is not shown by a public document.
 
 ## Decisions
 
@@ -269,11 +274,11 @@ not depend on (D4 covers it).
 
 #### D22
 
-The cell identifiers come from the exported table (decision of 2026-12-23: importing
-`CaloIdentifier` with its dictionary gives the same numbers at a much larger cost). The helpers of
-the reference run without checks (`do_checks` is 0 in the export), so for fields that make no
-cell Athena would still pack an identifier, while lorentzet throws `LArID_Exception` and the
-sensitive detector drops the hit. lorentzet counts these cases; the test requires none.
+The cell identifiers come from the exported table (importing `CaloIdentifier` with its dictionary
+gives the same numbers at a much larger cost). The helpers of the reference run without checks
+(`do_checks` is 0 in the export), so for fields that make no cell Athena would still pack an
+identifier, while lorentzet throws `LArID_Exception` and the sensitive detector drops the hit.
+lorentzet counts these cases; the test requires none.
 
 #### D23
 
@@ -336,12 +341,11 @@ ranges of the reference HITS file are the same (EM below 173 312, HEC from 173 3
 
 #### D29
 
-Each class is split into one branch per member (decision of 2026-12-23, so that the
-hits read in Python without ROOT). The ATLAS files write each collection whole (split level 0),
-and uproot 5.6 reads neither those LAr nor those Tile branches; split level 99 is read by uproot
-and by ROOT under the same class and branch names. A ROOT reader of ATLAS HITS files reads the
-lorentzet files; a reader written with uproot for the lorentzet files does not read the ATLAS
-files.
+Each class is split into one branch per member (so that the hits read in Python without ROOT). The
+ATLAS files write each collection whole (split level 0), and uproot 5.6 reads neither those LAr nor
+those Tile branches; split level 99 is read by uproot and by ROOT under the same class and branch
+names. A ROOT reader of ATLAS HITS files reads the lorentzet files; a reader written with uproot for
+the lorentzet files does not read the ATLAS files.
 
 #### D30
 
@@ -364,16 +368,16 @@ track records at the calorimeter and muon system boundaries (`CaloEntryLayer`, `
 
 #### D32
 
-The EVNT file is generated with the release with which ATLAS validated the job
-option. `Gen_tf.py` of AthGeneration 21.6.65, in the CentOS 7 container of ATLAS, with the job
-option of dataset 900311 from the `MCJobOptions` area of CVMFS, unchanged
-(`scripts/generate_evnt.sh`). The release is the one in the `log.generate.short` that the
-validation pipeline of merge request 1094 of `atlas-physics/pmg/mcjoboptions` committed in April
-2021, where the job option entered; that the production of the official EVNT files used it as
-well is an inference, since only AMI, which needs a login, shows the release of a production.
-With AthGeneration 23.6.69, 40 of 1040 events fail the energy balance of `TestHepMC` and a job
-of 1000 events stops below the efficiency of 98% that `Gen_tf.py` demands; with 21.6.65 none
-fails.
+The EVNT file is generated with the release with which ATLAS validated the job option. `Gen_tf.py`
+of AthGeneration 21.6.65, in the CentOS 7 container of ATLAS, with the job option of dataset 900311
+from the `MCJobOptions` area of CVMFS, unchanged (`scripts/generate_evnt.sh`). The release is the
+one in the `log.generate.short` that the validation pipeline of merge request 1094 of
+`atlas-physics/pmg/mcjoboptions` committed in April 2021, where the job option entered; that the
+production of the official EVNT files used it as well is an inference, since only AMI, which needs a
+login, shows the release of a production. That log is of a test at 13 TeV; the events here are
+generated at 14 TeV, the energy of Run 4. With AthGeneration 23.6.69, 40 of 1040 events fail the
+energy balance of `TestHepMC` and a job of 1000 events stops below the efficiency of 98% that
+`Gen_tf.py` demands; with 21.6.65 none fails.
 
 #### D33
 
@@ -467,11 +471,10 @@ written.
 
 #### D42
 
-CI checks the input against Athena on the same events (decision of the maintainer for
-issue #8). `scripts/check.sh` generates `inputs/epos900311_3.EVNT.root`, 3 events of seed 3, and
-`tests/test_evnt.sh` simulates them with Athena (`scripts/simulate_athena.sh`, about 5 minutes
-and 3 GB) and with lorentzet, and requires the same event information, first vertex and generator
-particles, and the same class layouts.
+CI checks the input against Athena on the same events. `scripts/check.sh` generates
+`inputs/epos900311_3.EVNT.root`, 3 events of seed 3, and `tests/test_evnt.sh` simulates them with
+Athena (`scripts/simulate_athena.sh`, about 5 minutes and 3 GB) and with lorentzet, and requires the
+same event information, first vertex and generator particles, and the same class layouts.
 
 ### Validation against the reference
 
@@ -484,17 +487,17 @@ one thread, the one after the other.
 
 #### D44
 
-The quantities are those of `CaloHitAnalysis`. `CaloHitAnalysis` of `HitAnalysis` in
-Athena 25.0.62 is the algorithm with which ATLAS looks at the calorimeter hits when it validates
-the simulation. `scripts/validate.py` fills its one-dimensional histograms with its binning and
-its rules: one entry per LAr hit at the position of its cell, one per Tile hit with the energies
-and the times of its time bins summed, the auxiliary Tile cells left out. The cell positions come
-from `scripts/export_cell_positions.sh`, which builds them as `CaloHitAnalysisCfg` does, with no
-LAr alignment. Its two-dimensional histograms are left out, since the one-dimensional ones are
-their projections. Added per sampling: the hits and the energy of each event, the energy of each
-cell summed in an event, and the time of each LAr hit and of each Tile time bin, with the
-fraction later than 150 ns; the sum of the times of a Tile hit, which `CaloHitAnalysis` takes, is
-not a time.
+The quantities are those of `CaloHitAnalysis`. `CaloHitAnalysis` of `HitAnalysis` in Athena 25.0.62
+is the algorithm with which ATLAS looks at the calorimeter hits when it validates the simulation.
+`scripts/validate.py` fills its one-dimensional histograms with its binning and its rules: one entry
+per LAr hit at the position of its cell, one per Tile hit with the energies and the times of its
+time bins summed, the auxiliary Tile cells left out. The cell positions come from
+`scripts/export_cell_positions.sh`, which builds them as `CaloHitAnalysisCfg` does, with no LAr
+alignment. Its two-dimensional histograms are not compared: the position in x, y and z, the time
+against the energy, and the correlations of the energy with the position. Added per sampling: the
+hits and the energy of each event, the energy of each cell summed in an event, and the time of each
+LAr hit and of each Tile time bin, with the fraction later than 150 ns; the sum of the times of a
+Tile hit, which `CaloHitAnalysis` takes, is not a time.
 
 #### D45
 
@@ -720,19 +723,19 @@ those lines of the log of the reference.
 
 #### D58
 
-The validation runs on the high-pT sample of the pile-up too. The job option of dataset
-900311 keeps the events without a jet above 35 GeV and without a photon above 8 GeV; the job
-option of dataset 800831, `mc.Py8EG_minbias_inelastic_highjetphotonlepton.py`, keeps the others:
-minimum bias of Pythia 8 with the A3 tune and a jet above 35 GeV, a direct photon above 8 GeV or
-a B hadron with a lepton. `scripts/generate_evnt.sh 1000 1 800831` generates it as it does the
-first sample (D32): the job option from the `MCJobOptions` area of CVMFS, unchanged, with
-AthGeneration 21.6.65, the release in the `log.generate.short` that the validation pipeline of
-`atlas-physics/pmg/mcjoboptions` committed with the job option. The filter keeps 1000 of 288381
-events, an efficiency of 0.35 %, and the generation takes about 80 minutes on one core. Both
-simulations then run on the same 1000 events (D43), at about 14.5 s per event each, and the
-acceptance rule is that of D45, unchanged. These events put 3 to 8 times the energy of the first
-sample in each sampling, so the second validation tests the showers of high energy, which the
-first one seldom has.
+The validation runs on the high-pT sample of the pile-up too. The job option of dataset 900311 keeps
+the events without a jet above 35 GeV and without a photon above 8 GeV; the job option of dataset
+800831, `mc.Py8EG_minbias_inelastic_highjetphotonlepton.py`, keeps mostly the others (an event with
+a B hadron and a lepton but no such jet or photon can enter both): minimum bias of Pythia 8 with the
+A3 tune and a jet above 35 GeV, a direct photon above 8 GeV or a B hadron with a lepton.
+`scripts/generate_evnt.sh 1000 1 800831` generates it as it does the first sample (D32): the job
+option from the `MCJobOptions` area of CVMFS, unchanged, with AthGeneration 21.6.65, the release in
+the `log.generate.short` that the validation pipeline of `atlas-physics/pmg/mcjoboptions` committed
+with the job option. The filter keeps 1000 of 288381 events, an efficiency of 0.35 %, and the
+generation takes about 80 minutes on one core. Both simulations then run on the same 1000 events
+(D43), at about 14.5 s per event each, and the acceptance rule is that of D45, unchanged. These
+events put 3 to 8 times the energy of the first sample in each sampling, so the second validation
+tests the showers of high energy, which the first one seldom has.
 ([issue #50](https://github.com/nipscernlab/lorentzet/issues/50))
 
 ## Known differences and open checks
@@ -749,20 +752,20 @@ first one seldom has.
   in each. The action removes the EMEC wheels before it checks, so they are outside this
   comparison. The check is not part of `scripts/check.sh`, which it would lengthen by 25 minutes.
   ([issue #52](https://github.com/nipscernlab/lorentzet/issues/52))
-- Hits that differ from the reference: none in the calorimeter samplings. On the 1000 events
-  of the validation (D43), with every part of the reference that makes hits (D13, D48 to D54),
-  the comparison passes the acceptance rule (D45). lorentzet leaves in each of the 24 samplings as
-  many hits and as much energy per event as the reference, within the error for paired events:
-  hits 0.96 to 1.14 times, the largest departure 2.1 errors (TileExt2), and energy 0.87 to 1.09
-  times, the largest departure 2.3 errors (HEC3). The histograms of CaloHitAnalysis give
-  probabilities of 0.10 or more with the event as the unit. The rule sees departures of 2 to 3 %
-  in the electromagnetic samplings and in FCAL0, and of 10 % or more in the samplings with little
-  energy; smaller ones need more events. On the 1000 events of the high-pT sample (D58) the
-  comparison passes too: hits 0.97 to 1.02 times, the largest departure 2.1 errors (TileExt0), and
-  energy 0.87 to 1.07 times, the largest departure 2.5 errors (TileExt0, probability 0.012 against
-  the threshold of 0.00083). The histograms of CaloHitAnalysis give 0.13 or more there, except
-  the sum of the energy per event, with 0.030. The comparison was followed in
-  [issue #9](https://github.com/nipscernlab/lorentzet/issues/9).
+- Hits that differ from the reference: no difference detected in the calorimeter samplings. On the
+  1000 events of the validation (D43), with every part of the reference that makes hits (D13, D48 to
+  D54), the comparison passes the acceptance rule (D45). lorentzet leaves in each of the 24
+  samplings as many hits and as much energy per event as the reference, within the error for paired
+  events: hits 0.96 to 1.14 times, the largest departure 2.1 errors (TileExt2), and energy 0.87 to
+  1.09 times, the largest departure 2.3 errors (HEC3). The histograms of CaloHitAnalysis give
+  probabilities of 0.096 or more with the event as the unit. A smaller difference can remain: the
+  rule detects half of the time a departure of the energy of 2 % in FCAL0, 2 to 3 % in EMB1, EMB2,
+  EME1 and EME2, 10 % in EMB3 and up to 60 % in the Tile gap, where there is little energy
+  ([`docs/validation`](validation/README.md) has the table). On the 1000 events of the high-pT
+  sample (D58) the comparison passes too: hits 0.97 to 1.02 times, the largest departure 2.1 errors
+  (TileExt0), and energy 0.87 to 1.07 times, the largest departure 2.5 errors (TileExt0, probability
+  0.012 against the threshold of 0.00083). The histograms of CaloHitAnalysis give 0.13 or more
+  there, except the energy of each cell summed in an event, with 0.030.
 - Generator weight names are not written (D40).
 
 - Random numbers: the beam effects draw the random numbers of Athena (D35), so each event has

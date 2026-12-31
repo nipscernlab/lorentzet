@@ -8,8 +8,8 @@ documents rather than repeating them, so that each rule has one copy.
 
 lorentzet is a Geant4 simulation of the ATLAS calorimeters up to the hits, meant to match the Run 4
 simulation of Athena in content and in file format. It depends on Geant4, on the open source code of
-Athena and on the public CVMFS repository `atlas.cern.ch`, and on nothing that needs a CERN account.
-The reference configuration is in [`README.md`](README.md).
+Athena, on public CVMFS repositories and on the public ATLAS conditions server, and on nothing that
+needs a CERN account. The reference configuration is in [`README.md`](README.md).
 
 The organization owner responsible for the project is named in [`CODEOWNERS`](CODEOWNERS).
 
@@ -19,12 +19,12 @@ The organization owner responsible for the project is named in [`CODEOWNERS`](CO
 scripts/check.sh
 ```
 
-It runs what CI runs, in the same order, but for the commit messages, which CI checks on the pull
-request. It is green before every push. It needs `apptainer`, CVMFS
-with the repositories `atlas.cern.ch`, `atlas-condb.cern.ch` and `sft.cern.ch`, Node.js and, on the
-path, the style tools in the versions that the code style workflow of the organisation pins:
-ShellCheck 0.12.0, shfmt 3.15.0, clang-format 23.1.8 and Ruff 0.17.7. It stops if one of them is
-another version.
+It runs what CI runs, in the same order, but for the commit messages and the workflow files, which
+CI checks on the pull request. It is green before every push. It needs `apptainer`, CVMFS with the
+repositories `atlas.cern.ch`, `atlas-condb.cern.ch` and `sft.cern.ch`, Node.js and, on the path, the
+style tools in the versions that the code style workflow of the organisation pins: ShellCheck
+0.12.0, shfmt 3.15.0, clang-format 23.1.8 and Ruff 0.17.7. It stops if one of them is another
+version.
 
 ## Where the truth lives
 
@@ -80,7 +80,8 @@ If any of these fails, the agent does not merge and says why.
 
 1. Public sources only. Every number, file and piece of code taken from ATLAS comes from a source
    that anyone can reach without a CERN account: the Athena repository on
-   `gitlab.cern.ch/atlas/athena`, the CVMFS repository `atlas.cern.ch`, or a public document. The
+   `gitlab.cern.ch/atlas/athena`, the CVMFS repositories `atlas.cern.ch`, `atlas-condb.cern.ch` and
+   `sft.cern.ch`, the ATLAS conditions server (Frontier), or a public document. The
    commit that brings it in, and the file or script that uses it, give the path to that source,
    and the same pull request adds its row to [`SOURCES.md`](SOURCES.md), which CI checks with no
    credentials. Samples from the grid or Rucio, files on EOS and anything read through a CERN login
