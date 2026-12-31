@@ -58,7 +58,7 @@ listed in scripts/import_athena.sh.
 The simulation uses, with the two patches listed above for them, the magnetic
 field (MagFieldElements), the tools, services and user actions of
 G4AtlasTools, G4AtlasServices and G4UserActions, among them the stacking
-action and the looper killer, the physics options (G4ExtraProcesses,
+action, the looper killer and FixG4CreatorProcess, the physics options (G4ExtraProcesses,
 G4StepLimitation), the fast simulation and the frozen showers
 (G4FastSimulation, LArG4FastSimulation, LArG4ShowerLib, LArG4ShowerLibSvc)
 and the truth record of the simulation (MCTruth, ISF_Geant4, ISF_HepMC,
