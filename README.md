@@ -192,9 +192,12 @@ reference runs between the EVNT and Geant4: the beam effects (`BeamEffectsAlg`, 
 event to a vertex drawn from the beam spot of the reference, with the random numbers that Athena
 draws), the patch of the quasi-stable particles, the filters of the input converter and the
 converter of the Integrated Simulation Framework (ISF), which hands the particles and their
-predefined decays to Geant4. The EVNT files of AthGeneration 21.6 hold their events in
-`McEventCollection_p5` and `EventInfo_p4`, which it reads with the converters of Athena 25.0.62, as
-the reference does.
+predefined decays to Geant4. Geant4 starts each event from the random numbers of the reference, set
+by the event number, so files simulated for the same analysis need different event numbers, the
+fourth argument of `scripts/generate_evnt.sh`. `--seed` other than 0 gives other random numbers,
+and `--skip-events` starts after the first events of the file, to split it among jobs. The EVNT files
+of AthGeneration 21.6 hold their events in `McEventCollection_p5` and `EventInfo_p4`, which it reads
+with the converters of Athena 25.0.62, as the reference does.
 
 The hits file then also holds, in each entry, the truth record of the event in the branch
 `McEventCollection_p6_TruthEvent`, the class and the name of the ATLAS HITS files, and the event

@@ -12,25 +12,32 @@
 // the job of the reference stops.
 //
 // Usage: lorentzet-simulate [--inputs DIR] [--evnt FILE] [--particle NAME] [--energy GEV]
-//                           [--eta ETA] [--phi PHI] [--events N] [--seed SEED] [--output FILE]
-//                           [--looper-max-steps N]
+//                           [--eta ETA] [--phi PHI] [--events N] [--skip-events N] [--seed SEED]
+//                           [--output FILE] [--looper-max-steps N]
 //   defaults: inputs, no EVNT file, pi-, 50 GeV, eta 0.35, phi 0.1, 10 events (all the events of
-//   an EVNT file), seed 1, no hits file, the step limit of the reference (1000000), which only
-//   the test of the looper killer changes
+//   an EVNT file), no event skipped, seed 0, no hits file, the step limit of the reference
+//   (1000000), which only the test of the looper killer changes
+// Geant4 is seeded for each event from its event and run numbers, as in the reference. With seed 0
+// the random numbers are those of the reference; another seed gives the same events other ones.
+// --skip-events leaves out the first events, so that an event is simulated on its own as in the
+// whole file, or a file is split among jobs; the report counts the events of the job from 0.
 // The physics list is FTFP_BERT_ATL with the physics options of the reference (the extra particles,
 // their electromagnetic processes and the step limitation), its electromagnetic Geant4 commands,
 // default production cut, neutron time cut and stacking action, in the magnetic field of the
 // reference, with its fast simulation models.
+#include <charconv>
 #include <cstddef>
+#include <cstdint>
 #include <cstdlib>
 #include <exception>
 #include <iostream>
+#include <limits>
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <system_error>
 #include <vector>
 
-#include "CLHEP/Random/Random.h"
 #include "CLHEP/Units/SystemOfUnits.h"
 #include "FixG4CreatorProcess.h"
 #include "G4VModularPhysicsList.hh"
@@ -47,6 +54,7 @@
 #include "lorentzet/io/HitsFile.h"
 #include "lorentzet/simulation/DetectorConstruction.h"
 #include "lorentzet/simulation/EventAction.h"
+#include "lorentzet/simulation/EventRandom.h"
 #include "lorentzet/simulation/FastSimulation.h"
 #include "lorentzet/simulation/LArHitsCollector.h"
 #include "lorentzet/simulation/MagneticField.h"
@@ -64,10 +72,25 @@ struct Options {
     lorentzet::simulation::Particle particle = {
         .name = "pi-", .energy = 50. * CLHEP::GeV, .eta = 0.35, .phi = 0.1};
     int events = -1;
-    long seed = 1;
+    int skipEvents = 0;
+    std::uint32_t seed = 0;
     std::string output;
     int looperMaxSteps = G4UA::LooperKiller::Config{}.MaxSteps;
 };
+
+// The number that the whole of `value` gives for `option`, from `low` to the largest of its type.
+template <typename Number>
+Number parseNumber(const std::string &option, const std::string &value,
+                   Number low = std::numeric_limits<Number>::lowest()) {
+    Number number{};
+    const char *end = value.data() + value.size();
+    const auto [last, error] = std::from_chars(value.data(), end, number);
+    if (error != std::errc{} || last != end || !(number >= low) ||
+        number > std::numeric_limits<Number>::max()) {
+        throw std::invalid_argument("option " + option + " does not take " + value);
+    }
+    return number;
+}
 
 Options parse(const std::vector<std::string> &arguments) {
     Options options;
@@ -84,22 +107,21 @@ Options parse(const std::vector<std::string> &arguments) {
         } else if (argument == "--particle") {
             options.particle.name = value;
         } else if (argument == "--energy") {
-            options.particle.energy = std::stod(value) * CLHEP::GeV;
+            options.particle.energy = parseNumber(argument, value, 0.) * CLHEP::GeV;
         } else if (argument == "--eta") {
-            options.particle.eta = std::stod(value);
+            options.particle.eta = parseNumber<double>(argument, value);
         } else if (argument == "--phi") {
-            options.particle.phi = std::stod(value);
+            options.particle.phi = parseNumber<double>(argument, value);
         } else if (argument == "--events") {
-            options.events = std::stoi(value);
-            if (options.events < 0) {
-                throw std::invalid_argument("--events cannot be negative");
-            }
+            options.events = parseNumber(argument, value, 0);
+        } else if (argument == "--skip-events") {
+            options.skipEvents = parseNumber(argument, value, 0);
         } else if (argument == "--seed") {
-            options.seed = std::stol(value);
+            options.seed = parseNumber<std::uint32_t>(argument, value);
         } else if (argument == "--output") {
             options.output = value;
         } else if (argument == "--looper-max-steps") {
-            options.looperMaxSteps = std::stoi(value);
+            options.looperMaxSteps = parseNumber(argument, value, 1);
         } else {
             throw std::invalid_argument("unknown option " + argument);
         }
@@ -113,7 +135,6 @@ int main(int argc, char **argv) {
     try {
         const Options options = parse(std::vector<std::string>(argv + 1, argv + argc));
         lorentzet::io::checkOutput(options.output, options.evnt);
-        CLHEP::HepRandom::setTheSeed(options.seed);
 
         lorentzet::geometry::AtlasGeometry geometry(
             lorentzet::geometry::GeometryInputs::inDirectory(options.inputs));
@@ -134,10 +155,15 @@ int main(int argc, char **argv) {
                 std::make_unique<lorentzet::io::HitsFileWriter>(options.output, input != nullptr);
         }
         int events = options.events;
+        if (input && static_cast<std::size_t>(options.skipEvents) > input->events()) {
+            throw std::invalid_argument("--skip-events leaves out more events than the file has");
+        }
         if (events < 0) {
-            events = input ? static_cast<int>(input->events()) : 10;
+            events = input ? static_cast<int>(input->events()) - options.skipEvents : 10;
         }
 
+        lorentzet::simulation::EventRandom random(options.seed);
+        const auto skipped = static_cast<std::size_t>(options.skipEvents);
         const lorentzet::simulation::MagneticField field;
         lorentzet::simulation::FastSimulation fastSimulation;
         auto *runManager = new G4RunManager();
@@ -166,15 +192,15 @@ int main(int argc, char **argv) {
         // the action gives the secondaries back the process that made them.
         auto creatorProcess = std::make_unique<G4UA::FixG4CreatorProcess>();
         if (input) {
-            runManager->SetUserAction(
-                new lorentzet::simulation::EvntPrimaries(*input, collections, lar, tile, *truth));
+            runManager->SetUserAction(new lorentzet::simulation::EvntPrimaries(
+                *input, collections, lar, tile, *truth, random, skipped));
             runManager->SetUserAction(truth->makeEventAction({eventAction.get()}));
             runManager->SetUserAction(truth->makeTrackingAction());
             runManager->SetUserAction(
                 truth->makeSteppingAction({looperKiller.release(), creatorProcess.release()}));
         } else {
-            runManager->SetUserAction(
-                new lorentzet::simulation::ParticleGun(options.particle, collections, lar, tile));
+            runManager->SetUserAction(new lorentzet::simulation::ParticleGun(
+                options.particle, collections, lar, tile, random, skipped));
             runManager->SetUserAction(eventAction.release());
             auto stepping = std::make_unique<G4UA::G4AtlasSteppingAction>();
             stepping->addAction(looperKiller.release());

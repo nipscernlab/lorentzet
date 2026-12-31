@@ -521,16 +521,28 @@ EVNT events in the same order
   probability of its departure from one. On the 1000 events the paired error is 0.24 (hits) and
   0.41 (energy) of the error of independent samples, in the median.
 
-These are 60 tests on the events of the validation, and the comparison passes when none has a
-probability below 0.05/60, so that a simulation equal to the reference fails about once in
+- the histograms of the energy, the position and the time of the hits and of the energy of each cell
+  get the same probability for each calorimeter on its own. In the sum of the calorimeters the Tile
+  has 1 to 2 % of the hits, so the histograms of all the hits hardly see it
+  ([issue #72](https://github.com/nipscernlab/lorentzet/issues/72)).
+
+These are 95 tests on the events of the validation, and the comparison passes when none has a
+probability below 0.05/95, so that a simulation equal to the reference fails about once in
 twenty. A histogram or a sampling that only one of the files fills counts too, with the
 probability that all its events fall in the same file by chance. The rule applies from 1000 paired
 events up, the summary ends with the verdict, and `--require-pass` makes the script fail without
-it. The two-sample Kolmogorov test of each
+it. `scripts/validate.py` stops if the two files do not hold the same events, by the number of each
+event and its generator particles in the truth record. The two-sample Kolmogorov test of each
 quantity per event stays in the summary as information, since it does not use the pairing. The
-rule was checked on three comparisons: lorentzet passes (smallest probability 0.020), the
-reference with another seed passes (0.012), and lorentzet before the fast simulation of the
-reference (D54) fails in 23 tests.
+rule, then with the 60 tests that leave out those of each calorimeter, was checked on three
+comparisons: lorentzet passes (smallest probability 0.020), the reference with another seed passes
+(0.012), and lorentzet before the fast simulation of the reference (D54) fails in 23 tests. With the
+95 tests the reference with another seed passes too (0.012).
+
+The rule was fixed on 2026-12-28, when the comparison on the EPOS LHC sample had been seen and that
+on the Pythia 8 sample (D58) had not been made, so the second is the independent confirmation. The
+tests of each calorimeter were added on 2026-12-31, after they had been tried on both samples; both
+were then simulated again by lorentzet, with other random numbers (D59).
 
 #### D46
 
@@ -588,7 +600,7 @@ step by the weight of its track, so the energy stays right on average. lorentzet
 of Athena, patched only to leave out what an ISF job skips (`NOTICE`). Since the physical volumes
 keep the names of the builder (D13), six volumes of the barrel cryostat (its walls, ears, legs and
 `Total LAR Volume`) do not start with `LAr`, and the photons created in them are not played, as
-in the reference. The roulette draws from the CLHEP engine that `--seed` seeds.
+in the reference. The roulette draws from the engine of the event (D59).
 ([issue #32](https://github.com/nipscernlab/lorentzet/issues/32))
 
 #### D51
@@ -739,6 +751,25 @@ events put 3 to 8 times the energy of the first sample in each sampling, so the 
 tests the showers of high energy, which the first one seldom has.
 ([issue #50](https://github.com/nipscernlab/lorentzet/issues/50))
 
+### Random numbers
+
+#### D59
+
+Geant4 is seeded for each event, as in the reference. `G4TransportTool::setupEvent` of
+`ISF_Geant4Tools` hands Geant4 the engine of its stream, `Geant4`, a dSFMT engine that
+`RNGWrapper::setSeed` seeds from the name of the stream and the event and run numbers.
+`lorentzet-simulate` does the same with the Athena code before each event, with the run of the
+reference, 350000; the events of the particle gun are numbered from 1. An event therefore does not
+depend on the ones before it: `--skip-events` simulates it on its own, and a file can be split among
+jobs. `--seed` gives the offset of `RNGWrapper::setSeedLegacy`, which is 0 in the reference; another
+value gives the same events other random numbers.
+
+The vertex (D35) and these numbers come from the event number alone, and `Gen_tf.py` numbers the
+events of every file from 1. Files made with other seeds but the same numbers would have the same
+vertex in event N, so `scripts/generate_evnt.sh` takes the first event number and passes it on as
+`--firstEvent`.
+([issue #72](https://github.com/nipscernlab/lorentzet/issues/72))
+
 ### Checks of the inputs and of the configuration
 
 #### D60
@@ -786,8 +817,8 @@ property that lorentzet configures and no component declares now stops the progr
   there, except the energy of each cell summed in an event, with 0.030.
 - Generator weight names are not written (D40).
 
-- Random numbers: the beam effects draw the random numbers of Athena (D35), so each event has
-  the vertex of the reference; Geant4 draws its own, so the hits are compared in distribution, never
-  event by event.
+- Random numbers: each event has the vertex of the reference (D35) and starts Geant4 from the
+  random numbers of the reference (D59), but the two simulations stop drawing the same ones within
+  the first showers, so the hits are compared in distribution, never event by event.
 
 When an entry here changes, the pull request that changes it updates this document.

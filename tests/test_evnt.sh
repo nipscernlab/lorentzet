@@ -47,6 +47,27 @@ else
     fail "the reference does not align only the LAr (${reference_log})"
 fi
 
+# Geant4 is seeded for each event from its event and run numbers (docs/reproduce.md, D59): the last
+# event simulated on its own leaves the hits that it leaves after the others, and another seed gives
+# other hits.
+hits_of() { sed -n "s/^event $2: //p" "$1"; }
+scripts/run.sh build/lorentzet-simulate --evnt "${evnt}" --skip-events $((events - 1)) \
+    --output build/test_evnt_alone.root >build/test_evnt_alone.log 2>&1
+scripts/run.sh build/lorentzet-simulate --evnt "${evnt}" --skip-events $((events - 1)) --seed 1 \
+    >build/test_evnt_seed.log 2>&1
+hits_of build/test_evnt.log $((events - 1)) >build/test_evnt_last.hits
+hits_of build/test_evnt_alone.log 0 >build/test_evnt_alone.hits
+hits_of build/test_evnt_seed.log 0 >build/test_evnt_seed.hits
+lines=$(wc -l <build/test_evnt_last.hits)
+if [[ ${lines} -eq 5 ]] \
+    && cmp -s build/test_evnt_last.hits build/test_evnt_alone.hits \
+    && ! cmp -s build/test_evnt_last.hits build/test_evnt_seed.hits; then
+    echo "ok: the hits of an event depend on its numbers and the seed, not on the events before it"
+else
+    fail "an event simulated on its own has other hits, or the seed changes nothing" \
+        "(build/test_evnt_last.hits, build/test_evnt_alone.hits, build/test_evnt_seed.hits)"
+fi
+
 # What the truth record of the Athena file holds, read with the Athena converter, and what the
 # lorentzet file holds, read with uproot, without ROOT or Athena. Sorted, since the two readers
 # print the lines in another order.
@@ -127,6 +148,15 @@ if scripts/run.sh python scripts/validate.py --output build/test_evnt_validation
     echo "ok: scripts/validate.py compares the hits of the two files"
 else
     fail "scripts/validate.py failed (build/test_evnt.validation)"
+fi
+
+# It refuses to pair two files whose events are not the same.
+if ! scripts/run.sh python scripts/validate.py --output build/test_evnt_validation --events 1 \
+    build/test_evnt_athena.root build/test_evnt_alone.root >build/test_evnt.pairing 2>&1 \
+    && grep -q '^error: event 0 is not the same in the two files' build/test_evnt.pairing; then
+    echo "ok: scripts/validate.py stops on files of other events"
+else
+    fail "scripts/validate.py paired two different events (build/test_evnt.pairing)"
 fi
 
 # lorentzet-read-hits reads the file with its truth record.

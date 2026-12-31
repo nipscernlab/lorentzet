@@ -9,9 +9,12 @@
 #include "G4Event.hh"
 #include "G4ParticleGun.hh"
 #include "G4ParticleTable.hh"
+#include "GaudiKernel/ThreadLocalContext.h"
 #include "MCTruth/AtlasG4EventUserInfo.h"
 
+#include "lorentzet/input/BeamEffects.h"
 #include "lorentzet/input/EvntInput.h"
+#include "lorentzet/simulation/EventRandom.h"
 #include "lorentzet/simulation/LArHitsCollector.h"
 #include "lorentzet/simulation/SimulationTruth.h"
 #include "lorentzet/simulation/TileHitsCollector.h"
@@ -19,9 +22,10 @@
 namespace lorentzet::simulation {
 
 ParticleGun::ParticleGun(const Particle &particle, std::shared_ptr<HitCollectionMap> collections,
-                         LArHitsCollector &lar, TileHitsCollector &tile)
+                         LArHitsCollector &lar, TileHitsCollector &tile, EventRandom &random,
+                         std::size_t skipped)
     : m_gun(std::make_unique<G4ParticleGun>(1)), m_collections(std::move(collections)), m_lar(lar),
-      m_tile(tile) {
+      m_tile(tile), m_random(random), m_skipped(skipped) {
     m_gun->SetParticleDefinition(G4ParticleTable::GetParticleTable()->FindParticle(particle.name));
     m_gun->SetParticleEnergy(particle.energy);
     m_gun->SetParticlePosition(G4ThreeVector());
@@ -32,6 +36,9 @@ ParticleGun::ParticleGun(const Particle &particle, std::shared_ptr<HitCollection
 }
 
 void ParticleGun::GeneratePrimaries(G4Event *event) {
+    const std::size_t index = m_skipped + static_cast<std::size_t>(event->GetEventID());
+    athena::setCurrentEvent(index, input::referenceRunNumber, index + 1);
+    m_random.beginEvent();
     m_gun->GeneratePrimaryVertex(event);
     m_lar.beginEvent();
     m_tile.beginEvent();
@@ -46,7 +53,8 @@ void EvntPrimaries::GeneratePrimaries(G4Event *event) {
     m_tile.beginEvent();
     // The event owns its user information and deletes it with the event.
     event->SetUserInformation(new AtlasG4EventUserInfo(m_collections));
-    m_input.generate(static_cast<std::size_t>(event->GetEventID()), *event);
+    m_input.generate(m_skipped + static_cast<std::size_t>(event->GetEventID()), *event);
+    m_random.beginEvent();
     m_truth.beginEvent(m_input.truth());
 }
 
