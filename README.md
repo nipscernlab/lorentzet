@@ -235,8 +235,8 @@ scripts/check.sh
 
 ## Licence
 
-Apache License 2.0, in [`LICENSE`](LICENSE), the licence of Athena. Code taken from Athena keeps
-its copyright notice and is listed in [`NOTICE`](NOTICE). One class of it, `G4ShiftedCone`, derives
-from Geant4 and is under the Geant4 Software License, in [`LICENSE.Geant4`](LICENSE.Geant4). This
-product includes software developed by Members of the Geant4 Collaboration
-(<http://cern.ch/geant4>).
+Apache License 2.0, in [`LICENSE`](LICENSE), the licence of Athena. Code taken from Athena keeps its
+copyright notice and is listed in [`NOTICE`](NOTICE). Three classes of it, `G4ShiftedCone`,
+`Geo2G4AssemblyVolume` and `Geo2G4AssemblyTriplet`, derive from Geant4 and are under the Geant4
+Software License, in [`LICENSE.Geant4`](LICENSE.Geant4). This product includes software developed by
+Members of the Geant4 Collaboration (<http://cern.ch/geant4>).

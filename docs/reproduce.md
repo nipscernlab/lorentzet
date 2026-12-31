@@ -369,16 +369,16 @@ track records at the calorimeter and muon system boundaries (`CaloEntryLayer`, `
 
 #### D32
 
-The EVNT file is generated with the release with which ATLAS validated the job option. `Gen_tf.py`
+The EVNT file is generated with the release with which its author tested the job option. `Gen_tf.py`
 of AthGeneration 21.6.65, in the CentOS 7 container of ATLAS, with the job option of dataset 900311
 from the `MCJobOptions` area of CVMFS, unchanged (`scripts/generate_evnt.sh`). The release is the
-one in the `log.generate.short` that the validation pipeline of merge request 1094 of
-`atlas-physics/pmg/mcjoboptions` committed in April 2021, where the job option entered; that the
-production of the official EVNT files used it as well is an inference, since only AMI, which needs a
-login, shows the release of a production. That log is of a test at 13 TeV; the events here are
-generated at 14 TeV, the energy of Run 4. With AthGeneration 23.6.69, 40 of 1040 events fail the
-energy balance of `TestHepMC` and a job of 1000 events stops below the efficiency of 98% that
-`Gen_tf.py` demands; with 21.6.65 none fails.
+one in the `log.generate.short` that the author of merge request 1094 of
+`atlas-physics/pmg/mcjoboptions` committed in April 2021 with the job option, as the log of the
+author's own test; that the production of the official EVNT files used it as well is an inference,
+since only AMI, which needs a login, shows the release of a production. That log is of a test at 13
+TeV; the events here are generated at 14 TeV, the energy of Run 4. With AthGeneration 23.6.69, 40 of
+1040 events fail the energy balance of `TestHepMC` and a job of 1000 events stops below the
+efficiency of 98% that `Gen_tf.py` demands; with 21.6.65 none fails.
 
 #### D33
 
@@ -744,12 +744,12 @@ hadron and a lepton but no such jet or photon can enter both): minimum bias of P
 tune and a jet above 35 GeV, a direct photon above 8 GeV or a B hadron with a lepton.
 `scripts/generate_evnt.sh 1000 1 800831` generates it as it does the first sample (D32): the job
 option from the `MCJobOptions` area of CVMFS, unchanged, with AthGeneration 21.6.65, the release in
-the `log.generate.short` that the validation pipeline of `atlas-physics/pmg/mcjoboptions` committed
-with the job option. The filter keeps 1000 of 288381 events, an efficiency of 0.35 %, and the
-generation takes about 80 minutes on one core. Both simulations then run on the same 1000 events
-(D43), at about 14.5 s per event each, and the acceptance rule is that of D45, unchanged. These
-events put 3 to 8 times the energy of the first sample in each sampling, so the second validation
-tests the showers of high energy, which the first one seldom has.
+the `log.generate.short` that the author of the job option committed with it to
+`atlas-physics/pmg/mcjoboptions`. The filter keeps 1000 of 288381 events, an efficiency of 0.35 %,
+and the generation takes about 80 minutes on one core. Both simulations then run on the same 1000
+events (D43), at about 14.5 s per event each, and the acceptance rule is that of D45, unchanged.
+These events put 3 to 8 times the energy of the first sample in each sampling, so the second
+validation tests the showers of high energy, which the first one seldom has.
 ([issue #50](https://github.com/nipscernlab/lorentzet/issues/50))
 
 ### Random numbers

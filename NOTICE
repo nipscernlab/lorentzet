@@ -5,13 +5,19 @@ This product includes code from Athena, the ATLAS experiment software
 (https://gitlab.cern.ch/atlas/athena), Copyright CERN for the benefit of the
 ATLAS collaboration, released under the Apache License 2.0.
 
-Three parts of what is copied from Athena come from elsewhere:
+Four parts of what is copied from Athena come from elsewhere:
 
   Simulation/G4Utilities/Geo2G4/src/G4ShiftedCone.{h,icc,cxx}
       ATLAS modified them from G4Cons of Geant4, so they are under the Geant4
       Software License, in LICENSE.Geant4. This product includes software
       developed by Members of the Geant4 Collaboration
       ( http://cern.ch/geant4 ).
+  Simulation/G4Utilities/Geo2G4/src/Geo2G4AssemblyVolume.{h,cxx} and
+  Geo2G4AssemblyTriplet.h
+      ATLAS wrote them from G4AssemblyVolume and G4AssemblyTriplet of Geant4,
+      and most of their lines are those of Geant4 10.6. They carry the ATLAS
+      notice alone; lorentzet treats them as under the Geant4 Software
+      License too, in LICENSE.Geant4, with the acknowledgement above.
   Control/CxxUtils/{CxxUtils/MurmurHash2.h,Root/MurmurHash2.cxx}
       written by Austin Appleby and in the public domain
   Simulation/Tools/AtlasCLHEP_RandomGenerators/.../dSFMTEngine.{h,cxx}
@@ -78,3 +84,7 @@ G4StepLimitation), the fast simulation and the frozen showers
 and the truth record of the simulation (MCTruth, ISF_Geant4, ISF_HepMC,
 BarcodeServices), each listed in scripts/import_athena.sh.
 scripts/read_hits.py repeats SIM_BARCODE_THRESHOLD of TruthUtils.
+
+src/lorentzet/geometry/AtlasRegions.cxx repeats the lists of volumes and the
+cuts of G4AtlasTools (G4PhysicsRegionConfig.py), and AtlasWorld.cxx those of the
+materials and of the envelopes that the Athena configuration gives.
