@@ -83,8 +83,8 @@ HISTOGRAMS = {
 }
 # Views that CaloHitAnalysis books only in two dimensions or not at all: the hit time with the time
 # axis of its h_Calo_time_e, the hit time to 1 us, and the energy of each cell summed in an event.
-# Its two-dimensional histograms (xy, zr, eta-phi, time and position against energy) are left out:
-# their projections are the histograms above.
+# Its two-dimensional histograms (xy, zr, eta-phi, time and position against energy) are left out
+# (docs/reproduce.md, D44).
 EXTRA = {
     "time": (100, 0.0, 50.0, "t", None),
     "time_long": (200, 0.0, 1000.0, "t", None),

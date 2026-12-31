@@ -29,15 +29,22 @@ def simulate(seed: int, per_event=(20, 5, 1), shift: float = 1.0) -> validate.Ac
 
 
 reference = simulate(1)
+rare = (20, 5, 0.02)  # too few hits in the last sampling for the histograms to show its loss
 cases = {
-    "another seed": (simulate(2), True),
-    "a sampling lost": (simulate(2, per_event=(20, 5, 0)), False),
-    "a sampling gained": (simulate(2, per_event=(20, 5, 1, 1)), False),
-    "energies 10 % higher": (simulate(2, shift=1.1), False),
+    "another seed": (reference, simulate(2), True),
+    "a sampling lost": (reference, simulate(2, per_event=(20, 5, 0)), False),
+    "a sampling with few hits": (simulate(1, per_event=rare), simulate(2, per_event=rare), True),
+    "a sampling with few hits lost": (
+        simulate(1, per_event=rare),
+        simulate(2, per_event=(20, 5, 0)),
+        False,
+    ),
+    "a sampling gained": (reference, simulate(2, per_event=(20, 5, 1, 1)), False),
+    "energies 10 % higher": (reference, simulate(2, shift=1.1), False),
 }
 wrong = 0
-for name, (candidate, expected) in cases.items():
-    text, verdict = validate.summary(reference, candidate, PERMUTATIONS, 1)
+for name, (first, second, expected) in cases.items():
+    text, verdict = validate.summary(first, second, PERMUTATIONS, 1)
     if verdict is not expected:
         print(f"{name}: verdict {verdict}, expected {expected}\n{text}", file=sys.stderr)
         wrong += 1

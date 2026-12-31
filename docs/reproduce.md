@@ -35,6 +35,8 @@ tests/test_tile.sh              # Tile hits
 tests/test_hits_file.sh         # hits file
 tests/test_evnt.sh              # EVNT input, against Athena on the same events
 tests/test_looper.sh            # looper killer
+tests/test_settings.sh          # settings read back from Geant4
+tests/test_validate.sh          # acceptance rule of the validation
 ```
 
 The validation against the reference (D43 to D47) adds:
