@@ -148,9 +148,9 @@ void reportFieldManagers(std::ostream &out) {
         ++count;
     }
     // Sorted by the volume: the addresses differ from run to run.
-    std::map<std::string, std::tuple<int, G4FieldManager *>> sorted;
+    std::multimap<std::string, std::tuple<int, G4FieldManager *>> sorted;
     for (const auto &[manager, volumes] : managers) {
-        sorted.try_emplace(std::get<0>(volumes), std::get<1>(volumes), manager);
+        sorted.emplace(std::get<0>(volumes), std::tuple(std::get<1>(volumes), manager));
     }
     for (const auto &[name, entry] : sorted) {
         out << "setting field manager of " << std::get<0>(entry) << " volumes from " << name
