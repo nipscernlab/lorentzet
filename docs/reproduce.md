@@ -35,7 +35,8 @@ tests/test_tile.sh              # Tile hits
 tests/test_hits_file.sh         # hits file
 tests/test_evnt.sh              # EVNT input, against Athena on the same events
 tests/test_looper.sh            # looper killer
-tests/test_settings.sh          # settings read back from Geant4
+tests/test_settings.sh          # settings read back from Geant4, properties against Athena
+tests/test_inputs.sh            # damaged tables and outputs refused
 tests/test_validate.sh          # acceptance rule of the validation
 ```
 
@@ -737,6 +738,23 @@ generation takes about 80 minutes on one core. Both simulations then run on the 
 events put 3 to 8 times the energy of the first sample in each sampling, so the second validation
 tests the showers of high energy, which the first one seldom has.
 ([issue #50](https://github.com/nipscernlab/lorentzet/issues/50))
+
+### Checks of the inputs and of the configuration
+
+#### D60
+
+Each table of `inputs/` ends with `# end N`, where N is the number of lines before it. The scripts
+write a table under another name and rename it once it is complete, and the program refuses one
+without that line or with another count, so an export that stopped halfway cannot give hits from
+part of a table. The program also fails, after it writes the file, if a hit has no cell in the
+tables.
+
+The Athena components keep the defaults of their code for what lorentzet does not configure, while
+in Athena the Python configuration may set a property to something else. The numbers, strings and
+lists that the components hold, 349 properties of 45 components, were therefore read from the job of
+the reference and compared with those of lorentzet: all of them agree (`tests/test_settings.sh`). A
+property that lorentzet configures and no component declares now stops the program, as in Gaudi.
+([issue #72](https://github.com/nipscernlab/lorentzet/issues/72))
 
 ## Known differences and open checks
 

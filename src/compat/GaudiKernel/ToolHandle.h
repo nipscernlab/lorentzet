@@ -28,10 +28,8 @@ template <typename T> class ToolHandle {
     ToolHandle(Owner * /*owner*/, const std::string &property, const std::string & /*type*/,
                const std::string & /*doc*/ = "")
         : m_tool(nullptr) {
-        const auto &configured = lorentzet::athena::configuredProperties();
-        const auto found = configured.find(property);
-        if (found != configured.end()) {
-            m_tool = std::any_cast<T *>(found->second);
+        if (const std::any *configured = lorentzet::athena::findConfigured(property)) {
+            m_tool = std::any_cast<T *>(*configured);
         }
     }
     T *get() const {
@@ -78,10 +76,8 @@ template <typename T> class ToolHandleArray {
     ToolHandleArray(Owner * /*owner*/, const std::string &property,
                     std::initializer_list<std::string> /*defaults*/,
                     const std::string & /*doc*/ = "") {
-        const auto &configured = lorentzet::athena::configuredProperties();
-        const auto found = configured.find(property);
-        if (found != configured.end()) {
-            assign(found->second);
+        if (const std::any *configured = lorentzet::athena::findConfigured(property)) {
+            assign(*configured);
         }
     }
 

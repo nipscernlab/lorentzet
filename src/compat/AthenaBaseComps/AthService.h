@@ -17,6 +17,8 @@
 #include <limits>
 #include <map>
 #include <ostream>
+#include <set>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <type_traits>
@@ -77,9 +79,74 @@ template <typename T> void configure(const std::string &name, T value) {
     configuredProperties()[name] = std::move(value);
 }
 
-// Forgets the configured properties, before the next component is configured.
+// The configured properties that a component has declared so far.
+inline std::set<std::string> &declaredProperties() {
+    static std::set<std::string> names;
+    return names;
+}
+
+// The value configured for the property that a component declares, or null.
+inline const std::any *findConfigured(const std::string &name) {
+    const auto &configured = configuredProperties();
+    const auto found = configured.find(name);
+    if (found == configured.end()) {
+        return nullptr;
+    }
+    declaredProperties().insert(name);
+    return &found->second;
+}
+
+// Forgets the configured properties, before the next component is configured. A name that no
+// component declared is a mistake, which Gaudi refuses too.
 inline void clearConfiguration() {
+    for (const auto &[name, value] : configuredProperties()) {
+        if (!declaredProperties().contains(name)) {
+            throw std::logic_error("no component declares the configured property " + name);
+        }
+    }
     configuredProperties().clear();
+    declaredProperties().clear();
+}
+
+// The numbers and strings that the components hold in their properties once they are made, by
+// component and property, for lorentzet::simulation::reportSettings.
+inline std::map<std::string, std::string> &propertyValues() {
+    static std::map<std::string, std::string> values;
+    return values;
+}
+
+template <typename T> bool writeProperty(std::ostream &out, const T &value) {
+    if constexpr (std::is_same_v<T, bool>) {
+        out << (value ? "True" : "False");
+        return true;
+    } else if constexpr (std::is_arithmetic_v<T> || std::is_same_v<T, std::string>) {
+        out << value;
+        return true;
+    } else {
+        return false;
+    }
+}
+
+template <typename T> bool writeProperty(std::ostream &out, const std::vector<T> &values) {
+    bool first = true;
+    for (const T &value : values) {
+        out << (first ? "" : " ");
+        first = false;
+        if (!writeProperty(out, value)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+template <typename Owner, typename T>
+void recordProperty(const Owner *owner, const std::string &property, const T &value) {
+    if constexpr (requires { std::string(owner->name()); }) {
+        std::ostringstream text;
+        if (writeProperty(text, value)) {
+            propertyValues()[std::string(owner->name()) + "." + property] = text.str();
+        }
+    }
 }
 
 // The update handlers of the configured properties that declare one, waiting for the component to
@@ -111,19 +178,23 @@ class PropertyBase {
 template <typename T> class Property : public Details::PropertyBase {
   public:
     template <typename Owner>
-    Property(Owner * /*owner*/, const std::string &name, T value, const std::string & /*doc*/ = "")
-        : m_value(std::move(value)), m_configured(read(name, m_value)) {}
+    Property(Owner *owner, const std::string &name, T value, const std::string & /*doc*/ = "")
+        : m_value(std::move(value)), m_configured(read(name, m_value)) {
+        lorentzet::athena::recordProperty(owner, name, m_value);
+    }
     // A default that only constructs the value explicitly, as the 0 that declares an empty vector,
     // which Gaudi accepts.
     template <typename Owner, typename Default>
         requires(!std::is_convertible_v<Default, T> && std::is_constructible_v<T, Default>)
-    Property(Owner * /*owner*/, const std::string &name, Default value,
-             const std::string & /*doc*/ = "")
-        : m_value(value), m_configured(read(name, m_value)) {}
+    Property(Owner *owner, const std::string &name, Default value, const std::string & /*doc*/ = "")
+        : m_value(value), m_configured(read(name, m_value)) {
+        lorentzet::athena::recordProperty(owner, name, m_value);
+    }
     template <typename Owner>
     Property(Owner *owner, const std::string &name, T value,
              void (Owner::*handler)(Details::PropertyBase &), const std::string & /*doc*/ = "")
         : m_value(std::move(value)), m_configured(read(name, m_value)) {
+        lorentzet::athena::recordProperty(owner, name, m_value);
         if (m_configured) {
             lorentzet::athena::pendingUpdateHandlers().emplace_back(
                 [owner, handler, this] { (owner->*handler)(*this); });
@@ -190,12 +261,11 @@ template <typename T> class Property : public Details::PropertyBase {
 
   private:
     static bool read(const std::string &name, T &value) {
-        const auto &configured = lorentzet::athena::configuredProperties();
-        const auto found = configured.find(name);
-        if (found == configured.end()) {
+        const std::any *configured = lorentzet::athena::findConfigured(name);
+        if (configured == nullptr) {
             return false;
         }
-        value = std::any_cast<T>(found->second);
+        value = std::any_cast<T>(*configured);
         return true;
     }
 
@@ -285,9 +355,8 @@ template <typename T> class ServiceHandle {
 
   private:
     static std::string configuredName(const std::string &property, const std::string &type) {
-        const auto &configured = lorentzet::athena::configuredProperties();
-        const auto found = configured.find(property);
-        return found == configured.end() ? type : std::any_cast<std::string>(found->second);
+        const std::any *configured = lorentzet::athena::findConfigured(property);
+        return configured == nullptr ? type : std::any_cast<std::string>(*configured);
     }
 
     std::string m_name;
@@ -301,13 +370,11 @@ namespace lorentzet::athena {
 // The old form of Gaudi property declaration, declareProperty(name, member): the member takes the
 // configured value, if there is one, when it is declared.
 template <typename T> void declareConfigured(const std::string &name, T &member) {
-    const auto &configured = configuredProperties();
-    const auto found = configured.find(name);
-    if (found != configured.end()) {
-        if constexpr (requires { member.assign(found->second); }) {
-            member.assign(found->second);
+    if (const std::any *configured = findConfigured(name)) {
+        if constexpr (requires { member.assign(*configured); }) {
+            member.assign(*configured);
         } else {
-            member = std::any_cast<T>(found->second);
+            member = std::any_cast<T>(*configured);
         }
     }
 }
@@ -342,6 +409,7 @@ class AthService : public AthMessaging {
     template <typename T>
     void declareProperty(const std::string &property, T &member, const std::string & /*doc*/ = "") {
         lorentzet::athena::declareConfigured(property, member);
+        lorentzet::athena::recordProperty(this, property, member);
     }
 
   private:

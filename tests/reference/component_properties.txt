@@ -1,0 +1,350 @@
+# Properties of the components of the reference (scripts/export_component_properties.sh)
+AtlasGeometry_EnvelopeDefSvc.DBBeamPipeNode BeamPipeEnvelope
+AtlasGeometry_EnvelopeDefSvc.DBCaloNode CaloEnvelope
+AtlasGeometry_EnvelopeDefSvc.DBCavernNode CavernEnvelope
+AtlasGeometry_EnvelopeDefSvc.DBInDetNode ITkEnvelope
+AtlasGeometry_EnvelopeDefSvc.DBMSNode MuonEnvelope
+AtlasGeometry_EnvelopeDefSvc.DBUndefinedNode 
+AtlasGeometry_EnvelopeDefSvc.EnableFallback True
+AtlasGeometry_EnvelopeDefSvc.FallbackBeamPipeR 28.8 120 120 41 41 70 70 279 279 436 436 1050 1050 0
+AtlasGeometry_EnvelopeDefSvc.FallbackBeamPipeZ 3545 3545 4185 4185 6783 6783 12900 12900 18650 18650 22030 22030 26046 26046
+AtlasGeometry_EnvelopeDefSvc.FallbackCaloR 1148 120 120 41 41 420 420 3800 3800 4255
+AtlasGeometry_EnvelopeDefSvc.FallbackCaloZ 3545 3545 4185 4185 6783 6783 6736 6736 6550 6550
+AtlasGeometry_EnvelopeDefSvc.FallbackCavernR 13000 14200 14200 13400 13400 12650 12650 2750 2750 1500 1500 0 0 500000
+AtlasGeometry_EnvelopeDefSvc.FallbackCavernZ 4000 4000 12900 12900 18650 18650 22030 22030 23001 23001 26046 26046 500000 500000
+AtlasGeometry_EnvelopeDefSvc.FallbackInDetR 1148 28.8
+AtlasGeometry_EnvelopeDefSvc.FallbackInDetZ 3545 3545
+AtlasGeometry_EnvelopeDefSvc.FallbackMuonR 4255 4255 3800 3800 420 420 70 70 279 279 436.7 436.7 1050 1050 1500 1500 2750 2750 12650 12650 13400 13400 14200 14200 13000
+AtlasGeometry_EnvelopeDefSvc.FallbackMuonZ 4000 6550 6550 6736 6736 6783 6783 12900 12900 18650 18650 22030 22030 26046 26046 23001 23001 22030 22030 18650 18650 12900 12900 4000 4000
+AtlasGeometry_EnvelopeDefSvc.FallbackUndefinedR 
+AtlasGeometry_EnvelopeDefSvc.FallbackUndefinedZ 
+BeamPipeFieldManager.DeltaChord -1
+BeamPipeFieldManager.DeltaIntersection 1e-05
+BeamPipeFieldManager.DeltaOneStep 0.0001
+BeamPipeFieldManager.FieldOn True
+BeamPipeFieldManager.IntegratorStepper AtlasRK4
+BeamPipeFieldManager.LogicalVolumes BeamPipe::BeamPipe
+BeamPipeFieldManager.MaximumEpsilonStep 0.001
+BeamPipeFieldManager.MaximumStep -1
+BeamPipeFieldManager.MinimumEpsilonStep 1e-05
+BeamPipeFieldManager.MinimumStep 0.01
+BeamPipeFieldManager.MuonOnlyField False
+BeamPipeFieldManager.PhysicalVolumes 
+DeadMaterialShower.HighEnergy 1e+06
+DeadMaterialShower.LowEnergy 0
+DeadMaterialShower.NoRegions False
+DeadMaterialShower.RegionName DeadMaterial
+DeadMaterialShower.ZCutoff 5698
+EMBCalculator.BirksLaw True
+EMBCalculator.Birksk 0.05832
+EMBCalculator.EMBCurr True
+EMBCalculator.EMBEtaTrans True
+EMBCalculator.EMBHVEnable False
+EMBCalculator.EMBXtalk True
+EMBCalculator.EMBdstep 0.2
+EMBCalculator.OOTcut 300
+EMBPresamplerCalculator.BirksLaw True
+EMBPresamplerCalculator.Birksk 0.05832
+EMBPresamplerCalculator.DetectorName LArMgr
+EMBPresamplerCalculator.IflCur True
+EMBPresamplerCalculator.OOTcut 300
+EMBPresamplerCalculator.isTestbeam False
+EMECNegBackOuterBarretteCalculator.BirksLaw True
+EMECNegBackOuterBarretteCalculator.Birksk 0.05832
+EMECNegBackOuterBarretteCalculator.EMECChMap v03
+EMECNegBackOuterBarretteCalculator.EMECGapPower 1.4
+EMECNegBackOuterBarretteCalculator.EMECHVEnable False
+EMECNegBackOuterBarretteCalculator.EMECHVMap v02
+EMECNegBackOuterBarretteCalculator.EMECRsr 0.2
+EMECNegBackOuterBarretteCalculator.EnergyCorrection 8
+EMECNegBackOuterBarretteCalculator.OOTcut 300
+EMECNegBackOuterBarretteCalculator.WheelType 9
+EMECNegBackOuterBarretteCalculator.zSide -1
+EMECNegInnerWheelCalculator.BirksLaw True
+EMECNegInnerWheelCalculator.Birksk 0.05832
+EMECNegInnerWheelCalculator.EMECChMap v03
+EMECNegInnerWheelCalculator.EMECGapPower 1.4
+EMECNegInnerWheelCalculator.EMECHVEnable False
+EMECNegInnerWheelCalculator.EMECHVMap v02
+EMECNegInnerWheelCalculator.EMECRsr 0.2
+EMECNegInnerWheelCalculator.EnergyCorrection 8
+EMECNegInnerWheelCalculator.OOTcut 300
+EMECNegInnerWheelCalculator.WheelType 0
+EMECNegInnerWheelCalculator.zSide -1
+EMECNegOuterWheelCalculator.BirksLaw True
+EMECNegOuterWheelCalculator.Birksk 0.05832
+EMECNegOuterWheelCalculator.EMECChMap v03
+EMECNegOuterWheelCalculator.EMECGapPower 1.4
+EMECNegOuterWheelCalculator.EMECHVEnable False
+EMECNegOuterWheelCalculator.EMECHVMap v02
+EMECNegOuterWheelCalculator.EMECRsr 0.2
+EMECNegOuterWheelCalculator.EnergyCorrection 8
+EMECNegOuterWheelCalculator.OOTcut 300
+EMECNegOuterWheelCalculator.WheelType 1
+EMECNegOuterWheelCalculator.zSide -1
+EMECPosBackOuterBarretteCalculator.BirksLaw True
+EMECPosBackOuterBarretteCalculator.Birksk 0.05832
+EMECPosBackOuterBarretteCalculator.EMECChMap v03
+EMECPosBackOuterBarretteCalculator.EMECGapPower 1.4
+EMECPosBackOuterBarretteCalculator.EMECHVEnable False
+EMECPosBackOuterBarretteCalculator.EMECHVMap v02
+EMECPosBackOuterBarretteCalculator.EMECRsr 0.2
+EMECPosBackOuterBarretteCalculator.EnergyCorrection 8
+EMECPosBackOuterBarretteCalculator.OOTcut 300
+EMECPosBackOuterBarretteCalculator.WheelType 9
+EMECPosBackOuterBarretteCalculator.zSide 1
+EMECPosInnerWheelCalculator.BirksLaw True
+EMECPosInnerWheelCalculator.Birksk 0.05832
+EMECPosInnerWheelCalculator.EMECChMap v03
+EMECPosInnerWheelCalculator.EMECGapPower 1.4
+EMECPosInnerWheelCalculator.EMECHVEnable False
+EMECPosInnerWheelCalculator.EMECHVMap v02
+EMECPosInnerWheelCalculator.EMECRsr 0.2
+EMECPosInnerWheelCalculator.EnergyCorrection 8
+EMECPosInnerWheelCalculator.OOTcut 300
+EMECPosInnerWheelCalculator.WheelType 0
+EMECPosInnerWheelCalculator.zSide 1
+EMECPosOuterWheelCalculator.BirksLaw True
+EMECPosOuterWheelCalculator.Birksk 0.05832
+EMECPosOuterWheelCalculator.EMECChMap v03
+EMECPosOuterWheelCalculator.EMECGapPower 1.4
+EMECPosOuterWheelCalculator.EMECHVEnable False
+EMECPosOuterWheelCalculator.EMECHVMap v02
+EMECPosOuterWheelCalculator.EMECRsr 0.2
+EMECPosOuterWheelCalculator.EnergyCorrection 8
+EMECPosOuterWheelCalculator.OOTcut 300
+EMECPosOuterWheelCalculator.WheelType 1
+EMECPosOuterWheelCalculator.zSide 1
+EMECPresamplerCalculator.BirksLaw True
+EMECPresamplerCalculator.Birksk 0.05832
+EMECPresamplerCalculator.OOTcut 300
+FCAL1Calculator.BirksLaw True
+FCAL1Calculator.Birksk 0.0486
+FCAL1Calculator.FCALHVEnable False
+FCAL1Calculator.FCALSampling 1
+FCAL1Calculator.OOTcut 2.5
+FCAL2Calculator.BirksLaw True
+FCAL2Calculator.Birksk 0.0486
+FCAL2Calculator.FCALHVEnable False
+FCAL2Calculator.FCALSampling 2
+FCAL2Calculator.OOTcut 2.5
+FCAL2FastShower.AbsCrackEta1 0.5
+FCAL2FastShower.AbsCrackEta2 1.1
+FCAL2FastShower.AbsHighEta 4.4
+FCAL2FastShower.AbsLowEta 3.8
+FCAL2FastShower.ApplyRRWeights False
+FCAL2FastShower.ContainCrack True
+FCAL2FastShower.ContainHigh True
+FCAL2FastShower.ContainLow True
+FCAL2FastShower.DetectorTag 400000
+FCAL2FastShower.EFlagToShowerLib True
+FCAL2FastShower.EMaxEneShowerLib 1000
+FCAL2FastShower.EMinEneShowerLib 1
+FCAL2FastShower.GFlagToShowerLib True
+FCAL2FastShower.GMaxEneShowerLib 10
+FCAL2FastShower.GMinEneShowerLib 0
+FCAL2FastShower.GeneratedStartingPointsFile 
+FCAL2FastShower.GeneratedStartingPointsRatio 0.02
+FCAL2FastShower.NeutFlagToShowerLib True
+FCAL2FastShower.NeutMaxEneShowerLib 100
+FCAL2FastShower.NeutMinEneShowerLib 0
+FCAL2FastShower.NoRegions False
+FCAL2FastShower.OutputCollectionName LArHitFCAL
+FCAL2FastShower.PionFlagToShowerLib False
+FCAL2FastShower.PionMaxEneShowerLib 2000
+FCAL2FastShower.PionMinEneShowerLib 0
+FCAL2FastShower.RegionName FCAL2Para
+FCAL2FastShower.SensitiveDetector FCALFastSimDedicatedSD
+FCAL3Calculator.BirksLaw True
+FCAL3Calculator.Birksk 0.0486
+FCAL3Calculator.FCALHVEnable False
+FCAL3Calculator.FCALSampling 3
+FCAL3Calculator.OOTcut 2.5
+FCALFastShower.AbsCrackEta1 0.5
+FCALFastShower.AbsCrackEta2 1.1
+FCALFastShower.AbsHighEta 4.6
+FCALFastShower.AbsLowEta 4
+FCALFastShower.ApplyRRWeights False
+FCALFastShower.ContainCrack True
+FCALFastShower.ContainHigh False
+FCALFastShower.ContainLow False
+FCALFastShower.DetectorTag 300000
+FCALFastShower.EFlagToShowerLib True
+FCALFastShower.EMaxEneShowerLib 1000
+FCALFastShower.EMinEneShowerLib 3
+FCALFastShower.GFlagToShowerLib True
+FCALFastShower.GMaxEneShowerLib 10
+FCALFastShower.GMinEneShowerLib 0
+FCALFastShower.GeneratedStartingPointsFile 
+FCALFastShower.GeneratedStartingPointsRatio 0.02
+FCALFastShower.NeutFlagToShowerLib True
+FCALFastShower.NeutMaxEneShowerLib 100
+FCALFastShower.NeutMinEneShowerLib 0
+FCALFastShower.NoRegions False
+FCALFastShower.OutputCollectionName LArHitFCAL
+FCALFastShower.PionFlagToShowerLib False
+FCALFastShower.PionMaxEneShowerLib 2000
+FCALFastShower.PionMinEneShowerLib 0
+FCALFastShower.RegionName FCALPara
+FCALFastShower.SensitiveDetector FCALFastSimDedicatedSD
+FastSimulationConstructorTool.InitializeFastSimulation True
+G4EMProcessesPhysicsTool.ParticleList 5132
+GenEventValidityChecker.CheckTime True
+HECWheelCalculator.BirksLaw True
+HECWheelCalculator.Birksk 0.0486
+HECWheelCalculator.HECHVEnable False
+HECWheelCalculator.OOTcut 300
+ISF_EtaPhiFilter.MaxApplicableRadius 30
+ISF_EtaPhiFilter.MaxEta 6
+ISF_EtaPhiFilter.MaxMom 1.79769e+308
+ISF_EtaPhiFilter.MaxPhi 3.14159
+ISF_EtaPhiFilter.MinEta -6
+ISF_EtaPhiFilter.MinMom -1.79769e+308
+ISF_EtaPhiFilter.MinPhi -3.14159
+ISF_EtaPhiFilter.ParticlePDG 
+ISF_GenParticleInteractingFilter.AdditionalInteractingParticleTypes 
+ISF_GenParticleInteractingFilter.AdditionalNonInteractingParticleTypes 
+ISF_GenParticleSimQuasiStableFilter.MinDecayRadius 30.19 30.19
+ISF_GenParticleSimQuasiStableFilter.MinProdRadius 30.19 0
+ISF_GenParticleSimQuasiStableFilter.StatusCode 1 2
+ISF_GeoIDSvc.Tolerance 1e-05
+ISF_InputConverter.QuasiStableParticlesIncluded True
+ISF_InputConverter.UseGeneratedParticleMass False
+ISF_InputConverter.UseShadowEvent True
+ISF_MC15aPlusTruthService.ForceEndVtxInRegions 1
+ISF_MC15aPlusTruthService.IgnoreUndefinedBarcodes False
+ISF_MC15aPlusTruthService.PassWholeVertices False
+ISF_MC15aPlusTruthService.QuasiStableParticleOverwrite False
+ISF_MC15aPlusTruthService.QuasiStableParticlesIncluded True
+ISF_MC15aPlusTruthService.SkipIfNoChildren True
+ISF_MC15aPlusTruthService.SkipIfNoParentId True
+ISF_MCTruthStrategyGroupCaloDecay_MC15.AllowChildrenOrParentPassKineticCuts False
+ISF_MCTruthStrategyGroupCaloDecay_MC15.ChildMinEkin 500
+ISF_MCTruthStrategyGroupCaloDecay_MC15.ChildMinPt -1
+ISF_MCTruthStrategyGroupCaloDecay_MC15.ParentMinEkin 1000
+ISF_MCTruthStrategyGroupCaloDecay_MC15.ParentMinPt -1
+ISF_MCTruthStrategyGroupCaloDecay_MC15.ParentPDGCodes 
+ISF_MCTruthStrategyGroupCaloDecay_MC15.Regions 3
+ISF_MCTruthStrategyGroupCaloDecay_MC15.VertexTypeRangeHigh 298
+ISF_MCTruthStrategyGroupCaloDecay_MC15.VertexTypeRangeLow 201
+ISF_MCTruthStrategyGroupCaloDecay_MC15.VertexTypes 5 6 7
+ISF_MCTruthStrategyGroupCaloMuBrem.AllowChildrenOrParentPassKineticCuts False
+ISF_MCTruthStrategyGroupCaloMuBrem.ChildMinEkin 100
+ISF_MCTruthStrategyGroupCaloMuBrem.ChildMinPt -1
+ISF_MCTruthStrategyGroupCaloMuBrem.ParentMinEkin 500
+ISF_MCTruthStrategyGroupCaloMuBrem.ParentMinPt -1
+ISF_MCTruthStrategyGroupCaloMuBrem.ParentPDGCodes 13 -13
+ISF_MCTruthStrategyGroupCaloMuBrem.Regions 3
+ISF_MCTruthStrategyGroupCaloMuBrem.VertexTypeRangeHigh 0
+ISF_MCTruthStrategyGroupCaloMuBrem.VertexTypeRangeLow 0
+ISF_MCTruthStrategyGroupCaloMuBrem.VertexTypes 3
+ISF_MCTruthStrategyGroupIDHadInt_MC15.AllowChildrenOrParentPassKineticCuts True
+ISF_MCTruthStrategyGroupIDHadInt_MC15.ChildMinEkin -1
+ISF_MCTruthStrategyGroupIDHadInt_MC15.ChildMinPt 300
+ISF_MCTruthStrategyGroupIDHadInt_MC15.ParentMinEkin -1
+ISF_MCTruthStrategyGroupIDHadInt_MC15.ParentMinPt 100
+ISF_MCTruthStrategyGroupIDHadInt_MC15.ParentPDGCodes 
+ISF_MCTruthStrategyGroupIDHadInt_MC15.Regions 1
+ISF_MCTruthStrategyGroupIDHadInt_MC15.VertexTypeRangeHigh 0
+ISF_MCTruthStrategyGroupIDHadInt_MC15.VertexTypeRangeLow 0
+ISF_MCTruthStrategyGroupIDHadInt_MC15.VertexTypes 111 121 131 141 151 161 210
+ISF_MCTruthStrategyGroupID_MC15.AllowChildrenOrParentPassKineticCuts False
+ISF_MCTruthStrategyGroupID_MC15.ChildMinEkin -1
+ISF_MCTruthStrategyGroupID_MC15.ChildMinPt 300
+ISF_MCTruthStrategyGroupID_MC15.ParentMinEkin -1
+ISF_MCTruthStrategyGroupID_MC15.ParentMinPt 100
+ISF_MCTruthStrategyGroupID_MC15.ParentPDGCodes 
+ISF_MCTruthStrategyGroupID_MC15.Regions 1 2
+ISF_MCTruthStrategyGroupID_MC15.VertexTypeRangeHigh 298
+ISF_MCTruthStrategyGroupID_MC15.VertexTypeRangeLow 201
+ISF_MCTruthStrategyGroupID_MC15.VertexTypes 3 14 15 4 5 6 7 2 12 13
+ISF_ParticlePositionFilterDynamic.CheckRegion 1 2 3 4 5
+ISF_ParticleSimAcceptList_ExtraParticles.AcceptLists G4particle_acceptlist.txt G4particle_acceptlist_ExtraParticles.txt
+ISF_ParticleSimAcceptList_ExtraParticles.MinimumDecayRadiusQS 30.19
+ISF_ParticleSimAcceptList_ExtraParticles.QuasiStableSim True
+ISF_ParticleSimAcceptList_ExtraParticles.UseShadowEvent True
+ITkFieldManager.DeltaChord -1
+ITkFieldManager.DeltaIntersection 1e-05
+ITkFieldManager.DeltaOneStep 0.0001
+ITkFieldManager.FieldOn True
+ITkFieldManager.IntegratorStepper AtlasRK4
+ITkFieldManager.LogicalVolumes ITK::ITK
+ITkFieldManager.MaximumEpsilonStep 0.001
+ITkFieldManager.MaximumStep -1
+ITkFieldManager.MinimumEpsilonStep 1e-05
+ITkFieldManager.MinimumStep 0.01
+ITkFieldManager.MuonOnlyField False
+ITkFieldManager.PhysicalVolumes 
+LArBarrelGeometry.DetectorName LArMgr
+LArBarrelGeometry.TestBeam False
+LArBarrelGeometry.nBinsEtaSR 16
+LArBarrelGeometry.nBinsPhiSR 16
+LArBarrelGeometry.nBinsRadiusSR 5
+LArBarrelPresamplerGeometry.DetectorName LArMgr
+LArBarrelPresamplerGeometry.TestBeam False
+LArG4ShowerLibSvc.FileNameList LArG4ShowerLibData/MC23_v2/LArG4ShowerLib.FCAL1.11.root LArG4ShowerLibData/MC23_v2/LArG4ShowerLib.FCAL1.22.root LArG4ShowerLibData/MC23_v2/LArG4ShowerLib.FCAL1.2112.root LArG4ShowerLibData/MC23_v2/LArG4ShowerLib.FCAL2.11.root LArG4ShowerLibData/MC23_v2/LArG4ShowerLib.FCAL2.22.root LArG4ShowerLibData/MC23_v2/LArG4ShowerLib.FCAL2.2112.root
+MuonFieldManager.DeltaChord -1
+MuonFieldManager.DeltaIntersection 2e-08
+MuonFieldManager.DeltaOneStep 1e-06
+MuonFieldManager.FieldOn True
+MuonFieldManager.IntegratorStepper AtlasRK4
+MuonFieldManager.LogicalVolumes MUONQ02::MUONQ02
+MuonFieldManager.MaximumEpsilonStep 1e-06
+MuonFieldManager.MaximumStep -1
+MuonFieldManager.MinimumEpsilonStep 9e-07
+MuonFieldManager.MinimumStep 0.01
+MuonFieldManager.MuonOnlyField False
+MuonFieldManager.PhysicalVolumes 
+MuonsOnlyInCaloFieldManager.DeltaChord -1
+MuonsOnlyInCaloFieldManager.DeltaIntersection 2e-08
+MuonsOnlyInCaloFieldManager.DeltaOneStep 1e-06
+MuonsOnlyInCaloFieldManager.FieldOn True
+MuonsOnlyInCaloFieldManager.IntegratorStepper AtlasRK4
+MuonsOnlyInCaloFieldManager.LogicalVolumes 
+MuonsOnlyInCaloFieldManager.MaximumEpsilonStep 1e-06
+MuonsOnlyInCaloFieldManager.MaximumStep -1
+MuonsOnlyInCaloFieldManager.MinimumEpsilonStep 9e-07
+MuonsOnlyInCaloFieldManager.MinimumStep 0.01
+MuonsOnlyInCaloFieldManager.MuonOnlyField True
+MuonsOnlyInCaloFieldManager.PhysicalVolumes LArBarrel
+SimpleFastKiller.NoRegions False
+SimpleFastKiller.RegionName BeampipeFwdCut
+StandardField.FullMapFile MagneticFieldMaps/bfieldmap_7730_20400_14m.root
+StandardField.MapSoleCurrent 7730
+StandardField.MapToroCurrent 20400
+StandardField.SoleMapFile MagneticFieldMaps/bfieldmap_7730_0_14m.root
+StandardField.ToroMapFile MagneticFieldMaps/bfieldmap_0_20400_14m.root
+StandardField.UseMagFieldSvc False
+StandardField.UseSoleCurrent 7730
+StandardField.UseToroCurrent 20400
+TightMuonsATLASFieldManager.DeltaChord -1
+TightMuonsATLASFieldManager.DeltaIntersection -1
+TightMuonsATLASFieldManager.DeltaOneStep -1
+TightMuonsATLASFieldManager.FieldOn True
+TightMuonsATLASFieldManager.IntegratorStepper AtlasRK4
+TightMuonsATLASFieldManager.MaximumEpsilonStep -1
+TightMuonsATLASFieldManager.MaximumStep -1
+TightMuonsATLASFieldManager.MinimumEpsilonStep -1
+TightMuonsATLASFieldManager.MinimumStep 0.01
+TightMuonsATLASFieldManager.UseTightMuonStepping True
+TileGeoG4SDCalc.DeltaTHit 0.5 -75.25 75.25 5
+TileGeoG4SDCalc.DoBirk True
+TileGeoG4SDCalc.DoCalibHitParticleID False
+TileGeoG4SDCalc.DoTOFCorrection True
+TileGeoG4SDCalc.DoTileRow False
+TileGeoG4SDCalc.GeoModelSvcName GeoModelSvc
+TileGeoG4SDCalc.OutputCollectionNames TileHitVec
+TileGeoG4SDCalc.PlateToCell -1
+TileGeoG4SDCalc.RDBAccessSvcName RDBAccessSvc
+TileGeoG4SDCalc.TileTB False
+TileGeoG4SDCalc.TimeCut 350.5
+TileGeoG4SDCalc.Ushape -1
+TileGeoG4SDCalc.VerboseLevel 0
+TileGeoG4SDCalc.birk1 1.24955e+18
+TileGeoG4SDCalc.birk2 0
+VertexBeamCondPositioner.RandomStream VERTEX
+VertexBeamCondPositioner.SimpleTimeSmearing True
+VertexBeamCondPositioner.TimeWidth 0.175
+ZeroLifetimePositioner.ApplyPatch True
+ZeroLifetimePositioner.PDGCodesToCheck 421 511 531
+ZeroLifetimePositioner.RemovePatch True

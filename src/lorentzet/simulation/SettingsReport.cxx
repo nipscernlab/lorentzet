@@ -13,6 +13,7 @@
 #include <string>
 #include <tuple>
 
+#include "AthenaBaseComps/AthService.h"
 #include "AthenaStackingAction.h"
 #include "CLHEP/Units/SystemOfUnits.h"
 #include "G4ChordFinder.hh"
@@ -32,6 +33,7 @@
 #include "G4Track.hh"
 #include "G4TransportationManager.hh"
 #include "G4VProcess.hh"
+#include "G4VSensitiveDetector.hh"
 
 namespace lorentzet::simulation {
 namespace {
@@ -159,6 +161,26 @@ void reportFieldManagers(std::ostream &out) {
     }
 }
 
+// The logical volumes that each sensitive detector was given to.
+void reportSensitiveDetectors(std::ostream &out) {
+    std::map<std::string, int> volumes;
+    for (const G4LogicalVolume *volume : *G4LogicalVolumeStore::GetInstance()) {
+        if (const G4VSensitiveDetector *detector = volume->GetSensitiveDetector()) {
+            ++volumes[detector->GetName()];
+        }
+    }
+    for (const auto &[name, count] : volumes) {
+        out << "setting sensitive detector " << name << ": " << count << " volumes\n";
+    }
+}
+
+// What the Athena components hold in their properties, named as in the Athena configuration.
+void reportProperties(std::ostream &out) {
+    for (const auto &[property, value] : athena::propertyValues()) {
+        out << "property " << property << ' ' << value << '\n';
+    }
+}
+
 } // namespace
 
 void reportSettings(std::ostream &out) {
@@ -168,6 +190,8 @@ void reportSettings(std::ostream &out) {
     reportStackingAction(out);
     reportField(out);
     reportFieldManagers(out);
+    reportSensitiveDetectors(out);
+    reportProperties(out);
 }
 
 } // namespace lorentzet::simulation
