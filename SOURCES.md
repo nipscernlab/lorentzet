@@ -9,7 +9,9 @@ locally with `scripts/check_sources.sh`.
 
 A pull request that adds an input adds its row here. The kind is `cvmfs`, for a path in a CVMFS
 repository of ATLAS, which any CVMFS client mounts without credentials, or `url`, for a web location
-that answers an anonymous request.
+that answers an anonymous request. LAr is liquid argon, EMB and EMEC its electromagnetic barrel and
+endcap, GCC the GNU compiler and LCG the software stack of the LHC Computing Grid. The style tools
+that `npx` downloads are pinned in `scripts/check.sh`, and `actionlint` in `ci.yml`.
 
 | Input | Kind | Location | Used for |
 |---|---|---|---|
@@ -32,7 +34,7 @@ that answers an anonymous request.
 | GCC 14.2.0 | cvmfs | `/cvmfs/sft.cern.ch/lcg/releases/gcc/14.2.0-2f0a0/x86_64-el9` | The compiler, as Athena 25.0.62 sets it up |
 | LCG release of Athena 25.0.62 | cvmfs | `/cvmfs/atlas.cern.ch/repo/sw/software/25.0/sw/lcg/releases/LCG_109a_ATLAS_5` | CLHEP, Eigen, Boost, XercesC, ROOT, HepMC3, HepPDT and TBB, as Athena 25.0.62 uses them |
 | Clang 22.1.5 | cvmfs | `/cvmfs/sft.cern.ch/lcg/releases/clang/22.1.5-9c029/x86_64-el9` | `clang-tidy` |
-| LCG 109 view | cvmfs | `/cvmfs/sft.cern.ch/lcg/views/LCG_109/x86_64-el9-gcc14-opt` | Python, uproot and NumPy, with no ATLAS software, for `scripts/run_python.sh`: the reading of a hits file |
+| LCG 109 view | cvmfs | `/cvmfs/sft.cern.ch/lcg/views/LCG_109/x86_64-el9-gcc14-opt` | Python, uproot and NumPy, with no ATLAS software, for `scripts/run_python.sh`: the reading of a hits file; gcovr, for `scripts/coverage.sh` |
 | clang-format 23.1.8 | url | `https://pypi.org/pypi/clang-format/23.1.8/json` | The C++ formatter, in the version of the code style workflow of the organisation |
 | Ruff 0.17.7 | url | `https://pypi.org/pypi/ruff/0.17.7/json` | The Python formatter and linter, in the version of that workflow |
 | shfmt 3.15.0 | url | `https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_linux_amd64` | The shell formatter, in the version of that workflow |

@@ -28,6 +28,8 @@
     "asetup",
     "genreflex",
     "rootmap",
+    "atlasfrontier",
+    "gcovr",
     "uproot",
     "Compressor",
     "LZMA",

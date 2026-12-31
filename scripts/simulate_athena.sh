@@ -20,7 +20,7 @@ output=$(realpath -m "$3")
 source "${BASH_SOURCE[0]%/*}/lib/reference.sh"
 work="build/simulate_athena"
 rm -rf "${top:?}/${work}"
-mkdir -p "${top}/${work}"
+mkdir -p "${top}/${work}" "$(dirname "${output}")"
 if [[ "${evnt}" != "${top}"/* ]]; then
     echo "simulate_athena.sh: ${evnt} is not inside the repository" >&2
     exit 2
