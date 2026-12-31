@@ -207,6 +207,7 @@ target_link_libraries(lorentzet-geometry PRIVATE lorentzet_geometry)
 add_library(lorentzet_simulation STATIC
     src/lorentzet/simulation/DetectorConstruction.cxx
     src/lorentzet/simulation/EventAction.cxx
+    src/lorentzet/simulation/EventRandom.cxx
     src/lorentzet/simulation/FastSimulation.cxx
     src/lorentzet/simulation/LArHitsCollector.cxx
     src/lorentzet/simulation/MagneticField.cxx

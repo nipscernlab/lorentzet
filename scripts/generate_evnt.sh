@@ -8,20 +8,24 @@
 #   800831  minimum bias of Pythia 8 with a jet, a photon or a B hadron with a lepton at high pT.
 # Nothing here needs a CERN account.
 #
-# Usage: scripts/generate_evnt.sh EVENTS SEED [DATASET]
+# Usage: scripts/generate_evnt.sh EVENTS SEED [DATASET [FIRST_EVENT]]
+# The events are numbered from FIRST_EVENT, 1 by default. The vertex and the random numbers of the
+# simulation of an event come from its number, so files that are used together need different
+# numbers, not only different seeds.
 # Writes inputs/epos900311_SEED.EVNT.root or inputs/pythia800831_SEED.EVNT.root and keeps the logs
 # in build/generate_evnt_SEED/ or build/generate_evnt_800831_SEED/.
 set -euo pipefail
 
 readonly job_options=/cvmfs/atlas.cern.ch/repo/sw/Generators/MCJobOptions
 
-if [[ $# -lt 2 || $# -gt 3 ]]; then
-    echo "usage: scripts/generate_evnt.sh EVENTS SEED [DATASET]" >&2
+if [[ $# -lt 2 || $# -gt 4 ]]; then
+    echo "usage: scripts/generate_evnt.sh EVENTS SEED [DATASET [FIRST_EVENT]]" >&2
     exit 2
 fi
 events=$1
 seed=$2
 dataset=${3:-900311}
+first_event=${4:-1}
 
 # shellcheck source=scripts/lib/reference.sh
 source "${BASH_SOURCE[0]%/*}/lib/reference.sh"
@@ -47,6 +51,7 @@ cp "${job_options}/${dataset:0:3}xxx/${dataset}/${job_option}" "${top}/${work}/$
 
 in_generation "${work}" Gen_tf.py --ecmEnergy=14000. \
     --jobConfig="/w/${work}/${dataset}" --randomSeed="${seed}" --maxEvents="${events}" \
+    --firstEvent="${first_event}" \
     --outputEVNTFile=evnt.root >"${top}/${work}/gen.log" 2>&1
 
 mv "${top}/${work}/evnt.root" "${top}/inputs/${name}_${seed}.EVNT.root"

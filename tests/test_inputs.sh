@@ -49,4 +49,9 @@ if ! cmp -s "${evnt}" "${work}/input.root"; then
 fi
 mkdir "${work}/directory"
 refused output_is_directory "is not a file" --output "${work}/directory"
+
+# Numbers with trailing text or out of range.
+refused seed_with_text "option --seed does not take 5x" --seed 5x
+refused negative_energy "option --energy does not take -1" --energy -1
+refused negative_skip "option --skip-events does not take -1" --skip-events -1
 exit "${status}"

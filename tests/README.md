@@ -50,11 +50,13 @@ the frozen showers, the field managers, the input filters and the truth strategi
 `scripts/export_component_properties.sh` writes the file with no CERN account.
 
 `tests/test_inputs.sh` checks that `lorentzet-simulate` refuses a table of `inputs/` that was cut or
-lost lines, and an output that is the input file or a directory.
+lost lines, an output that is the input file or a directory, and options that are not numbers in
+their range.
 
 `tests/test_validate.sh` checks the acceptance rule of `scripts/validate.py` on invented hits: it
 must pass two simulations that differ only by their random numbers, and fail one that loses a
-sampling, one that gains a sampling and one whose energies are 10 % higher.
+sampling, one that gains a sampling, one whose energies are 10 % higher and one whose Tile, with one
+hit in eighty, has its hits 3 ns later.
 
 `tests/test_lar.sh` simulates 50 GeV electrons from the origin at eta 0.35, 2.0 and 3.8, into the
 EMB, the EMEC and the FCAL, and 50 GeV pions at eta 2.0, into the HEC, with `lorentzet-simulate`.
@@ -91,24 +93,28 @@ converters read, and every LAr hit must carry the hash of a cell of its calorime
 
 `tests/test_evnt.sh` checks the reading of EVNT against Athena itself, with no stored reference. It
 reads the 3 events of `inputs/epos900311_3.EVNT.root` and writes them back with the Athena
-converter, which must give the same particles and vertices. It then simulates them with Athena,
-with the configuration of the reference (`scripts/simulate_athena.sh`), and with
-`lorentzet-simulate`. The event information, the first vertex of each event and the barcode, PDG
-code, status and momentum of every particle of the generator, read from the truth record of the
-Athena file with the Athena converter and from the lorentzet file with uproot, must be the same,
-line by line, and every hit of lorentzet must find its identifier. The versions, checksums and
-members of the classes of the hits and of the truth record must be the same too. Both truth records
-must also hold, in every event, the vertices and particles that the simulation adds with the truth
-strategy of the reference (`docs/reproduce.md`, D55), numbered as its barcode service numbers them:
-particles from 200001 and vertices from -200001, one after the other. Which interactions are
-recorded depends on the random numbers of Geant4, so they are not compared line by line. The hits
-are not compared line by line, since Geant4 draws other random numbers; the test only runs
-`scripts/validate.py` on the two files, which must read the 3 events of each, pair them for its
-test with the event as the unit (`docs/reproduce.md`, D45), say that the acceptance rule is not
-applied to so few events and draw its figures. The test also reads the log of the reference, which
-must retrieve the LAr alignment and request that of the ITk without retrieving it
+converter, which must give the same particles and vertices. It then simulates them with Athena, with
+the configuration of the reference (`scripts/simulate_athena.sh`), and with `lorentzet-simulate`.
+The event information, the first vertex of each event and the barcode, PDG code, status and momentum
+of every particle of the generator, read from the truth record of the Athena file with the Athena
+converter and from the lorentzet file with uproot, must be the same, line by line, and every hit of
+lorentzet must find its identifier. The versions, checksums and members of the classes of the hits
+and of the truth record must be the same too. Both truth records must also hold, in every event, the
+vertices and particles that the simulation adds with the truth strategy of the reference
+(`docs/reproduce.md`, D55), numbered as its barcode service numbers them: particles from 200001 and
+vertices from -200001, one after the other. Which interactions are recorded depends on the random
+numbers of Geant4, so they are not compared line by line. The hits are not compared line by line,
+since Geant4 draws other random numbers; the test only runs `scripts/validate.py` on the two files,
+which must read the 3 events of each, pair them for its test with the event as the unit
+(`docs/reproduce.md`, D45), say that the acceptance rule is not applied to so few events and draw
+its figures, and must refuse to pair a file of other events. The test also reads the log of the
+reference, which must retrieve the LAr alignment and request that of the ITk without retrieving it
 (`docs/reproduce.md`, D57). The comparison in distribution is the validation against the reference
 ([issue #9](https://github.com/nipscernlab/lorentzet/issues/9)).
+
+The last event, simulated on its own with `--skip-events`, must leave the hits that it leaves after
+the others, since each event has its own random numbers (`docs/reproduce.md`, D59), and other hits
+with another `--seed`.
 
 `tests/test_looper.sh` makes the looper killer of the reference fire (`docs/reproduce.md`, D56).
 With the step limit of the reference no track of a test event reaches it, so the test simulates
