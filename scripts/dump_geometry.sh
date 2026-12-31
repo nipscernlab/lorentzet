@@ -81,16 +81,17 @@ cfg.merge(DumpGeoCfg(flags))
 sys.exit(cfg.run().isFailure())
 PYTHON
 
-rm -f "${inputs}/geometry-${geometry}-sim.db"
+rm -f "${inputs}/geometry-${geometry}-sim.db.part"
 set +e
 in_athena inputs python dump_geometry.py >"${inputs}/dump_geometry.log" 2>&1
 status=$?
 set -e
 rm -f "${inputs}/dump_geometry.py" "${inputs}/hostnamelookup.tmp" "${inputs}/InDetIdDict.xml"
-if [[ ${status} -ne 0 || ! -s "${inputs}/geometry-${geometry}-sim.db" ]]; then
+if [[ ${status} -ne 0 || ! -s "${inputs}/geometry-${geometry}-sim.db.part" ]]; then
     echo "DumpGeo failed (status ${status}); see inputs/dump_geometry.log" >&2
     exit 1
 fi
+mv "${inputs}/geometry-${geometry}-sim.db.part" "${inputs}/geometry-${geometry}-sim.db"
 
 echo "Wrote inputs/geometry-${geometry}-sim.db"
 echo "LAr alignment read from the conditions:"

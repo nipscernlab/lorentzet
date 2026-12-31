@@ -4,7 +4,6 @@
 #include "lorentzet/simulation/ReferencePhysics.h"
 
 #include <array>
-#include <fstream>
 #include <map>
 #include <sstream>
 #include <stdexcept>
@@ -20,6 +19,7 @@
 #include "G4VModularPhysicsList.hh"
 #include "G4VPhysicsConstructor.hh"
 
+#include "lorentzet/athena/InputTable.h"
 #include "lorentzet/simulation/FastSimulation.h"
 
 namespace lorentzet::simulation {
@@ -76,11 +76,7 @@ void applyCommand(const std::string &command) {
 // The extra particles of inputs/extra_particles.txt, in the form of the property
 // ExtraParticlesConfig: name to mass, width, charge, PDG code and lifetime.
 std::map<std::string, std::vector<double>> readExtraParticles(const std::string &path) {
-    std::ifstream in(path);
-    if (!in) {
-        throw std::runtime_error("physics: cannot read " + path +
-                                 " (scripts/export_simulation_input.sh)");
-    }
+    std::istringstream in = athena::openInputTable(path, "scripts/export_simulation_input.sh");
     std::map<std::string, std::vector<double>> particles;
     std::string name;
     double mass = 0;
@@ -90,6 +86,9 @@ std::map<std::string, std::vector<double>> readExtraParticles(const std::string 
     double lifetime = 0;
     std::string line;
     while (std::getline(in, line)) {
+        if (line.starts_with('#')) {
+            continue;
+        }
         std::istringstream fields(line);
         if (!(fields >> name >> mass >> width >> charge >> pdg >> lifetime)) {
             throw std::runtime_error("physics: malformed line in " + path);

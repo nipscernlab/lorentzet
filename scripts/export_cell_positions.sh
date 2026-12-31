@@ -133,7 +133,7 @@ class ExportCellPositions(PyAthena.Alg):
         PyAthena.py_svc("GeoModelSvc", iface="IGeoModelSvc")
         store = PyAthena.py_svc("DetectorStore", iface="StoreGateSvc")
         messages = PyAthena.py_svc("MessageSvc", iface="IMessageSvc")
-        cppyy.gbl.lorentzet_export.cells(store, messages, "cell_positions.txt")
+        cppyy.gbl.lorentzet_export.cells(store, messages, "cell_positions.txt.part")
         return PyAthena.StatusCode.Success
 
 
@@ -146,16 +146,17 @@ cfg.merge(algorithms)
 sys.exit(cfg.run().isFailure())
 PYTHON
 
-rm -f "${inputs}/cell_positions.txt"
+rm -f "${inputs}/cell_positions.txt.part"
 set +e
 in_athena inputs python export_cell_positions.py >"${inputs}/export_cell_positions.log" 2>&1
 status=$?
 set -e
 rm -f "${inputs}/export_cell_positions.py" "${inputs}/export_cell_positions.hxx" \
     "${inputs}/hostnamelookup.tmp"
-if [[ ${status} -ne 0 || ! -s "${inputs}/cell_positions.txt" ]]; then
+if [[ ${status} -ne 0 || ! -s "${inputs}/cell_positions.txt.part" ]]; then
     echo "The export failed (status ${status}); see inputs/export_cell_positions.log" >&2
     exit 1
 fi
 
+finish_table "${inputs}/cell_positions.txt"
 echo "Wrote inputs/cell_positions.txt"

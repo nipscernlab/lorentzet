@@ -74,7 +74,7 @@ class ExportEMECData(PyAthena.Alg):
                     value = getattr(row, name)
                     text = repr(value) if isinstance(value, float) else str(value)
                     lines.append(f"{table} {row_index} {name} {text}")
-        with open("emec_data.txt", "w") as handle:
+        with open("emec_data.txt.part", "w") as handle:
             handle.write("\n".join(lines) + "\n")
         return PyAthena.StatusCode.Success
 
@@ -87,15 +87,16 @@ cfg.merge(algorithms)
 sys.exit(cfg.run().isFailure())
 PYTHON
 
-rm -f "${inputs}/emec_data.txt"
+rm -f "${inputs}/emec_data.txt.part"
 set +e
 in_athena inputs python export_emec_data.py >"${inputs}/export_emec_data.log" 2>&1
 status=$?
 set -e
 rm -f "${inputs}/export_emec_data.py" "${inputs}/hostnamelookup.tmp"
-if [[ ${status} -ne 0 || ! -s "${inputs}/emec_data.txt" ]]; then
+if [[ ${status} -ne 0 || ! -s "${inputs}/emec_data.txt.part" ]]; then
     echo "The export failed (status ${status}); see inputs/export_emec_data.log" >&2
     exit 1
 fi
 
+finish_table "${inputs}/emec_data.txt"
 echo "Wrote inputs/emec_data.txt"

@@ -112,6 +112,7 @@ Options parse(const std::vector<std::string> &arguments) {
 int main(int argc, char **argv) {
     try {
         const Options options = parse(std::vector<std::string>(argv + 1, argv + argc));
+        lorentzet::io::checkOutput(options.output, options.evnt);
         CLHEP::HepRandom::setTheSeed(options.seed);
 
         lorentzet::geometry::AtlasGeometry geometry(
@@ -199,6 +200,10 @@ int main(int argc, char **argv) {
                   << lorentzet::athena::larIdentifierMisses() << '\n'
                   << "Tile fields without a cell in the lookup: "
                   << lorentzet::athena::tileIdentifierMisses() << '\n';
+        if (lorentzet::athena::larIdentifierMisses() + lorentzet::athena::tileIdentifierMisses() >
+            0) {
+            throw std::runtime_error("hits without a cell in the tables of " + options.inputs);
+        }
         // The run manager is not deleted: its destructor cleans the volume stores, which the
         // assemblies of the geometry still reference until the end of the process.
         return EXIT_SUCCESS;

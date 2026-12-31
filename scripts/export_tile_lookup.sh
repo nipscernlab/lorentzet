@@ -136,7 +136,7 @@ class ExportTileLookup(PyAthena.Alg):
         geo_model = PyAthena.py_svc("GeoModelSvc", iface="IGeoModelSvc")
         lines.append(f"ushape {cppyy.gbl.lorentzetTileUshape(geo_model)}")
 
-        with open("tile_lookup.txt", "w") as handle:
+        with open("tile_lookup.txt.part", "w") as handle:
             handle.write("\\n".join(lines) + "\\n")
         return PyAthena.StatusCode.Success
 
@@ -149,15 +149,16 @@ cfg.merge(algorithms)
 sys.exit(cfg.run().isFailure())
 PYTHON
 
-rm -f "${inputs}/tile_lookup.txt"
+rm -f "${inputs}/tile_lookup.txt.part"
 set +e
 in_athena inputs python export_tile_lookup.py >"${inputs}/export_tile_lookup.log" 2>&1
 status=$?
 set -e
 rm -f "${inputs}/export_tile_lookup.py" "${inputs}/hostnamelookup.tmp"
-if [[ ${status} -ne 0 || ! -s "${inputs}/tile_lookup.txt" ]]; then
+if [[ ${status} -ne 0 || ! -s "${inputs}/tile_lookup.txt.part" ]]; then
     echo "The export failed (status ${status}); see inputs/export_tile_lookup.log" >&2
     exit 1
 fi
 
+finish_table "${inputs}/tile_lookup.txt"
 echo "Wrote inputs/tile_lookup.txt"

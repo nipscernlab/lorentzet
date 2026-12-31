@@ -4,7 +4,6 @@
 #include "lorentzet/athena/EmecDataStore.h"
 
 #include <cstddef>
-#include <fstream>
 #include <map>
 #include <optional>
 #include <sstream>
@@ -14,6 +13,8 @@
 #include <utility>
 #include <variant>
 #include <vector>
+
+#include "lorentzet/athena/InputTable.h"
 
 namespace lorentzet::athena {
 namespace {
@@ -189,11 +190,7 @@ std::optional<EMECData> &store() {
 } // namespace
 
 void loadEmecData(const std::string &path) {
-    std::ifstream input(path);
-    if (!input) {
-        throw std::runtime_error("EMEC data: cannot open " + path +
-                                 " (run scripts/export_emec_data.sh)");
-    }
+    std::istringstream input = openInputTable(path, "scripts/export_emec_data.sh");
     std::map<std::string, std::vector<Entry>> tables;
     std::string line;
     std::size_t number = 0;

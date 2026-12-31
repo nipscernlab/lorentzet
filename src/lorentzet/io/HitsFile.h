@@ -43,6 +43,10 @@ inline constexpr const char *tileCollection = "TileHitVec";
 inline constexpr const char *treeName = "CollectionTree";
 inline constexpr const char *truthCollection = "TruthEvent";
 
+// Throws if writing to `output`, which replaces what is there, would destroy the file `input` or
+// something that is not a file. Either may be empty, for none.
+void checkOutput(const std::string &output, const std::string &input);
+
 // Writes the hits file. The LAr tables (athena::loadLArTables) must be loaded first: the LAr
 // converter numbers the cells with CaloCell_ID.
 class HitsFileWriter {

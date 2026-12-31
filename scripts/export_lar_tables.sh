@@ -306,8 +306,8 @@ class ExportLarTables(PyAthena.Alg):
         cppyy.include("export_lar_tables.hxx")
         PyAthena.py_svc("GeoModelSvc", iface="IGeoModelSvc")
         store = PyAthena.py_svc("DetectorStore", iface="StoreGateSvc")
-        cppyy.gbl.lorentzet_export.cells(store, "lar_cells.txt")
-        cppyy.gbl.lorentzet_export.geometry(store, "lar_geometry.txt")
+        cppyy.gbl.lorentzet_export.cells(store, "lar_cells.txt.part")
+        cppyy.gbl.lorentzet_export.geometry(store, "lar_geometry.txt.part")
         return PyAthena.StatusCode.Success
 
 
@@ -319,17 +319,19 @@ cfg.merge(algorithms)
 sys.exit(cfg.run().isFailure())
 PYTHON
 
-rm -f "${inputs}/lar_cells.txt" "${inputs}/lar_geometry.txt"
+rm -f "${inputs}/lar_cells.txt.part" "${inputs}/lar_geometry.txt.part"
 set +e
 in_athena inputs python export_lar_tables.py >"${inputs}/export_lar_tables.log" 2>&1
 status=$?
 set -e
 rm -f "${inputs}/export_lar_tables.py" "${inputs}/export_lar_tables.hxx" \
     "${inputs}/hostnamelookup.tmp"
-if [[ ${status} -ne 0 || ! -s "${inputs}/lar_cells.txt"
-    || ! -s "${inputs}/lar_geometry.txt" ]]; then
+if [[ ${status} -ne 0 || ! -s "${inputs}/lar_cells.txt.part"
+    || ! -s "${inputs}/lar_geometry.txt.part" ]]; then
     echo "The export failed (status ${status}); see inputs/export_lar_tables.log" >&2
     exit 1
 fi
 
+finish_table "${inputs}/lar_cells.txt"
+finish_table "${inputs}/lar_geometry.txt"
 echo "Wrote inputs/lar_cells.txt and inputs/lar_geometry.txt"
