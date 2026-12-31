@@ -5,7 +5,7 @@ This product includes code from Athena, the ATLAS experiment software
 (https://gitlab.cern.ch/atlas/athena), Copyright CERN for the benefit of the
 ATLAS collaboration, released under the Apache License 2.0.
 
-Two parts of what is copied from Athena come from elsewhere:
+Three parts of what is copied from Athena come from elsewhere:
 
   Simulation/G4Utilities/Geo2G4/src/G4ShiftedCone.{h,icc,cxx}
       ATLAS modified them from G4Cons of Geant4, so they are under the Geant4
@@ -14,6 +14,10 @@ Two parts of what is copied from Athena come from elsewhere:
       ( http://cern.ch/geant4 ).
   Control/CxxUtils/{CxxUtils/MurmurHash2.h,Root/MurmurHash2.cxx}
       written by Austin Appleby and in the public domain
+  Simulation/Tools/AtlasCLHEP_RandomGenerators/.../dSFMTEngine.{h,cxx}
+      written by ATLAS from the MTwistEngine of CLHEP 1.9.4.7
+      (https://gitlab.cern.ch/CLHEP/CLHEP), a release that came without a
+      licence file; CLHEP has been under the LGPL since 2010
 
 lorentzet includes no other third-party code. It is built against, and does not
 redistribute, Geant4, GeoModel, ROOT, CLHEP, Eigen, Boost, XercesC, HepMC3,

@@ -493,11 +493,11 @@ is the algorithm with which ATLAS looks at the calorimeter hits when it validate
 per LAr hit at the position of its cell, one per Tile hit with the energies and the times of its
 time bins summed, the auxiliary Tile cells left out. The cell positions come from
 `scripts/export_cell_positions.sh`, which builds them as `CaloHitAnalysisCfg` does, with no LAr
-alignment. Its two-dimensional histograms are not compared: the position in x, y and z, the time
-against the energy, and the correlations of the energy with the position. Added per sampling: the
-hits and the energy of each event, the energy of each cell summed in an event, and the time of each
-LAr hit and of each Tile time bin, with the fraction later than 150 ns; the sum of the times of a
-Tile hit, which `CaloHitAnalysis` takes, is not a time.
+alignment. Its two-dimensional histograms are not compared: the position in x, y and z, the map in
+eta and phi, the time against the energy, and the correlations of the energy with the position.
+Added per sampling: the hits and the energy of each event, the energy of each cell summed in an
+event, and the time of each LAr hit and of each Tile time bin, with the fraction later than 150 ns;
+the sum of the times of a Tile hit, which `CaloHitAnalysis` takes, is not a time.
 
 #### D45
 
@@ -723,11 +723,11 @@ those lines of the log of the reference.
 
 #### D58
 
-The validation runs on the high-pT sample of the pile-up too. The job option of dataset 900311 keeps
-the events without a jet above 35 GeV and without a photon above 8 GeV; the job option of dataset
-800831, `mc.Py8EG_minbias_inelastic_highjetphotonlepton.py`, keeps mostly the others (an event with
-a B hadron and a lepton but no such jet or photon can enter both): minimum bias of Pythia 8 with the
-A3 tune and a jet above 35 GeV, a direct photon above 8 GeV or a B hadron with a lepton.
+The validation runs on a high-pT sample too. The job option of dataset 900311 keeps the events
+without a jet above 35 GeV and without a photon above 8 GeV; the job option of dataset 800831,
+`mc.Py8EG_minbias_inelastic_highjetphotonlepton.py`, keeps mostly the others (an event with a B
+hadron and a lepton but no such jet or photon can enter both): minimum bias of Pythia 8 with the A3
+tune and a jet above 35 GeV, a direct photon above 8 GeV or a B hadron with a lepton.
 `scripts/generate_evnt.sh 1000 1 800831` generates it as it does the first sample (D32): the job
 option from the `MCJobOptions` area of CVMFS, unchanged, with AthGeneration 21.6.65, the release in
 the `log.generate.short` that the validation pipeline of `atlas-physics/pmg/mcjoboptions` committed
