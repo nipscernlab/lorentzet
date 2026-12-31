@@ -562,6 +562,13 @@ The electromagnetic Geant4 commands of the reference are sent before the initial
 `enableG4Optimizations` (`SimulationConfig/G4Optimizations.py`), which `Campaigns/PhaseII.py`
 calls. lorentzet sends the last three in the same place and leaves out the first, which only sets
 the output. Woodcock tracking is a command of the Geant4 of the release, patched by ATLAS.
+With the last two commands, `enableG4Optimizations` adds the user action `FixG4CreatorProcess`
+(`FixG4CreatorProcessToolCfg` in `Sim.OptionalUserActionList`): the general process and the Woodcock
+tracking stand for the photon processes, and the action gives each secondary of a photon the
+process that made it as its creator. `ISFUserActionSvcCfg`
+(`G4AtlasServices/G4AtlasUserActionConfig.py`) puts it after the default actions, so lorentzet runs
+the file of Athena, unpatched, after the looper killer (D56). No code of lorentzet reads the creator
+process, and the hits files of the tests are the same with and without the action.
 ([issue #25](https://github.com/nipscernlab/lorentzet/issues/25))
 
 #### D50
@@ -676,12 +683,12 @@ simulation of an ATLAS and of a lorentzet file.
 #### D56
 
 Tracks that loop are stopped as in the reference. `getDefaultActions`
-(`G4AtlasServices/G4AtlasUserActionConfig.py`) ends the user actions of the reference with
+(`G4AtlasServices/G4AtlasUserActionConfig.py`) ends the default user actions of the reference with
 `LooperKillerToolCfg` (`G4UserActions/G4UserActionsConfig.py`), which keeps the defaults of
 `LooperKiller`: a track that reaches 1000000 steps gets 100 more steps of verbose Geant4 output
 and is killed, and the event is aborted. lorentzet builds the file of Athena, unpatched, and runs
 it after the stepping action of the track processor (D55), as the user action service of the
-reference does; with the particle gun it is the only stepping action. An aborted event makes
+reference does; with the particle gun it is the first stepping action. An aborted event makes
 `ProcessEvent` of the run manager of the reference return the abort, the transport tool of the ISF
 then returns a failure and the job stops. lorentzet does not write the aborted event, ends the run
 there and exits with an error that names the event. `src/compat` gives the message service and

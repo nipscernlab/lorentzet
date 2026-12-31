@@ -301,6 +301,9 @@ files=(
     # low-energy neutrons and photons.
     Simulation/G4Utilities/G4UserActions/src/AthenaStackingAction.cxx
     Simulation/G4Utilities/G4UserActions/src/AthenaStackingAction.h
+    # The action that gives the secondaries of a photon the process that made them.
+    Simulation/G4Utilities/G4UserActions/src/FixG4CreatorProcess.cxx
+    Simulation/G4Utilities/G4UserActions/src/FixG4CreatorProcess.h
     # The looper killer of the reference, the last of its default user actions.
     Simulation/G4Utilities/G4UserActions/src/LooperKiller.cxx
     Simulation/G4Utilities/G4UserActions/src/LooperKiller.h

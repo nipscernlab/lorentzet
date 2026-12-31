@@ -32,9 +32,11 @@
 
 #include "CLHEP/Random/Random.h"
 #include "CLHEP/Units/SystemOfUnits.h"
+#include "FixG4CreatorProcess.h"
 #include "G4VModularPhysicsList.hh"
 #include "G4RunManager.hh"
 #include "G4UserStackingAction.hh"
+#include "G4AtlasSteppingAction.h"
 #include "HitManagement/HitCollectionMap.h"
 #include "LooperKiller.h"
 
@@ -158,17 +160,25 @@ int main(int argc, char **argv) {
         looperConfig.MaxSteps = options.looperMaxSteps;
         auto looperKiller = std::make_unique<G4UA::LooperKiller>(looperConfig);
         const G4UA::LooperKiller &looper = *looperKiller;
+        // enableG4Optimizations of the reference (SimulationConfig/G4Optimizations.py) adds this
+        // action after the default ones: G4GammaGeneralProcess stands for the photon processes, and
+        // the action gives the secondaries back the process that made them.
+        auto creatorProcess = std::make_unique<G4UA::FixG4CreatorProcess>();
         if (input) {
             runManager->SetUserAction(
                 new lorentzet::simulation::EvntPrimaries(*input, collections, lar, tile, *truth));
             runManager->SetUserAction(truth->makeEventAction({eventAction.get()}));
             runManager->SetUserAction(truth->makeTrackingAction());
-            runManager->SetUserAction(truth->makeSteppingAction({looperKiller.release()}));
+            runManager->SetUserAction(
+                truth->makeSteppingAction({looperKiller.release(), creatorProcess.release()}));
         } else {
             runManager->SetUserAction(
                 new lorentzet::simulation::ParticleGun(options.particle, collections, lar, tile));
             runManager->SetUserAction(eventAction.release());
-            runManager->SetUserAction(looperKiller.release());
+            auto stepping = std::make_unique<G4UA::G4AtlasSteppingAction>();
+            stepping->addAction(looperKiller.release());
+            stepping->addAction(creatorProcess.release());
+            runManager->SetUserAction(stepping.release());
         }
         runManager->SetUserAction(lorentzet::simulation::makeReferenceStackingAction().release());
         lorentzet::simulation::sendElectromagneticCommands();
