@@ -98,6 +98,7 @@ file(GLOB ATHENA_SOURCES CONFIGURE_DEPENDS
     ${ATHENA}/DetectorDescription/Identifier/src/*.cxx)
 add_library(lorentzet_athena STATIC ${ATHENA_SOURCES}
     src/lorentzet/athena/EmecDataStore.cxx
+    src/lorentzet/athena/InputTable.cxx
     src/lorentzet/athena/LArTables.cxx
     src/lorentzet/athena/TileLookupLoader.cxx)
 # HEPMC3 is the switch with which the generator code of Athena uses HepMC3, as Athena 25.0.62 does.
@@ -223,6 +224,11 @@ target_link_libraries(lorentzet_simulation PUBLIC lorentzet_athena lorentzet_geo
 # The library, its rootmap and the pcm file next to it let ROOT read the hits files with these
 # classes.
 set(HITS_DICT ${CMAKE_CURRENT_BINARY_DIR}/lorentzet_hits_dict.cxx)
+# The classes that the dictionary describes; genreflex gives no dependency file.
+file(GLOB HITS_CLASSES CONFIGURE_DEPENDS
+    ${ATHENA}/LArCalorimeter/LArCnv/LArSimEventTPCnv/LArSimEventTPCnv/*.h
+    ${ATHENA}/TileCalorimeter/TileSvc/TileSimEventTPCnv/TileSimEventTPCnv/*.h
+    ${ATHENA}/Generators/GeneratorObjectsTPCnv/GeneratorObjectsTPCnv/*.h)
 add_custom_command(OUTPUT ${HITS_DICT}
     COMMAND ${ROOT_BINARY_DIR}/genreflex
         ${CMAKE_CURRENT_SOURCE_DIR}/src/lorentzet/io/HitsDict.h
@@ -233,7 +239,7 @@ add_custom_command(OUTPUT ${HITS_DICT}
         -I${ATHENA}/LArCalorimeter/LArCnv/LArSimEventTPCnv
         -I${ATHENA}/TileCalorimeter/TileSvc/TileSimEventTPCnv
         -I${ATHENA}/Generators/GeneratorObjectsTPCnv
-    DEPENDS src/lorentzet/io/HitsDict.h src/lorentzet/io/selection.xml
+    DEPENDS src/lorentzet/io/HitsDict.h src/lorentzet/io/selection.xml ${HITS_CLASSES}
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
     VERBATIM)
 add_library(lorentzet_hits_dict SHARED ${HITS_DICT})
@@ -265,6 +271,6 @@ target_link_libraries(lorentzet-read-evnt PRIVATE lorentzet_io lorentzet_input)
 # The tests, described in tests/README.md. They run in the container of the build:
 # scripts/run.sh ctest --test-dir build
 enable_testing()
-foreach(TEST geometry settings lar tile hits_file evnt looper validate)
+foreach(TEST inputs geometry settings lar tile hits_file evnt looper validate)
     add_test(NAME ${TEST} COMMAND tests/test_${TEST}.sh WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 endforeach()

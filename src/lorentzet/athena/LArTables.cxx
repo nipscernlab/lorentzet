@@ -7,7 +7,6 @@
 #include <atomic>
 #include <cmath>
 #include <cstddef>
-#include <fstream>
 #include <initializer_list>
 #include <map>
 #include <memory>
@@ -31,6 +30,8 @@
 #include "LArReadoutGeometry/FCAL_ChannelMap.h"
 #include "LArReadoutGeometry/HECDetectorManager.h"
 #include "RDBAccessSvc/IRDBAccessSvc.h"
+
+#include "lorentzet/athena/InputTable.h"
 
 namespace lorentzet::athena {
 namespace {
@@ -95,17 +96,8 @@ std::runtime_error malformed(const std::string &path, std::size_t line) {
     return std::runtime_error("LAr tables: malformed line " + std::to_string(line) + " in " + path);
 }
 
-std::ifstream open(const std::string &path) {
-    std::ifstream input(path);
-    if (!input) {
-        throw std::runtime_error("LAr tables: cannot open " + path +
-                                 " (scripts/export_lar_tables.sh writes it)");
-    }
-    return input;
-}
-
 void readCells(const std::string &path, Tables &tables) {
-    std::ifstream input = open(path);
+    std::istringstream input = openInputTable(path, "scripts/export_lar_tables.sh");
     std::string line;
     std::size_t number = 0;
     bool checks = false;
@@ -207,7 +199,7 @@ std::unique_ptr<FCAL_ChannelMap> buildFcalMap(int flags, const std::vector<Tube>
 }
 
 void readGeometry(const std::string &path, Tables &tables) {
-    std::ifstream input = open(path);
+    std::istringstream input = openInputTable(path, "scripts/export_lar_tables.sh");
     std::string line;
     std::size_t number = 0;
     std::vector<HECLongBlock::Dimensions> blocks;

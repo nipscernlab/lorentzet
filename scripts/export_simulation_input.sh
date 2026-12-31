@@ -37,7 +37,7 @@ if not PDGHelpers.getPDGTABLE("PDGTABLE.MeV"):
     raise RuntimeError("PDGTABLE.MeV not found")
 parser = PDGHelpers.PDGParser("PDGTABLE.MeV", "111-556,1112-9090226")
 particles = parser.createList()
-with open("extra_particles.txt", "w") as out:
+with open("extra_particles.txt.part", "w") as out:
     for name in sorted(particles):
         mass, width, charge, pdg, lifetime = particles[name]
         out.write(f"{name} {mass!r} {width!r} {charge!r} {pdg!r} {lifetime!r}\n")
@@ -54,7 +54,7 @@ flags.lock()
 service = EnvelopeDefSvcCfg(flags).getService("AtlasGeometry_EnvelopeDefSvc")
 regions = [("BeamPipe", "DBBeamPipeNode"), ("InDet", "DBInDetNode"), ("Calo", "DBCaloNode"),
            ("Muon", "DBMSNode"), ("Cavern", "DBCavernNode")]
-with open("envelopes.txt", "w") as out:
+with open("envelopes.txt.part", "w") as out:
     out.write(f"EnableFallback {int(service.EnableFallback)}\n")
     for region, node in regions:
         rs = " ".join(repr(float(r)) for r in getattr(service, f"Fallback{region}R"))
@@ -64,6 +64,8 @@ PYTHON
 
 in_athena inputs/export_simulation_input python export.py >"${work}/export.log" 2>&1
 
+finish_table "${work}/extra_particles.txt"
+finish_table "${work}/envelopes.txt"
 for file in extra_particles.txt G4particle_acceptlist_ExtraParticles.txt envelopes.txt; do
     mv "${work}/${file}" "${inputs}/${file}"
 done

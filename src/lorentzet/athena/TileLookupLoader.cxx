@@ -6,7 +6,6 @@
 #include <array>
 #include <atomic>
 #include <cstddef>
-#include <fstream>
 #include <map>
 #include <memory>
 #include <optional>
@@ -23,6 +22,8 @@
 #include "TileGeoG4SD/TileGeoG4Lookup.hh"
 #include "TileGeoG4SD/TileGeoG4LookupBuilder.hh"
 #include "TileGeoModel/TileDetectorTool.h"
+
+#include "lorentzet/athena/InputTable.h"
 
 namespace lorentzet::athena {
 namespace {
@@ -133,11 +134,7 @@ std::vector<std::unique_ptr<TileGeoG4Sample>> &ownedSamples() {
 } // namespace
 
 void loadTileLookup(const std::string &path) {
-    std::ifstream input(path);
-    if (!input) {
-        throw std::runtime_error("Tile lookup: cannot open " + path +
-                                 " (run scripts/export_tile_lookup.sh)");
-    }
+    std::istringstream input = openInputTable(path, "scripts/export_tile_lookup.sh");
     TileLookupTable loaded;
     std::string line;
     std::size_t number = 0;

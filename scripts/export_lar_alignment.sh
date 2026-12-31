@@ -30,7 +30,7 @@ payload = ROOT.TFile.Open("${payload}")
 tree = payload.Get("CollectionTree")
 tree.GetEntry(0)
 alignment = tree.DetCondKeyTrans__LAR_Align
-with open("lar_alignment.txt", "w") as table:
+with open("lar_alignment.txt.part", "w") as table:
     table.write("# LAr alignment of the reference simulation (tag s4676, run 350000)\n")
     table.write("# folder /LAR/Align, tag LARAlign-IOVDEP-01, from ${payload}\n")
     table.write("# key, then the 3x4 transform row by row: xx xy xz dx yx yy yz dy zx zy zz dz\n")
@@ -40,15 +40,16 @@ with open("lar_alignment.txt", "w") as table:
         table.write(str(key) + " " + " ".join(repr(v) for v in values) + "\n")
 PYTHON
 
-rm -f "${inputs}/lar_alignment.txt"
+rm -f "${inputs}/lar_alignment.txt.part"
 set +e
 in_athena inputs python export_lar_alignment.py
 status=$?
 set -e
 rm -f "${inputs}/export_lar_alignment.py"
-if [[ ${status} -ne 0 || ! -s "${inputs}/lar_alignment.txt" ]]; then
+if [[ ${status} -ne 0 || ! -s "${inputs}/lar_alignment.txt.part" ]]; then
     echo "The export failed (status ${status})" >&2
     exit 1
 fi
 
+finish_table "${inputs}/lar_alignment.txt"
 echo "Wrote inputs/lar_alignment.txt"

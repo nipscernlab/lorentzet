@@ -3,6 +3,7 @@
 
 #include "lorentzet/io/HitsFile.h"
 
+#include <filesystem>
 #include <stdexcept>
 #include <string>
 
@@ -59,6 +60,19 @@ template <typename Visitor> void eventInfoBranches(EventInfo &info, Visitor visi
 constexpr const char *eventInfoPrefix = "EventInfo_";
 
 } // namespace
+
+void checkOutput(const std::string &output, const std::string &input) {
+    namespace fs = std::filesystem;
+    if (output.empty() || !fs::exists(output)) {
+        return;
+    }
+    if (!fs::is_regular_file(output)) {
+        throw std::invalid_argument("the output " + output + " is not a file");
+    }
+    if (!input.empty() && fs::exists(input) && fs::equivalent(output, input)) {
+        throw std::invalid_argument("the output " + output + " is the input");
+    }
+}
 
 HitsFileWriter::HitsFileWriter(const std::string &path, bool withInput)
     : m_file(TFile::Open(path.c_str(), "RECREATE", "", compression)),

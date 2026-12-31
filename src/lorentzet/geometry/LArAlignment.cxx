@@ -4,7 +4,6 @@
 #include "lorentzet/geometry/LArAlignment.h"
 
 #include <array>
-#include <fstream>
 #include <optional>
 #include <set>
 #include <sstream>
@@ -14,6 +13,8 @@
 #include "GeoModelKernel/GeoIdentifierTag.h"
 #include "GeoModelKernel/GeoLogVol.h"
 #include "GeoModelKernel/GeoTransform.h"
+
+#include "lorentzet/athena/InputTable.h"
 
 namespace lorentzet::geometry {
 namespace {
@@ -145,11 +146,7 @@ struct Walk {
 } // namespace
 
 AlignmentTable readLArAlignment(const std::string &path) {
-    std::ifstream input(path);
-    if (!input) {
-        throw std::runtime_error("LAr alignment: cannot open " + path +
-                                 " (run scripts/export_lar_alignment.sh)");
-    }
+    std::istringstream input = athena::openInputTable(path, "scripts/export_lar_alignment.sh");
     AlignmentTable table;
     std::string line;
     std::size_t number = 0;

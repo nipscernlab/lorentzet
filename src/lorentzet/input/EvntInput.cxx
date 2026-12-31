@@ -5,7 +5,6 @@
 
 #include <cstdint>
 #include <filesystem>
-#include <fstream>
 #include <map>
 #include <sstream>
 #include <stdexcept>
@@ -28,6 +27,8 @@
 #include "InputConverter.h"
 #include "TruthPreselectionTool.h"
 #include "ZeroLifetimePositioner.h"
+
+#include "lorentzet/athena/InputTable.h"
 
 namespace lorentzet::input {
 namespace {
@@ -52,11 +53,7 @@ struct Envelope {
 };
 
 std::map<std::string, Envelope> readEnvelopes(const std::string &path, bool &enableFallback) {
-    std::ifstream in(path);
-    if (!in) {
-        throw std::runtime_error("EVNT input: cannot read " + path +
-                                 " (scripts/export_simulation_input.sh)");
-    }
+    std::istringstream in = athena::openInputTable(path, "scripts/export_simulation_input.sh");
     std::map<std::string, Envelope> envelopes;
     std::string line;
     std::string region;
@@ -77,7 +74,7 @@ std::map<std::string, Envelope> readEnvelopes(const std::string &path, bool &ena
             if (!words.eof()) {
                 throw std::runtime_error("EVNT input: malformed envelope in " + path);
             }
-        } else if (!first.empty()) {
+        } else if (!first.empty() && !first.starts_with('#')) {
             region = first;
             words >> envelopes[region].node;
         }

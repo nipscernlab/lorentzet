@@ -18,6 +18,31 @@ readonly generation_image=/cvmfs/atlas.cern.ch/repo/containers/fs/singularity/x8
 top=$(git rev-parse --show-toplevel)
 readonly top
 
+# finish_table FILE: gives FILE.part, the table that an export has just written, its last line,
+# "# end N" with the number of lines before it, and its name. The readers of lorentzet refuse a
+# table without it (src/lorentzet/athena/InputTable.h).
+finish_table() {
+    local lines
+    lines=$(wc -l <"$1.part")
+    echo "# end ${lines}" >>"$1.part"
+    mv "$1.part" "$1"
+}
+
+# table_state FILE
+# Prints complete if FILE ends with the line of finish_table, incomplete otherwise.
+table_state() {
+    local last="" lines=0
+    if [[ -s "$1" ]]; then
+        last=$(tail -n 1 "$1")
+        lines=$(wc -l <"$1")
+    fi
+    if [[ "${last}" == "# end $((lines - 1))" ]]; then
+        echo complete
+    else
+        echo incomplete
+    fi
+}
+
 # in_container IMAGE PROJECT DIRECTORY COMMAND [ARGUMENTS...]
 # Runs COMMAND in the container IMAGE, with the release PROJECT of ATLAS set up from CVMFS, from
 # DIRECTORY of the repository, which is mounted at /w. Returns the status of COMMAND. Nothing of

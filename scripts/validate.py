@@ -96,19 +96,21 @@ def read_cells(path: pathlib.Path):
     """Reads the cell positions: arrays by LAr cell hash, and a dict by Tile PMT identifier."""
     lar = {}
     tile = {}
-    with path.open() as file:
-        for line in file:
-            if line.startswith("#"):
-                continue
-            fields = line.split()
-            if fields[0] == "lar":
-                key, sampling, eta, phi, r, x, y, z = fields[1:]
-                cell = int(key)
-                lar[int(key)] = (int(sampling), float(eta), float(phi), float(r), cell)
-            else:
-                key, cell, sampling, eta, phi, r, x, y, z = fields[1:]
-                # The Tile cells are told apart from the LAr ones by a negative key.
-                tile[int(key)] = (int(sampling), float(eta), float(phi), float(r), -1 - int(cell))
+    lines = path.read_text().splitlines()
+    if not lines or lines[-1] != f"# end {len(lines) - 1}":
+        sys.exit(f"validate.py: {path} is not complete; run scripts/export_cell_positions.sh")
+    for line in lines:
+        if line.startswith("#"):
+            continue
+        fields = line.split()
+        if fields[0] == "lar":
+            key, sampling, eta, phi, r, x, y, z = fields[1:]
+            cell = int(key)
+            lar[int(key)] = (int(sampling), float(eta), float(phi), float(r), cell)
+        else:
+            key, cell, sampling, eta, phi, r, x, y, z = fields[1:]
+            # The Tile cells are told apart from the LAr ones by a negative key.
+            tile[int(key)] = (int(sampling), float(eta), float(phi), float(r), -1 - int(cell))
     size = max(lar) + 1
     table = np.full((size, 5), np.nan)
     for key, row in lar.items():
