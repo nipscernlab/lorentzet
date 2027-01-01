@@ -1,4 +1,5 @@
 // Copyright 2026 NIPS-CERN, Federal University of Juiz de Fora
+// Adapted from Athena 25.0.62, Copyright CERN for the benefit of the ATLAS collaboration
 // SPDX-License-Identifier: Apache-2.0
 //
 // Replacement for the Athena header of the same name: the hit container of the simulation, with the
