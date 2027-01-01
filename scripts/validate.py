@@ -2,14 +2,15 @@
 """Compares the calorimeter hits of two hits files in distribution (issue #9).
 
 The reference is the HITS file of Athena and the candidate that of lorentzet, simulated from the
-same EVNT events; their random numbers differ, so the hits are compared in distribution, never
-event by event. The histograms are those of CaloHitAnalysis of Athena 25.0.62
-(Simulation/Tools/HitAnalysis), with its binning, filled the same way: one entry per LAr hit, at
-the position of its cell, and one per Tile hit, with the energies and the times of the hit summed.
-The cell positions are those that CaloHitAnalysis reads, written by
-scripts/export_cell_positions.sh. Added to them, per calorimeter sampling: the number of hits and
-the energy of each event, the energy of each cell summed over its hits in an event, and the time
-of each LAr hit and of each time bin of a Tile hit, with the fraction of them later than 150 ns.
+same EVNT events; their random numbers differ, so the hits are compared in distribution, never event
+by event. Nine histograms are those of CaloHitAnalysis of Athena 25.0.62
+(Simulation/Tools/HitAnalysis), with its binning, filled the same way: one entry per LAr hit, at the
+position of its cell, and one per Tile hit, with the energies and the times of the hit summed. The
+cell positions are those that CaloHitAnalysis reads, written by scripts/export_cell_positions.sh.
+Three are added: the time of the hits to 50 ns and to 1 us, and the energy of each cell summed in an
+event. Added to them, per calorimeter sampling: the number of hits and the energy of each event, the
+energy of each cell summed over its hits in an event, and the time of each LAr hit and of each time
+bin of a Tile hit, with the fraction of them later than 150 ns.
 
 Each per-event quantity is compared with the two-sample Kolmogorov test. The ratio of the means,
 candidate over reference, carries its statistical error with the events paired, since both files
@@ -440,7 +441,8 @@ def summary(
         "",
     ]
     lines.append(
-        "CaloHitAnalysis histograms, Kolmogorov probability with the event as the unit"
+        "Nine histograms of CaloHitAnalysis and three added to them,"
+        " Kolmogorov probability with the event as the unit"
         f" ({permutations} permutations, seed {seed})"
     )
     for number, name in enumerate(HISTOGRAMS | EXTRA):

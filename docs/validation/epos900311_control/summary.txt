@@ -1,0 +1,56 @@
+events: reference 1000, candidate 1000
+Tile hits without a cell, left out as CaloHitAnalysis does: reference 0, candidate 0
+
+Nine histograms of CaloHitAnalysis and three added to them, Kolmogorov probability with the event as the unit (10000 permutations, seed 1)
+  cell_e                     0.211
+  cell_eta                   0.897
+  cell_phi                    0.78
+  cell_radius                0.832
+  cell_layer                 0.847
+  cell_eta_Eweight           0.935
+  cell_phi_Eweight           0.555
+  cell_radius_Eweight        0.517
+  cell_layer_Eweight         0.484
+  time                       0.606
+  time_long                  0.363
+  cell_sum_log               0.675
+
+The same for each calorimeter on its own
+                     cell_e     cell_eta     cell_phi  cell_radius         time    time_long cell_sum_log
+  EMB                 0.455        0.599        0.411        0.767        0.952        0.779        0.723
+  EMEC                0.475        0.968        0.558        0.944        0.548        0.542        0.735
+  HEC                 0.109        0.202        0.516       0.0159        0.368        0.302        0.491
+  Tile                0.979        0.821        0.781         0.36        0.341        0.297        0.821
+  FCAL                 0.11        0.316        0.556        0.261        0.806        0.647        0.648
+
+Per event and sampling: mean hits, mean energy, with the ratio of the means and its error for paired events, fraction later than 150 ns
+  sampling       hits ref  hits cand          ratio     KS p   E ref MeV  E cand MeV          ratio     KS p  late ref late cand
+  PreSamplerB       239.8      239.7   0.999±0.006        1       310.8       312.9   1.007±0.010        1     0.022     0.021
+  EMB1             1083.1     1082.7   1.000±0.006        1       971.6       970.2   0.999±0.007        1     0.014     0.014
+  EMB2              729.4      729.4   1.000±0.007        1      1608.6      1603.5   0.997±0.009     0.99     0.012     0.012
+  EMB3               71.9       71.4   0.993±0.013        1       111.4       110.2   0.989±0.029     0.99     0.011     0.011
+  PreSamplerE        32.9       32.5   0.987±0.012     0.99        35.0        35.3   1.009±0.022     0.95     0.015     0.016
+  EME1              872.0      857.9   0.984±0.008     0.99      1498.6      1467.5   0.979±0.008     0.99     0.010     0.010
+  EME2             2250.6     2247.3   0.999±0.006        1      6295.8      6297.2   1.000±0.007        1     0.012     0.013
+  EME3              531.6      532.6   1.002±0.008     0.99       850.0       852.4   1.003±0.013     0.94     0.013     0.013
+  HEC0              280.6      278.8   0.994±0.007     0.99       770.8       765.6   0.993±0.012     0.95     0.017     0.018
+  HEC1              176.8      175.2   0.991±0.009     0.91       404.9       407.1   1.005±0.017     0.94     0.013     0.013
+  HEC2               41.1       41.5   1.009±0.015     0.99        65.7        68.0   1.034±0.032     0.79     0.007     0.008
+  HEC3                9.2        9.3   1.018±0.028     0.95        13.9        14.1   1.015±0.068     0.54     0.006     0.007
+  TileBar0           37.8       37.4   0.990±0.016        1        24.9        25.9   1.042±0.035     0.86     0.006     0.006
+  TileBar1           13.6       13.2   0.974±0.025     0.97         8.1         8.1   1.006±0.054     0.97     0.004     0.004
+  TileBar2            1.0        1.1   1.092±0.076     0.94         0.5         0.6   1.176±0.178     0.57     0.006     0.006
+  TileGap1            1.9        1.9   0.962±0.049     0.99         1.1         1.0   0.869±0.104     0.94     0.007     0.008
+  TileGap2            1.4        1.6   1.125±0.062     0.79         0.8         1.0   1.335±0.242     0.31     0.003     0.003
+  TileGap3           36.7       36.3   0.989±0.009     0.94        64.4        62.8   0.975±0.020     0.89     0.016     0.016
+  TileExt0           28.8       28.9   1.003±0.018     0.99        22.1        21.6   0.979±0.038     0.99     0.006     0.006
+  TileExt1           10.0       10.1   1.012±0.028     0.89         7.6         6.6   0.878±0.059     0.86     0.004     0.004
+  TileExt2            1.8        2.0   1.131±0.066     0.95         1.5         1.6   1.074±0.179     0.65     0.003     0.004
+  FCAL0            2410.6     2404.3   0.997±0.004        1      6129.8      6151.7   1.004±0.005        1     0.026     0.027
+  FCAL1            1076.9     1078.6   1.002±0.007     0.98      1102.1      1101.4   0.999±0.011     0.95     0.018     0.018
+  FCAL2             259.0      262.3   1.013±0.017     0.79       239.2       244.6   1.023±0.026     0.97     0.016     0.016
+
+Acceptance rule (docs/reproduce.md, D45)
+  tests: 95, threshold 0.05/95 = 0.000526
+  smallest probability: 0.0121 (EME1 energy)
+  verdict: passed

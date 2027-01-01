@@ -5,6 +5,9 @@ time deposited in each calorimeter cell. Its aim is to produce hits that match t
 simulation, Athena, for Run 4, in content and in file format, so that they can feed tools built for
 the ATLAS hits outside the ATLAS software.
 
+It is written by NIPS-CERN, a group of the Federal University of Juiz de Fora. It is not a product
+of the ATLAS collaboration, which has not reviewed it.
+
 It is built only from what anyone can obtain without a CERN account: the open source code of Athena,
 the public CernVM File System (CVMFS) repositories of ATLAS and CERN, the public ATLAS conditions
 server and public documents, so that a person outside the collaboration can reproduce every step.
@@ -17,12 +20,26 @@ and CI checks each of them with no credentials on every pull request.
 
 ## Requirements
 
-- Linux on x86-64, with `git`, `curl` and `apptainer`.
-- CVMFS with the repositories `atlas.cern.ch`, `atlas-condb.cern.ch` and `sft.cern.ch`.
+- Linux on x86-64, with `git`, `curl` and
+  [`apptainer`](https://apptainer.org/docs/admin/main/installation.html).
+- [CVMFS](https://cvmfs.readthedocs.io/en/stable/cpt-quickstart.html) with the repositories
+  `atlas.cern.ch`, `atlas-condb.cern.ch` and `sft.cern.ch`.
 - Access to `atlasfrontier-ai.cern.ch` on port 8000, the public server of the ATLAS conditions, and
   to `gitlab.cern.ch`, both without login.
 
 Compilers, Geant4, ROOT and Athena come from CVMFS; nothing else is installed.
+
+## Map of the repository
+
+| Path | Content |
+|---|---|
+| `src/apps` | the programs: `lorentzet-simulate`, `lorentzet-geometry` and the two readers |
+| `src/lorentzet` | the code of lorentzet: geometry, input, simulation and output |
+| `src/compat` | replacements of the Athena and Gaudi interfaces that the copied code includes |
+| `third_party/athena` | the code copied from Athena, with its patches |
+| `scripts` | the inputs, the build, the reference simulation, the validation and the checks |
+| `tests` | the tests and what they compare with, described in [`tests/README.md`](tests/README.md) |
+| `docs` | the recipe and its decisions, [`reproduce.md`](docs/reproduce.md), and the validation |
 
 ## Status
 
@@ -215,14 +232,14 @@ scripts/run.sh python scripts/validate.py athena.HITS.root lorentzet.HITS.root
 ```
 
 `scripts/validate.py` compares a hits file of the reference with one of lorentzet for the same
-events. It fills the one dimensional histograms of `CaloHitAnalysis`, the hit analysis of Athena,
-with its binning and the nominal cell positions, and adds, for each calorimeter sample, the hits
-and the energy of each event, the energy summed per cell and the hit times. Both files hold the
-same events, so each pair of histograms is compared with a Kolmogorov test that takes the event as
-the unit, and each ratio of means carries its error for paired events. From 1000 events up the
-summary ends with a verdict: the comparison passes when none of these tests has a probability
-below 0.05 over their number. It writes `summary.txt` and two figures in
-`build/validation/result`. The recipe of the measurement on 1000 events is in `docs/reproduce.md`.
+events. It fills nine one-dimensional histograms of `CaloHitAnalysis`, the hit analysis of Athena,
+with its binning and the nominal cell positions, and three more, of the hit times and of the energy
+summed per cell. For each calorimeter sample it adds the hits and the energy of each event. Both
+files hold the same events, so each pair of histograms is compared with a Kolmogorov test that takes
+the event as the unit, and each ratio of means carries its error for paired events. From 1000 events
+up the summary ends with a verdict: the comparison passes when none of these tests has a probability
+below 0.05 over their number. It writes `summary.txt` and two figures in `build/validation/result`.
+The recipe of the measurement on 1000 events is in `docs/reproduce.md`.
 
 ## Contributing
 

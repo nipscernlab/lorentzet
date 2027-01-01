@@ -1,7 +1,7 @@
 events: reference 1000, candidate 1000
 Tile hits without a cell, left out as CaloHitAnalysis does: reference 0, candidate 0
 
-CaloHitAnalysis histograms, Kolmogorov probability with the event as the unit (10000 permutations, seed 1)
+Nine histograms of CaloHitAnalysis and three added to them, Kolmogorov probability with the event as the unit (10000 permutations, seed 1)
   cell_e                     0.221
   cell_eta                   0.208
   cell_phi                   0.547
