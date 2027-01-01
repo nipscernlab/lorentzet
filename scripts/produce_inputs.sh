@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Produces the inputs of the tests that are missing or not complete in inputs/, from CVMFS and the public
-# conditions. CI always starts with none; delete inputs/ to produce them again after a change of
-# the scripts called here.
+# Produces the inputs of the tests that are missing or not complete in inputs/, from CVMFS and the
+# public conditions. CI always starts with none; delete inputs/ to produce them again after a change
+# of the scripts called here.
 #
 # Usage: scripts/produce_inputs.sh
 set -euo pipefail

@@ -5,7 +5,8 @@
 # (SOURCES.md); nothing here needs a CERN account.
 #
 # Usage: scripts/simulate_athena.sh EVNT EVENTS OUTPUT
-# Writes the HITS file OUTPUT and keeps the logs in build/simulate_athena/.
+# Writes the HITS file OUTPUT and keeps the logs in build/simulate_athena/, in a directory
+# with the name of OUTPUT, so that runs with different outputs can go at once.
 set -euo pipefail
 
 if [[ $# -ne 3 ]]; then
@@ -18,7 +19,7 @@ output=$(realpath -m "$3")
 
 # shellcheck source=scripts/lib/reference.sh
 source "${BASH_SOURCE[0]%/*}/lib/reference.sh"
-work="build/simulate_athena"
+work="build/simulate_athena/$(basename "${output}")"
 rm -rf "${top:?}/${work}"
 mkdir -p "${top}/${work}" "$(dirname "${output}")"
 if [[ "${evnt}" != "${top}"/* ]]; then

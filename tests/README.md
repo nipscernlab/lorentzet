@@ -37,8 +37,8 @@ lorentzet reads from the Geant4 volumes must agree to 1e-9.
 `tests/test_settings.sh` initialises the simulation without events and compares what Geant4 then
 holds with [`reference/simulation_settings.txt`](reference/simulation_settings.txt): the production
 cuts of each region, the electromagnetic options, the time at which neutrons are killed, the
-stacking action, the magnetic field at four points, the parameters of each field manager and the
-number of volumes of each sensitive detector.
+stacking and stepping actions, the magnetic field at four points, the parameters of each field
+manager and the number of volumes of each sensitive detector.
 `lorentzet-simulate` prints these lines in every run. The file holds what lorentzet reported when
 the test was written, not what Athena prints, so the test catches a setting that is lost or changed;
 the agreement of each value with Athena rests on the sources in `docs/reproduce.md`.
@@ -46,17 +46,22 @@ the agreement of each value with Athena rests on the sources in `docs/reproduce.
 The test also compares the numbers, strings and lists that the Athena components hold in their
 properties with [`reference/component_properties.txt`](reference/component_properties.txt), where
 they are those of the job of the reference in Athena 25.0.62: the calculators of the calorimeters,
-the frozen showers, the field managers, the input filters and the truth strategies.
-`scripts/export_component_properties.sh` writes the file with no CERN account.
+the frozen showers, the field managers, the input filters and the truth strategies. The file also
+holds the properties of the Athena tools whose work lorentzet does in its own code: the thresholds
+and weights of the stacking action, the name of the random stream of Geant4, and the volumes, the
+calculator and the time bin of each LAr sensitive detector. `scripts/export_component_properties.sh`
+writes the file with no CERN account.
 
 `tests/test_inputs.sh` checks that `lorentzet-simulate` refuses a table of `inputs/` that was cut or
-lost lines, an output that is the input file or a directory, and options that are not numbers in
-their range.
+lost lines, an output that is the input file or a directory, options that are not numbers in their
+range, an unknown particle and more events than the file has. A job that fails, before or after it
+starts, must leave an output that was there as it was.
 
 `tests/test_validate.sh` checks the acceptance rule of `scripts/validate.py` on invented hits: it
 must pass two simulations that differ only by their random numbers, and fail one that loses a
 sampling, one that gains a sampling, one whose energies are 10 % higher and one whose Tile, with one
-hit in eighty, has its hits 3 ns later.
+hit in eighty, has its hits 3 ns later. It must give no verdict with so few permutations that no
+histogram could fail.
 
 `tests/test_lar.sh` simulates 50 GeV electrons from the origin at eta 0.35, 2.0 and 3.8, into the
 EMB, the EMEC and the FCAL, and 50 GeV pions at eta 2.0, into the HEC, with `lorentzet-simulate`.

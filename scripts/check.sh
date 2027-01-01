@@ -7,7 +7,7 @@
 # version stops the check.
 set -euo pipefail
 
-top=$(git rev-parse --show-toplevel)
+top=$(cd "${BASH_SOURCE[0]%/*}/.." && pwd -P)
 cd "${top}"
 
 require() {

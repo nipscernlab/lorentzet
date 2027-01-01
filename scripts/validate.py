@@ -393,17 +393,20 @@ def departure(candidate: np.ndarray, reference: np.ndarray) -> float:
     """Two-sided normal probability of the departure of the ratio of the means from one.
 
     When only one of the files has something to compare there is no ratio, and the probability is
-    that of one_sided. No probability when neither has, or when the two are equal event by event.
+    that of one_sided. No probability when neither has, or when the two are equal event by event;
+    zero when they are exactly proportional and not equal.
     """
     if (candidate.sum() == 0) != (reference.sum() == 0):
         return one_sided(np.count_nonzero(candidate + reference))
     value, error = ratio(candidate, reference)
     if not error > 0:
-        return float("nan")
+        return 0.0 if value != 1 and not math.isnan(value) else float("nan")
     return float(2 * stats.norm.sf(abs(value - 1) / error))
 
 
-def acceptance(tests: list[tuple[str, float]], events: int) -> tuple[list[str], bool | None]:
+def acceptance(
+    tests: list[tuple[str, float]], events: int, permutations: int
+) -> tuple[list[str], bool | None]:
     """The lines of the acceptance rule and its verdict, None when the rule is not applied."""
     tests = [(name, probability) for name, probability in tests if not math.isnan(probability)]
     lines = ["Acceptance rule (docs/reproduce.md, D45)"]
@@ -414,6 +417,9 @@ def acceptance(tests: list[tuple[str, float]], events: int) -> tuple[list[str], 
         lines.append("  not applied: nothing to compare")
         return lines, None
     threshold = FAILURE_PROBABILITY / len(tests)
+    if 1 / (1 + permutations) >= threshold:
+        lines.append(f"  not applied: no histogram can fail with {permutations} permutations")
+        return lines, None
     lines.append(
         f"  tests: {len(tests)}, threshold {FAILURE_PROBABILITY}/{len(tests)} = {threshold:.3g}"
     )
@@ -498,7 +504,7 @@ def summary(
             f" {lr:9.3f} {lc:9.3f}"
         )
     lines.append("")
-    rule, verdict = acceptance(tests, min(reference.events, candidate.events))
+    rule, verdict = acceptance(tests, min(reference.events, candidate.events), permutations)
     return "\n".join(lines + rule) + "\n", verdict
 
 

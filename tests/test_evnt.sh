@@ -38,7 +38,7 @@ fi
 
 # The reference requests the alignment of the ITk and never retrieves it, while it retrieves that of
 # the LAr, the only one lorentzet applies (docs/reproduce.md, D57).
-readonly reference_log=build/simulate_athena/log.EVNTtoHITS
+readonly reference_log=build/simulate_athena/test_evnt_athena.root/log.EVNTtoHITS
 if grep -q 'Folder /Indet/Align is requested but no data retrieved' "${reference_log}" \
     && grep -q 'Folder /LAR/Align ' "${reference_log}" \
     && ! grep -q 'Folder /LAR/Align is requested but no data retrieved' "${reference_log}"; then
@@ -72,7 +72,8 @@ fi
 # lorentzet file holds, read with uproot, without ROOT or Athena. Sorted, since the two readers
 # print the lines in another order.
 scripts/run.sh build/lorentzet-read-evnt --truth --vertices --event-info --particles \
-    build/test_evnt_athena.root 2>build/test_evnt_athena.read.err | grep -E '^(info |particle |event [0-9]+: first vertex)' \
+    build/test_evnt_athena.root 2>build/test_evnt_athena.read.err \
+    | grep -E '^(info |particle |event [0-9]+: first vertex)' \
     | LC_ALL=C sort >build/test_evnt_athena.input
 scripts/run_python.sh python scripts/read_hits.py --truth build/test_evnt.root \
     2>build/test_evnt.input.err | LC_ALL=C sort >build/test_evnt.input
@@ -137,8 +138,8 @@ else
 fi
 
 # scripts/validate.py compares the hits of the two files in distribution (issue #9); on three events
-# this checks that it reads both, finds a cell for every Tile hit of lorentzet and writes its result,
-# not that the hits agree.
+# this checks that it reads both, finds a cell for every Tile hit of lorentzet and writes its
+# result, not that the hits agree.
 if scripts/run.sh python scripts/validate.py --output build/test_evnt_validation \
     build/test_evnt_athena.root build/test_evnt.root >build/test_evnt.validation 2>&1 \
     && grep -q "^events: reference ${events}, candidate ${events}$" build/test_evnt.validation \

@@ -12,8 +12,9 @@
 # The events are numbered from FIRST_EVENT, 1 by default. The vertex and the random numbers of the
 # simulation of an event come from its number, so files that are used together need different
 # numbers, not only different seeds.
-# Writes inputs/epos900311_SEED.EVNT.root or inputs/pythia800831_SEED.EVNT.root and keeps the logs
-# in build/generate_evnt_SEED/ or build/generate_evnt_800831_SEED/.
+# Writes inputs/epos900311_SEED.EVNT.root or inputs/pythia800831_SEED.EVNT.root, with _fromN after
+# SEED when the events start at another number N, and keeps the logs in build/generate_evnt_NAME/.
+# An existing file is not written again: delete it first.
 set -euo pipefail
 
 readonly job_options=/cvmfs/atlas.cern.ch/repo/sw/Generators/MCJobOptions
@@ -33,18 +34,26 @@ case "${dataset}" in
     900311)
         job_option=mc.Epos_minbias_inelastic_lowjetphoton.py
         name=epos900311
-        work="build/generate_evnt_${seed}"
         ;;
     800831)
         job_option=mc.Py8EG_minbias_inelastic_highjetphotonlepton.py
         name=pythia800831
-        work="build/generate_evnt_${dataset}_${seed}"
         ;;
     *)
         echo "dataset ${dataset} is not one of 900311 and 800831" >&2
         exit 2
         ;;
 esac
+name+=_${seed}
+if [[ "${first_event}" != 1 ]]; then
+    name+=_from${first_event}
+fi
+output="inputs/${name}.EVNT.root"
+if [[ -e "${top}/${output}" ]]; then
+    echo "generate_evnt.sh: ${output} exists already" >&2
+    exit 1
+fi
+work="build/generate_evnt_${name}"
 rm -rf "${top:?}/${work}"
 mkdir -p "${top}/${work}/${dataset}" "${top}/inputs"
 cp "${job_options}/${dataset:0:3}xxx/${dataset}/${job_option}" "${top}/${work}/${dataset}/"
@@ -54,5 +63,5 @@ in_generation "${work}" Gen_tf.py --ecmEnergy=14000. \
     --firstEvent="${first_event}" \
     --outputEVNTFile=evnt.root >"${top}/${work}/gen.log" 2>&1
 
-mv "${top}/${work}/evnt.root" "${top}/inputs/${name}_${seed}.EVNT.root"
-echo "Wrote inputs/${name}_${seed}.EVNT.root"
+mv "${top}/${work}/evnt.root" "${top}/${output}"
+echo "Wrote ${output}"
