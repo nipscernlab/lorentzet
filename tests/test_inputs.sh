@@ -35,7 +35,8 @@ damaged() {
     ln -sr inputs/* "${work}/${name}/"
     rm "${work}/${name}/${table}.txt"
     cat >"${work}/${name}/${table}.txt"
-    refused "${name}" "${table}.txt is not complete" --events 0 --inputs "${work}/${name}" --evnt "${evnt}"
+    refused "${name}" "${table}.txt is not complete" --events 0 \
+        --inputs "${work}/${name}" --evnt "${evnt}"
 }
 for table in lar_alignment emec_data tile_lookup lar_cells lar_geometry extra_particles \
     envelopes; do
