@@ -19,6 +19,24 @@ of Athena 25.0.62 with the configuration of tag s4676 (`FullG4MT_QS`, `ATLAS-P2-
 `grep` of the test extracts, in their order. Since the messages name the volumes that exist and the
 ones that do not, they check the volume names, the regions and the voxel densities at once.
 
+Four of the files in `tests/reference/` hold messages of the log of the reference. These commands
+write them again from the simulation of one event:
+
+```bash
+scripts/simulate_athena.sh inputs/epos900311_3.EVNT.root 1 build/reference.HITS.root
+log=build/simulate_athena/reference.HITS.root/log.EVNTtoHITS
+export LC_ALL=C
+grep -oE 'No volumes matching.*|Set VoxelDensity for .*|not in G4 logical volume store.*' "${log}" \
+    >tests/reference/regions_and_voxels.txt
+grep -oE 'Using Birksk1=.*' "${log}" >tests/reference/tile_calculator.txt
+grep LArG4ShowerLibSvc "${log}" \
+    | grep -oE '(Resolving input filename to .*|FCAL[12]/[0-9]+: .*)$' \
+    >tests/reference/shower_libraries.txt
+sed -nE -e 's/^[0-9:]+ ([^ ]+) +INFO (Use Birks.*)/\1 \2/p' \
+    -e 's/^[0-9:]+ ((filename|fileLocation|Eta Map read) .*)/\1/p' "${log}" \
+    | sort >tests/reference/lar_calculators.txt
+```
+
 The test also checks that the physical volumes keep the names the builder gives them, as in the
 reference (D13 in `docs/reproduce.md`): the field managers and the photon Russian roulette of the
 reference read these names, and the test finds the physical volume `LArBarrel` by its name.

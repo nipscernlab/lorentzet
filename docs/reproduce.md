@@ -85,8 +85,9 @@ made with these public tools too, so the whole chain from the generator to the H
 reference can be redone outside the collaboration.
 
 This is the configuration that ATLAS calls tag s4676. The tag is a name of the ATLAS production
-database, which needs a login; nothing here depends on it, since the options above are public and
-complete.
+database, which needs a login, so a person outside the collaboration cannot check that the two are
+the same. Nothing here depends on it: the options above are public and complete, and where the code
+or the documents name the tag they mean these options.
 
 The second sample of the validation holds the events with high transverse momentum that the first
 mostly leaves out: minimum bias of Pythia 8 with a jet, a photon or a B hadron with a lepton, the
@@ -488,17 +489,19 @@ one thread, the one after the other.
 
 #### D44
 
-The quantities are those of `CaloHitAnalysis`. `CaloHitAnalysis` of `HitAnalysis` in Athena 25.0.62
-is the algorithm with which ATLAS looks at the calorimeter hits when it validates the simulation.
-`scripts/validate.py` fills its one-dimensional histograms with its binning and its rules: one entry
-per LAr hit at the position of its cell, one per Tile hit with the energies and the times of its
-time bins summed, the auxiliary Tile cells left out. The cell positions come from
-`scripts/export_cell_positions.sh`, which builds them as `CaloHitAnalysisCfg` does, with no LAr
-alignment. Its two-dimensional histograms are not compared: the position in x, y and z, the map in
-eta and phi, the time against the energy, and the correlations of the energy with the position.
-Added per sampling: the hits and the energy of each event, the energy of each cell summed in an
-event, and the time of each LAr hit and of each Tile time bin, with the fraction later than 150 ns;
-the sum of the times of a Tile hit, which `CaloHitAnalysis` takes, is not a time.
+The quantities are those of `CaloHitAnalysis`, with three histograms added. `CaloHitAnalysis` of
+`HitAnalysis` in Athena 25.0.62 is the algorithm with which ATLAS looks at the calorimeter hits when
+it validates the simulation. `scripts/validate.py` fills its one-dimensional histograms with its
+binning and its rules: one entry per LAr hit at the position of its cell, one per Tile hit with the
+energies and the times of its time bins summed, the auxiliary Tile cells left out. The cell
+positions come from `scripts/export_cell_positions.sh`, which builds them as `CaloHitAnalysisCfg`
+does, with no LAr alignment. Its two-dimensional histograms are not compared: the position in x, y
+and z, the map in eta and phi, the time against the energy, and the correlations of the energy with
+the position. The three added are the time of the hits to 50 ns and to 1 µs and the energy of each
+cell summed in an event. Added per sampling: the hits and the energy of each event, the energy of
+each cell summed in an event, and the time of each LAr hit and of each Tile time bin, with the
+fraction later than 150 ns; the sum of the times of a Tile hit, which `CaloHitAnalysis` takes, is
+not a time.
 
 #### D45
 
@@ -526,24 +529,33 @@ EVNT events in the same order
   has 1 to 2 % of the hits, so the histograms of all the hits hardly see it
   ([issue #72](https://github.com/nipscernlab/lorentzet/issues/72)).
 
-These are 95 tests on the events of the validation, and the comparison passes when none has a
-probability below 0.05/95, so that a simulation equal to the reference fails about once in
-twenty. A histogram or a sampling that only one of the files fills counts too, with the
-probability that all its events fall in the same file by chance. The rule applies from 1000 paired
-events up, the summary ends with the verdict, and `--require-pass` makes the script fail without
-it. `scripts/validate.py` stops if the two files do not hold the same events, by the number of each
-event and its generator particles in the truth record. The two-sample Kolmogorov test of each
-quantity per event stays in the summary as information, since it does not use the pairing. The
-rule, then with the 60 tests that leave out those of each calorimeter, was checked on three
-comparisons: lorentzet passes (smallest probability 0.020), the reference with another seed passes
-(0.012), and lorentzet before the fast simulation of the reference (D54) fails in 23 tests. With the
-95 tests the reference with another seed passes too (0.012), and so does lorentzet on both samples
-(0.028 and 0.0062, [`docs/validation`](validation/README.md)).
+These are 95 tests on the events of the validation: the 12 histograms of all the hits (D44), 7 of
+them again for each of the 5 calorimeters, and the 2 ratios of each of the 24 samplings. The
+comparison passes when none has a probability below 0.05/95, so that a simulation equal to the
+reference fails about once in twenty. A histogram or a sampling that only one of the files fills
+counts too, with the probability that all its events fall in the same file by chance. The rule
+applies from 1000 paired events up, the summary ends with the verdict, and `--require-pass` makes
+the script fail without it. `scripts/validate.py` stops if the two files do not hold the same
+events, by the number of each event and its generator particles in the truth record. The two-sample
+Kolmogorov test of each quantity per event stays in the summary as information, since it does not
+use the pairing. With this rule lorentzet passes on both samples (smallest probability 0.028 and
+0.0062), and so does the reference against itself with other random numbers (0.012,
+[`docs/validation`](validation/README.md)). The control is:
 
-The rule was fixed on 2026-12-28, when the comparison on the EPOS LHC sample had been seen and that
-on the Pythia 8 sample (D58) had not been made, so the second is the independent confirmation. The
-tests of each calorimeter were added on 2026-12-31, after they had been tried on both samples; both
-were then simulated again by lorentzet, with other random numbers (D59).
+```bash
+scripts/simulate_athena.sh inputs/epos900311_1.EVNT.root 1000 \
+    build/validation/control.HITS.root Geant4Control
+scripts/run.sh python scripts/validate.py --require-pass --output build/validation/result_control \
+    build/validation/athena.HITS.root build/validation/control.HITS.root
+```
+
+The rule sees a real difference: with the 60 tests that leave out those of each calorimeter,
+lorentzet without the fast simulation of the reference (D54) failed in 23.
+
+The 60 tests were fixed on 2026-12-28, when the comparison on the EPOS LHC sample had been seen and
+that on the Pythia 8 sample (D58) had not been made, so for them the second sample is an independent
+confirmation. It is not one for the 35 tests of each calorimeter, added on 2026-12-31 after they had
+been tried on both samples; lorentzet then simulated both again, with other random numbers (D59).
 
 #### D46
 
@@ -714,6 +726,8 @@ is set to flag an error (`SetError`), which the reference does not do. At the en
 lorentzet prints the number of killed tracks, as `LooperKillerTool` does in its report. The
 option `--looper-max-steps` of `lorentzet-simulate` sets the step limit; its default is that of
 the reference, and only `tests/test_looper.sh` lowers it, to make the action fire.
+The same function of Athena also adds `G4TrackCounterTool`, which only counts tracks for the log and
+does not change the simulation; lorentzet does not have it.
 ([issue #42](https://github.com/nipscernlab/lorentzet/issues/42))
 
 ### ITk alignment
@@ -813,14 +827,14 @@ stacking action, the transport tool that seeds Geant4 and the four LAr sensitive
   samplings as many hits and as much energy per event as the reference, within the error for paired
   events: hits 0.97 to 1.07 times, the largest departure 2.1 errors (FCAL2), and energy 0.92 to
   1.07 times, the largest departure 2.2 errors (FCAL2, probability 0.028 against the threshold of
-  0.00053). The histograms of CaloHitAnalysis give probabilities of 0.44 or more with the event as
+  0.00053). The 12 histograms give probabilities of 0.44 or more with the event as
   the unit, and of 0.072 or more for each calorimeter on its own. A smaller difference can remain:
   the rule detects half of the time a departure of the energy of 2 % in FCAL0, 2 to 3 % in EMB1,
   EMB2, EME1 and EME2, 9 % in EMB3 and up to 60 % in the Tile samplings with little energy
   ([`docs/validation`](validation/README.md) has the table). On the 1000 events of the high-pT
   sample (D58) the comparison passes too: hits 0.98 to 1.05 times, the largest departure 2.0 errors
   (HEC1), and energy 0.89 to 1.09 times, the largest departure 2.7 errors (TileExt1, probability
-  0.0062). The histograms of CaloHitAnalysis give 0.080 or more there, and 0.013 or more for each
+  0.0062). The 12 histograms give 0.080 or more there, and 0.013 or more for each
   calorimeter on its own.
 - Generator weight names are not written (D40).
 

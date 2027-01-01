@@ -38,6 +38,7 @@
     "LHAPDF",
     "lhapdfsets",
     "NNPDF",
+    "Juiz", // Juiz de Fora, the city of the university
     // Terms of detector physics that the British dictionary lacks.
     "lumi",
     "alignable",
@@ -52,6 +53,7 @@
     "acceptlist",
     "secondaries",
     // Names quoted from ATLAS: detectors, packages, classes, tags, files and generators.
+    "Birksk",
     "mcjoboptions",
     "CVMFS",
     "Geant4",

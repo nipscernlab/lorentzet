@@ -4,16 +4,18 @@ The summaries and figures that `scripts/validate.py` wrote for the two compariso
 reference which [`docs/reproduce.md`](../reproduce.md) quotes (D43 to D47, D58). Each directory
 holds `summary.txt`, with the 95 tests of the acceptance rule and its verdict, and the two figures.
 The recipe that produces them is the second and third block of `docs/reproduce.md`.
+`epos900311_control/summary.txt` is the same comparison between two simulations of Athena that
+differ only by their random numbers (D45): what two equal simulations look like.
 
 | Directory | Sample | Events | Smallest probability | Verdict |
 |---|---|---|---|---|
 | `epos900311` | minimum bias of EPOS LHC, dataset 900311, seed 1 | 1000 | 0.028 (FCAL2 energy) | passed |
+| `epos900311_control` | the sample of `epos900311`, Athena against Athena | 1000 | 0.012 (EME1 energy) | passed |
 | `pythia800831` | high-pT minimum bias of Pythia 8, dataset 800831, seed 1 | 1000 | 0.0062 (TileExt1 energy) | passed |
 
 The reference is Athena 25.0.62 on the same EVNT file. The threshold is 0.05/95 = 0.00053.
 lorentzet simulated both samples on 2026-12-31, with Geant4 seeded for each event as in the
-reference (D59, [issue #72](https://github.com/nipscernlab/lorentzet/issues/72)). The summaries no
-longer print the binned Kolmogorov test, which takes every hit as independent (D45).
+reference (D59, [issue #72](https://github.com/nipscernlab/lorentzet/issues/72)).
 
 ## What the comparisons can see
 
