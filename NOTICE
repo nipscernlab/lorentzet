@@ -57,15 +57,18 @@ outside Athena; each change is marked with a "lorentzet:" comment:
       of the frozen showers, which the reference does not use and which need
       the EMB and EMEC readout geometry
 
-The Athena files that are not patched use, outside Athena, the replacements
-of the Athena and Gaudi interfaces they include, in src/compat; each says
-which interface it replaces and why. Among them are the LAr calculators and
+The Athena files that are not patched use, outside Athena, the replacements of
+the Athena and Gaudi interfaces they include, in src/compat; each says which
+interface it replaces and why. Among them are the LAr calculators and
 sensitive detector, which are not patched, and the persistent classes and
 converters of the hits file (LArSimEventTPCnv, TileSimEventTPCnv), with the
-compressor of CxxUtils. src/compat/AthenaPoolCnvSvc/T_AthenaPoolTPConverter.h
-repeats the conversion functions of T_AtlasHitsVectorCnv of TPTools, and
-expand_energies and expand_times in scripts/read_hits.py write in Python the
-unpacking of Compressor::expandToFloat and Compressor::expandFromUStoFloat.
+compressor of CxxUtils. Three of the replacements are adapted from code
+of Athena and carry its copyright line: AtlasHitsVector.h of
+HitManagement, AtlasG4EventUserInfo.h of MCTruth and T_AthenaPoolTPConverter.h
+of AthenaPoolCnvSvc, which repeats the conversion functions of
+T_AtlasHitsVectorCnv of TPTools. In scripts/read_hits.py, expand_energies and
+expand_times write in Python the unpacking of Compressor::expandToFloat and
+Compressor::expandFromUStoFloat.
 
 The reading of EVNT files uses, unpatched, the persistent classes and the
 converters of the generator events (GeneratorObjectsTPCnv, versions 5 and 6),
@@ -84,6 +87,9 @@ G4StepLimitation), the fast simulation and the frozen showers
 and the truth record of the simulation (MCTruth, ISF_Geant4, ISF_HepMC,
 BarcodeServices), each listed in scripts/import_athena.sh.
 scripts/read_hits.py repeats SIM_BARCODE_THRESHOLD of TruthUtils.
+
+scripts/validate.py repeats the names, the binning and the filling rules of
+nine histograms of CaloHitAnalysis (HitAnalysis).
 
 src/lorentzet/geometry/AtlasRegions.cxx repeats the lists of volumes and the
 cuts of G4AtlasTools (G4PhysicsRegionConfig.py), and AtlasWorld.cxx those of the
