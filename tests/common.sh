@@ -4,7 +4,7 @@
 # The test script that sources this file ends with the status.
 # shellcheck disable=SC2034
 
-top=$(git rev-parse --show-toplevel)
+top=$(cd "${BASH_SOURCE[0]%/*}/.." && pwd -P)
 cd "${top}" || exit 1
 
 status=0

@@ -11,7 +11,7 @@ set -euo pipefail
 readonly release=25.0.62
 readonly base="https://gitlab.cern.ch/atlas/athena/-/raw/release/${release}"
 
-top=$(git rev-parse --show-toplevel)
+top=$(cd "${BASH_SOURCE[0]%/*}/.." && pwd -P)
 target="${top}/third_party/athena"
 
 files=(

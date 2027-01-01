@@ -61,4 +61,12 @@ for name, (first, second, expected) in cases.items():
     if verdict is not expected:
         print(f"{name}: verdict {verdict}, expected {expected}\n{text}", file=sys.stderr)
         wrong += 1
+text, verdict = validate.summary(reference, simulate(2), 100, 1)
+if verdict is not None:  # no histogram can fail with so few permutations
+    print(f"100 permutations: verdict {verdict}, expected none\n{text}", file=sys.stderr)
+    wrong += 1
+hits = np.arange(1.0, 101.0)
+if validate.departure(2 * hits, hits) != 0 or not np.isnan(validate.departure(hits, hits)):
+    print("departure: wrong probability for proportional or equal files", file=sys.stderr)
+    wrong += 1
 sys.exit(1 if wrong else 0)

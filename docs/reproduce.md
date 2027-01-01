@@ -778,15 +778,20 @@ vertex in event N, so `scripts/generate_evnt.sh` takes the first event number an
 Each table of `inputs/` ends with `# end N`, where N is the number of lines before it. The scripts
 write a table under another name and rename it once it is complete, and the program refuses one
 without that line or with another count, so an export that stopped halfway cannot give hits from
-part of a table. The program also fails, after it writes the file, if a hit has no cell in the
-tables.
+part of a table. The program also fails if a hit has no cell in the tables. It writes the hits to
+`FILE.part` and gives the file its name only when the whole job succeeds, so a job that fails leaves
+no short file under the name of the output, and keeps the one that was there.
 
 The Athena components keep the defaults of their code for what lorentzet does not configure, while
 in Athena the Python configuration may set a property to something else. The numbers, strings and
 lists that the components hold, 349 properties of 45 components, were therefore read from the job of
 the reference and compared with those of lorentzet: all of them agree (`tests/test_settings.sh`). A
 property that lorentzet configures and no component declares now stops the program, as in Gaudi.
-([issue #72](https://github.com/nipscernlab/lorentzet/issues/72))
+Six Athena tools have no counterpart in lorentzet, which does their work in its own code: the
+stacking action, the transport tool that seeds Geant4 and the four LAr sensitive detector tools. The
+48 properties of them that lorentzet follows are compared in the same way.
+([issue #72](https://github.com/nipscernlab/lorentzet/issues/72),
+[issue #76](https://github.com/nipscernlab/lorentzet/issues/76))
 
 ## Known differences and open checks
 

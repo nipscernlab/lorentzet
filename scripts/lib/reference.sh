@@ -10,12 +10,12 @@ readonly geometry=ATLAS-P2-RUN4-05-00-00
 readonly conditions=OFLCOND-MC21-SDR-RUN4-05
 readonly run=350000
 readonly image=/cvmfs/atlas.cern.ch/repo/containers/fs/singularity/x86_64-almalinux9
-# The events are generated with the release that validated the job options (docs/reproduce.md,
-# D32), which runs in the CentOS 7 container.
+# The events are generated with the release that the authors of the job options tested them with
+# (docs/reproduce.md, D32), which runs in the CentOS 7 container.
 readonly generation_release=21.6.65
 readonly generation_image=/cvmfs/atlas.cern.ch/repo/containers/fs/singularity/x86_64-centos7
 
-top=$(git rev-parse --show-toplevel)
+top=$(cd "${BASH_SOURCE[0]%/*}/../.." && pwd -P)
 readonly top
 
 # finish_table FILE: gives FILE.part, the table that an export has just written, its last line,
@@ -71,10 +71,13 @@ in_container() {
             cd /w/build
             export ATLAS_LOCAL_ROOT_BASE=/cvmfs/atlas.cern.ch/repo/ATLASLocalRootBase
             source "${ATLAS_LOCAL_ROOT_BASE}/user/atlasLocalSetup.sh" -q
-            if ! asetup "$1" >asetup.log 2>&1; then
-                echo "asetup $1 failed (build/asetup.log)" >&2
+            # Each run has its own log, so that several can start at once.
+            log=$(mktemp "${TMPDIR}/asetup.XXXXXX")
+            if ! asetup "$1" >"${log}" 2>&1; then
+                echo "asetup $1 failed (build/tmp/${log##*/})" >&2
                 exit 1
             fi
+            rm "${log}"
             export LORENTZET_PROJECT=$1
             cd "/w/$2"
             shift 2
