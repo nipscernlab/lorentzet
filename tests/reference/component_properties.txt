@@ -189,6 +189,15 @@ FCALFastShower.RegionName FCALPara
 FCALFastShower.SensitiveDetector FCALFastSimDedicatedSD
 FastSimulationConstructorTool.InitializeFastSimulation True
 G4EMProcessesPhysicsTool.ParticleList 5132
+G4UA::AthenaStackingActionTool.ApplyNRR True
+G4UA::AthenaStackingActionTool.ApplyPRR True
+G4UA::AthenaStackingActionTool.IsISFJob True
+G4UA::AthenaStackingActionTool.KillAllNeutrinos True
+G4UA::AthenaStackingActionTool.NRRThreshold 2
+G4UA::AthenaStackingActionTool.NRRWeight 10
+G4UA::AthenaStackingActionTool.PRRThreshold 0.5
+G4UA::AthenaStackingActionTool.PRRWeight 10
+G4UA::AthenaStackingActionTool.PhotonEnergyCut -1
 GenEventValidityChecker.CheckTime True
 HECWheelCalculator.BirksLaw True
 HECWheelCalculator.Birksk 0.0486
@@ -202,6 +211,7 @@ ISF_EtaPhiFilter.MinEta -6
 ISF_EtaPhiFilter.MinMom -1.79769e+308
 ISF_EtaPhiFilter.MinPhi -3.14159
 ISF_EtaPhiFilter.ParticlePDG 
+ISF_FullGeant4Tool.RandomStreamName Geant4
 ISF_GenParticleInteractingFilter.AdditionalInteractingParticleTypes 
 ISF_GenParticleInteractingFilter.AdditionalNonInteractingParticleTypes 
 ISF_GenParticleSimQuasiStableFilter.MinDecayRadius 30.19 30.19
@@ -282,7 +292,45 @@ LArBarrelGeometry.nBinsPhiSR 16
 LArBarrelGeometry.nBinsRadiusSR 5
 LArBarrelPresamplerGeometry.DetectorName LArMgr
 LArBarrelPresamplerGeometry.TestBeam False
+LArEMBSensitiveDetector.EMBCalculator EMBCalculator
+LArEMBSensitiveDetector.EMBPSCalculator EMBPresamplerCalculator
+LArEMBSensitiveDetector.OutputCollectionNames LArHitEMB
+LArEMBSensitiveDetector.PresamplerVolumes LArMgr::LAr::Barrel::Presampler::Module
+LArEMBSensitiveDetector.StacVolumes LArMgr::LAr::EMB::STAC
+LArEMBSensitiveDetector.TimeBinType Default
+LArEMBSensitiveDetector.TimeBinWidth 2.5
+LArEMECSensitiveDetector.EMECNegBOBCalculator EMECNegBackOuterBarretteCalculator
+LArEMECSensitiveDetector.EMECNegIWCalculator EMECNegInnerWheelCalculator
+LArEMECSensitiveDetector.EMECNegOWCalculator EMECNegOuterWheelCalculator
+LArEMECSensitiveDetector.EMECPSCalculator EMECPresamplerCalculator
+LArEMECSensitiveDetector.EMECPosBOBCalculator EMECPosBackOuterBarretteCalculator
+LArEMECSensitiveDetector.EMECPosIWCalculator EMECPosInnerWheelCalculator
+LArEMECSensitiveDetector.EMECPosOWCalculator EMECPosOuterWheelCalculator
+LArEMECSensitiveDetector.NegBOBarretteVolumes LArMgr::LAr::EMEC::Neg::BackOuterBarrette::Module::Phidiv
+LArEMECSensitiveDetector.NegIWVolumes LArMgr::LAr::EMEC::Neg::InnerWheel
+LArEMECSensitiveDetector.NegOWVolumes LArMgr::LAr::EMEC::Neg::OuterWheel
+LArEMECSensitiveDetector.OutputCollectionNames LArHitEMEC
+LArEMECSensitiveDetector.PosBOBarretteVolumes LArMgr::LAr::EMEC::Pos::BackOuterBarrette::Module::Phidiv
+LArEMECSensitiveDetector.PosIWVolumes LArMgr::LAr::EMEC::Pos::InnerWheel
+LArEMECSensitiveDetector.PosOWVolumes LArMgr::LAr::EMEC::Pos::OuterWheel
+LArEMECSensitiveDetector.PresVolumes LArMgr::LAr::Endcap::Presampler::LiquidArgon
+LArEMECSensitiveDetector.TimeBinType Default
+LArEMECSensitiveDetector.TimeBinWidth 2.5
+LArFCALSensitiveDetector.FCAL1Calculator FCAL1Calculator
+LArFCALSensitiveDetector.FCAL1Volumes LArMgr::LAr::FCAL::Module1::Gap
+LArFCALSensitiveDetector.FCAL2Calculator FCAL2Calculator
+LArFCALSensitiveDetector.FCAL2Volumes LArMgr::LAr::FCAL::Module2::Gap
+LArFCALSensitiveDetector.FCAL3Calculator FCAL3Calculator
+LArFCALSensitiveDetector.FCAL3Volumes LArMgr::LAr::FCAL::Module3::Gap
+LArFCALSensitiveDetector.OutputCollectionNames LArHitFCAL
+LArFCALSensitiveDetector.TimeBinType Default
+LArFCALSensitiveDetector.TimeBinWidth 2.5
 LArG4ShowerLibSvc.FileNameList LArG4ShowerLibData/MC23_v2/LArG4ShowerLib.FCAL1.11.root LArG4ShowerLibData/MC23_v2/LArG4ShowerLib.FCAL1.22.root LArG4ShowerLibData/MC23_v2/LArG4ShowerLib.FCAL1.2112.root LArG4ShowerLibData/MC23_v2/LArG4ShowerLib.FCAL2.11.root LArG4ShowerLibData/MC23_v2/LArG4ShowerLib.FCAL2.22.root LArG4ShowerLibData/MC23_v2/LArG4ShowerLib.FCAL2.2112.root
+LArHECSensitiveDetector.HECWheelCalculator HECWheelCalculator
+LArHECSensitiveDetector.OutputCollectionNames LArHitHEC
+LArHECSensitiveDetector.TimeBinType Default
+LArHECSensitiveDetector.TimeBinWidth 2.5
+LArHECSensitiveDetector.WheelVolumes LArMgr::LAr::HEC::Module::Depth::Slice
 MuonFieldManager.DeltaChord -1
 MuonFieldManager.DeltaIntersection 2e-08
 MuonFieldManager.DeltaOneStep 1e-06

@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Exports the properties that the job of the reference gives to the Athena components that
 # lorentzet also makes (issue #72): the calculators of the calorimeters, the frozen showers, the
-# field managers, the input filters and the truth strategies. It builds the configuration of
+# field managers, the input filters and the truth strategies. It adds the properties of the tools
+# whose work lorentzet does itself: the stacking action, the seeding of Geant4 and the LAr sensitive
+# detectors, with the calculator of each (issue #76). It builds the configuration of
 # scripts/simulate_athena.sh, writes it and stops before the first event. tests/test_settings.sh
 # compares lorentzet with the result.
 #
@@ -66,6 +68,24 @@ TileGeoG4SDCalc
 VertexBeamCondPositioner
 ZeroLifetimePositioner
 """.split()  # fmt: skip
+# The tools that lorentzet replaces, by their name in the job, with the properties that it follows.
+# A handle stands for the name of the component it points to.
+REPLACED = {
+    "G4UA::AthenaStackingActionTool": """ApplyNRR ApplyPRR IsISFJob KillAllNeutrinos NRRThreshold
+        NRRWeight PRRThreshold PRRWeight PhotonEnergyCut""",
+    "ISF_FullGeant4Tool": "RandomStreamName",
+    "LArEMBSensitiveDetector": """OutputCollectionNames TimeBinType TimeBinWidth
+        PresamplerVolumes EMBPSCalculator StacVolumes EMBCalculator""",
+    "LArEMECSensitiveDetector": """OutputCollectionNames TimeBinType TimeBinWidth
+        PosIWVolumes EMECPosIWCalculator NegIWVolumes EMECNegIWCalculator
+        PosOWVolumes EMECPosOWCalculator NegOWVolumes EMECNegOWCalculator
+        PresVolumes EMECPSCalculator PosBOBarretteVolumes EMECPosBOBCalculator
+        NegBOBarretteVolumes EMECNegBOBCalculator""",
+    "LArFCALSensitiveDetector": """OutputCollectionNames TimeBinType TimeBinWidth
+        FCAL1Volumes FCAL1Calculator FCAL2Volumes FCAL2Calculator FCAL3Volumes FCAL3Calculator""",
+    "LArHECSensitiveDetector": """OutputCollectionNames TimeBinType TimeBinWidth
+        WheelVolumes HECWheelCalculator""",
+}  # fmt: skip
 # The properties of the Gaudi base classes, which every component has.
 BASE = {
     "AuditFinalize", "AuditInitialize", "AuditReinitialize", "AuditRestart", "AuditStart",
@@ -109,6 +129,11 @@ with open("component_properties.txt", "w") as out:
             value = text(getattr(component, name_of))
             if value is not None:
                 out.write(f"{name}.{name_of} {value}\n")
+    for name, properties in REPLACED.items():
+        for name_of in properties.split():
+            value = getattr(found[name], name_of)
+            value = value.getName() if hasattr(value, "getName") else text(value)
+            out.write(f"{name}.{name_of} {value}\n")
 os._exit(0)  # the configuration is all that is needed
 PYTHON
 

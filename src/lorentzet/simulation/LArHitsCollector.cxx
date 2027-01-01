@@ -54,6 +54,10 @@ std::unique_ptr<T> make(const std::string &name, const Configuration &configurat
     return component;
 }
 
+// The time bins of the hits, TimeBinType and TimeBinWidth of SimpleSDTool.
+constexpr const char *timeBinType = "Default";
+constexpr double timeBinWidth = 2.5 * CLHEP::ns;
+
 // EnergyCalculatorCfg of LArG4ECConfig, for one wheel of one side.
 Configuration energyCalculator(LArG4::LArWheelCalculator_t wheel, int zSide) {
     return [wheel, zSide] {
@@ -157,20 +161,25 @@ void LArHitsCollector::add(std::unique_ptr<AthService> service, const std::strin
     m_services.push_back(std::move(service));
 }
 
-int LArHitsCollector::makeDetectors(const std::string &collection,
+int LArHitsCollector::makeDetectors(const std::string &tool, const std::string &collection,
                                     const std::vector<Detector> &detectors) {
     // SimpleSDTool::makeOneSD and SensitiveDetectorBase::assignSD: the volumes whose names match
     // the configured patterns, with the time bins of the default configuration.
     const CaloIdManager *identifiers = CaloIdManager::instance();
     MsgStream log("LArHitsCollector ");
+    athena::recordValue(tool + ".OutputCollectionNames", collection);
+    athena::recordValue(tool + ".TimeBinType", std::string(timeBinType));
+    athena::recordValue(tool + ".TimeBinWidth", timeBinWidth / CLHEP::ns);
     int volumes = 0;
     for (const Detector &detector : detectors) {
+        athena::recordValue(tool + "." + detector.calculatorProperty, detector.calculator);
+        athena::recordValue(tool + "." + detector.volumesProperty, detector.volumes);
         auto *calculator = athena::findService<ILArCalculatorSvc>(detector.calculator);
         calculator->initializeForSDCreation();
         const std::vector<std::string> names = LArG4::findLogicalVolumes(detector.volumes, log);
         // Geant4 owns the sensitive detector once it is registered.
         auto *sensitive =
-            new LArG4SimpleSD(detector.name, calculator, collection, "Default", 2.5 * CLHEP::ns);
+            new LArG4SimpleSD(detector.name, calculator, collection, timeBinType, timeBinWidth);
         sensitive->setupHelpers(identifiers->getEM_ID(), identifiers->getFCAL_ID(),
                                 identifiers->getHEC_ID());
         G4SDManager::GetSDMpointer()->AddNewDetector(sensitive);
@@ -188,41 +197,75 @@ int LArHitsCollector::makeDetectors(const std::string &collection,
 std::array<int, 4> LArHitsCollector::attach() {
     // The volumes and detector names of LArG4SDToolConfig and of the makeSD of each tool.
     return {
-        makeDetectors("LArHitEMB",
+        makeDetectors("LArEMBSensitiveDetector", "LArHitEMB",
                       {{"LAr::Barrel::Presampler::Module",
+                        "EMBPSCalculator",
                         "EMBPresamplerCalculator",
+                        "PresamplerVolumes",
                         {"LArMgr::LAr::Barrel::Presampler::Module"}},
-                       {"LAr::EMB::STAC", "EMBCalculator", {"LArMgr::LAr::EMB::STAC"}}}),
-        makeDetectors("LArHitEMEC",
+                       {"LAr::EMB::STAC",
+                        "EMBCalculator",
+                        "EMBCalculator",
+                        "StacVolumes",
+                        {"LArMgr::LAr::EMB::STAC"}}}),
+        makeDetectors("LArEMECSensitiveDetector", "LArHitEMEC",
                       {{"LAr::EMEC::Pos::InnerWheel",
+                        "EMECPosIWCalculator",
                         "EMECPosInnerWheelCalculator",
+                        "PosIWVolumes",
                         {"LArMgr::LAr::EMEC::Pos::InnerWheel"}},
                        {"LAr::EMEC::Neg::InnerWheel",
+                        "EMECNegIWCalculator",
                         "EMECNegInnerWheelCalculator",
+                        "NegIWVolumes",
                         {"LArMgr::LAr::EMEC::Neg::InnerWheel"}},
                        {"LAr::EMEC::Pos::OuterWheel",
+                        "EMECPosOWCalculator",
                         "EMECPosOuterWheelCalculator",
+                        "PosOWVolumes",
                         {"LArMgr::LAr::EMEC::Pos::OuterWheel"}},
                        {"LAr::EMEC::Neg::OuterWheel",
+                        "EMECNegOWCalculator",
                         "EMECNegOuterWheelCalculator",
+                        "NegOWVolumes",
                         {"LArMgr::LAr::EMEC::Neg::OuterWheel"}},
                        {"LAr::Endcap::Presampler::LiquidArgon",
+                        "EMECPSCalculator",
                         "EMECPresamplerCalculator",
+                        "PresVolumes",
                         {"LArMgr::LAr::Endcap::Presampler::LiquidArgon"}},
                        {"LAr::EMEC::Pos::BackOuterBarrette::Module::Phidiv",
+                        "EMECPosBOBCalculator",
                         "EMECPosBackOuterBarretteCalculator",
+                        "PosBOBarretteVolumes",
                         {"LArMgr::LAr::EMEC::Pos::BackOuterBarrette::Module::Phidiv"}},
                        {"LAr::EMEC::Neg::BackOuterBarrette::Module::Phidiv",
+                        "EMECNegBOBCalculator",
                         "EMECNegBackOuterBarretteCalculator",
+                        "NegBOBarretteVolumes",
                         {"LArMgr::LAr::EMEC::Neg::BackOuterBarrette::Module::Phidiv"}}}),
-        makeDetectors(
-            "LArHitFCAL",
-            {{"LAr::FCAL::Module1::Gap", "FCAL1Calculator", {"LArMgr::LAr::FCAL::Module1::Gap"}},
-             {"LAr::FCAL::Module2::Gap", "FCAL2Calculator", {"LArMgr::LAr::FCAL::Module2::Gap"}},
-             {"LAr::FCAL::Module3::Gap", "FCAL3Calculator", {"LArMgr::LAr::FCAL::Module3::Gap"}}}),
-        makeDetectors("LArHitHEC", {{"LAr::HEC::Module::Depth::Slice::Wheel",
-                                     "HECWheelCalculator",
-                                     {"LArMgr::LAr::HEC::Module::Depth::Slice"}}}),
+        makeDetectors("LArFCALSensitiveDetector", "LArHitFCAL",
+                      {{"LAr::FCAL::Module1::Gap",
+                        "FCAL1Calculator",
+                        "FCAL1Calculator",
+                        "FCAL1Volumes",
+                        {"LArMgr::LAr::FCAL::Module1::Gap"}},
+                       {"LAr::FCAL::Module2::Gap",
+                        "FCAL2Calculator",
+                        "FCAL2Calculator",
+                        "FCAL2Volumes",
+                        {"LArMgr::LAr::FCAL::Module2::Gap"}},
+                       {"LAr::FCAL::Module3::Gap",
+                        "FCAL3Calculator",
+                        "FCAL3Calculator",
+                        "FCAL3Volumes",
+                        {"LArMgr::LAr::FCAL::Module3::Gap"}}}),
+        makeDetectors("LArHECSensitiveDetector", "LArHitHEC",
+                      {{"LAr::HEC::Module::Depth::Slice::Wheel",
+                        "HECWheelCalculator",
+                        "HECWheelCalculator",
+                        "WheelVolumes",
+                        {"LArMgr::LAr::HEC::Module::Depth::Slice"}}}),
     };
 }
 

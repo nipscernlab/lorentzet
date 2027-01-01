@@ -25,6 +25,7 @@ setting em woodcock EMEC
 setting neutron 1 MeV at 149.9 ns lives
 setting neutron 1 MeV at 150.1 ns killed
 setting stacking AthenaStackingAction set
+setting stepping actions G4UA::LooperKiller G4UA::FixG4CreatorProcess
 setting field at 0 0 0 mm: 0.00080 -0.00100 1.99720 T
 setting field at 800 300 2000 mm: 0.23513 0.08875 1.68423 T
 setting field at 1600 0 500 mm: 0.03663 0.00000 -0.05680 T

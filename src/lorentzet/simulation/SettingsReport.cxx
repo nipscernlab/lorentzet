@@ -12,6 +12,10 @@
 #include <stdexcept>
 #include <string>
 #include <tuple>
+#include <typeinfo>
+#include <vector>
+
+#include <boost/core/demangle.hpp>
 
 #include "AthenaBaseComps/AthService.h"
 #include "AthenaStackingAction.h"
@@ -32,6 +36,7 @@
 #include "G4RunManager.hh"
 #include "G4Track.hh"
 #include "G4TransportationManager.hh"
+#include "G4UserSteppingAction.hh"
 #include "G4VProcess.hh"
 #include "G4VSensitiveDetector.hh"
 
@@ -96,6 +101,15 @@ void reportStackingAction(std::ostream &out) {
         G4RunManager::GetRunManager()->GetUserStackingAction());
     out << "setting stacking AthenaStackingAction " << (action != nullptr ? "set" : "absent")
         << '\n';
+}
+
+// The stepping actions that follow those of the truth, in their order.
+void reportSteppingActions(std::ostream &out, const std::vector<G4UserSteppingAction *> &steps) {
+    out << "setting stepping actions";
+    for (const G4UserSteppingAction *step : steps) {
+        out << ' ' << boost::core::demangle(typeid(*step).name());
+    }
+    out << '\n';
 }
 
 // The field at the centre of the ITk, off its axis, in the EM barrel and in the barrel toroid.
@@ -183,11 +197,12 @@ void reportProperties(std::ostream &out) {
 
 } // namespace
 
-void reportSettings(std::ostream &out) {
+void reportSettings(std::ostream &out, const std::vector<G4UserSteppingAction *> &steps) {
     reportCuts(out);
     reportElectromagnetic(out);
     reportNeutronLimit(out);
     reportStackingAction(out);
+    reportSteppingActions(out, steps);
     reportField(out);
     reportFieldManagers(out);
     reportSensitiveDetectors(out);

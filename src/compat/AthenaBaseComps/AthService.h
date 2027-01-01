@@ -139,13 +139,19 @@ template <typename T> bool writeProperty(std::ostream &out, const std::vector<T>
     return true;
 }
 
+// `property` is the full name, with that of the component. Code of lorentzet that does the work of
+// an Athena component calls it with the values it uses.
+template <typename T> void recordValue(const std::string &property, const T &value) {
+    std::ostringstream text;
+    if (writeProperty(text, value)) {
+        propertyValues()[property] = text.str();
+    }
+}
+
 template <typename Owner, typename T>
 void recordProperty(const Owner *owner, const std::string &property, const T &value) {
     if constexpr (requires { std::string(owner->name()); }) {
-        std::ostringstream text;
-        if (writeProperty(text, value)) {
-            propertyValues()[std::string(owner->name()) + "." + property] = text.str();
-        }
+        recordValue(std::string(owner->name()) + "." + property, value);
     }
 }
 
