@@ -5,6 +5,7 @@
 
 #include <cmath>
 #include <cstddef>
+#include <stdexcept>
 
 #include "G4Event.hh"
 #include "G4ParticleGun.hh"
@@ -26,7 +27,12 @@ ParticleGun::ParticleGun(const Particle &particle, std::shared_ptr<HitCollection
                          std::size_t skipped)
     : m_gun(std::make_unique<G4ParticleGun>(1)), m_collections(std::move(collections)), m_lar(lar),
       m_tile(tile), m_random(random), m_skipped(skipped) {
-    m_gun->SetParticleDefinition(G4ParticleTable::GetParticleTable()->FindParticle(particle.name));
+    G4ParticleDefinition *definition =
+        G4ParticleTable::GetParticleTable()->FindParticle(particle.name);
+    if (definition == nullptr) {
+        throw std::invalid_argument("Geant4 has no particle " + particle.name);
+    }
+    m_gun->SetParticleDefinition(definition);
     m_gun->SetParticleEnergy(particle.energy);
     m_gun->SetParticlePosition(G4ThreeVector());
     const double theta = 2. * std::atan(std::exp(-particle.eta));
