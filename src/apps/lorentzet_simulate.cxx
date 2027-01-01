@@ -43,6 +43,7 @@
 #include "G4VModularPhysicsList.hh"
 #include "G4RunManager.hh"
 #include "G4UserStackingAction.hh"
+#include "G4UserSteppingAction.hh"
 #include "G4AtlasSteppingAction.h"
 #include "HitManagement/HitCollectionMap.h"
 #include "LooperKiller.h"
@@ -191,27 +192,29 @@ int main(int argc, char **argv) {
         // action after the default ones: G4GammaGeneralProcess stands for the photon processes, and
         // the action gives the secondaries back the process that made them.
         auto creatorProcess = std::make_unique<G4UA::FixG4CreatorProcess>();
+        const std::vector<G4UserSteppingAction *> steps = {looperKiller.release(),
+                                                           creatorProcess.release()};
         if (input) {
             runManager->SetUserAction(new lorentzet::simulation::EvntPrimaries(
                 *input, collections, lar, tile, *truth, random, skipped));
             runManager->SetUserAction(truth->makeEventAction({eventAction.get()}));
             runManager->SetUserAction(truth->makeTrackingAction());
-            runManager->SetUserAction(
-                truth->makeSteppingAction({looperKiller.release(), creatorProcess.release()}));
+            runManager->SetUserAction(truth->makeSteppingAction(steps));
         } else {
             runManager->SetUserAction(new lorentzet::simulation::ParticleGun(
                 options.particle, collections, lar, tile, random, skipped));
             runManager->SetUserAction(eventAction.release());
             auto stepping = std::make_unique<G4UA::G4AtlasSteppingAction>();
-            stepping->addAction(looperKiller.release());
-            stepping->addAction(creatorProcess.release());
+            for (G4UserSteppingAction *step : steps) {
+                stepping->addAction(step);
+            }
             runManager->SetUserAction(stepping.release());
         }
         runManager->SetUserAction(lorentzet::simulation::makeReferenceStackingAction().release());
         lorentzet::simulation::sendElectromagneticCommands();
         runManager->Initialize();
         lorentzet::simulation::applyReferenceCuts(*physics);
-        lorentzet::simulation::reportSettings(std::cout);
+        lorentzet::simulation::reportSettings(std::cout, steps);
         runManager->BeamOn(events);
         if (file) {
             file->close();

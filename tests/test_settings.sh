@@ -16,7 +16,7 @@ scripts/run.sh build/lorentzet-simulate --evnt inputs/epos900311_3.EVNT.root --e
     >"${log}" 2>&1
 if grep '^setting ' "${log}" \
     | diff -u -I '^#' tests/reference/simulation_settings.txt -; then
-    echo "ok: Geant4 holds the settings of the reference"
+    echo "ok: the settings of Geant4 are unchanged"
 else
     fail "the settings of the simulation changed (diff above)"
 fi

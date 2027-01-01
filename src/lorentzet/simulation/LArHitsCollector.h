@@ -54,14 +54,18 @@ class LArHitsCollector {
     std::array<const LArHitContainer *, 4> endEvent();
 
   private:
+    // The property names are those of the sensitive detector tool of the collection in Athena.
     struct Detector {
         std::string name;
+        std::string calculatorProperty;
         std::string calculator;
+        std::string volumesProperty;
         std::vector<std::string> volumes;
     };
 
     void add(std::unique_ptr<AthService> service, const std::string &name);
-    int makeDetectors(const std::string &collection, const std::vector<Detector> &detectors);
+    int makeDetectors(const std::string &tool, const std::string &collection,
+                      const std::vector<Detector> &detectors);
 
     std::shared_ptr<HitCollectionMap> m_collections;
     std::vector<std::unique_ptr<AthService>> m_services;

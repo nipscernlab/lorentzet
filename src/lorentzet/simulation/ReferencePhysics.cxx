@@ -9,6 +9,7 @@
 #include <stdexcept>
 #include <vector>
 
+#include "AthenaBaseComps/AthService.h"
 #include "AthenaStackingAction.h"
 #include "CLHEP/Units/SystemOfUnits.h"
 #include "ExtraParticlesPhysicsTool.h"
@@ -165,6 +166,18 @@ void applyReferenceCuts(G4VModularPhysicsList &physics) {
 }
 
 std::unique_ptr<G4UserStackingAction> makeReferenceStackingAction() {
+    const auto record = [](const std::string &property, const auto &value) {
+        athena::recordValue("G4UA::AthenaStackingActionTool." + property, value);
+    };
+    record("KillAllNeutrinos", stackingConfig.killAllNeutrinos);
+    record("PhotonEnergyCut", stackingConfig.photonEnergyCut);
+    record("ApplyNRR", stackingConfig.applyNRR);
+    record("NRRThreshold", stackingConfig.russianRouletteNeutronThreshold);
+    record("NRRWeight", stackingConfig.russianRouletteNeutronWeight);
+    record("ApplyPRR", stackingConfig.applyPRR);
+    record("PRRThreshold", stackingConfig.russianRoulettePhotonThreshold);
+    record("PRRWeight", stackingConfig.russianRoulettePhotonWeight);
+    record("IsISFJob", stackingConfig.isISFJob);
     return std::make_unique<G4UA::AthenaStackingAction>(stackingConfig);
 }
 
