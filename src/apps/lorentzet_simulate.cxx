@@ -19,17 +19,20 @@
 //   (1000000), which only the test of the looper killer changes
 // Geant4 is seeded for each event from its event and run numbers, as in the reference. With seed 0
 // the random numbers are those of the reference; another seed gives the same events other ones.
+// The output is written as FILE.part and gets its name only when the whole job succeeds.
 // --skip-events leaves out the first events, so that an event is simulated on its own as in the
 // whole file, or a file is split among jobs; the report counts the events of the job from 0.
 // The physics list is FTFP_BERT_ATL with the physics options of the reference (the extra particles,
 // their electromagnetic processes and the step limitation), its electromagnetic Geant4 commands,
 // default production cut, neutron time cut and stacking action, in the magnetic field of the
 // reference, with its fast simulation models.
+#include <algorithm>
 #include <charconv>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 #include <exception>
+#include <filesystem>
 #include <iostream>
 #include <limits>
 #include <memory>
@@ -93,6 +96,8 @@ Number parseNumber(const std::string &option, const std::string &value,
     return number;
 }
 
+constexpr double smallestEnergy = std::numeric_limits<double>::min(); // GeV, above zero
+
 Options parse(const std::vector<std::string> &arguments) {
     Options options;
     for (std::size_t i = 0; i < arguments.size(); ++i) {
@@ -108,7 +113,7 @@ Options parse(const std::vector<std::string> &arguments) {
         } else if (argument == "--particle") {
             options.particle.name = value;
         } else if (argument == "--energy") {
-            options.particle.energy = parseNumber(argument, value, 0.) * CLHEP::GeV;
+            options.particle.energy = parseNumber(argument, value, smallestEnergy) * CLHEP::GeV;
         } else if (argument == "--eta") {
             options.particle.eta = parseNumber<double>(argument, value);
         } else if (argument == "--phi") {
@@ -130,12 +135,33 @@ Options parse(const std::vector<std::string> &arguments) {
     return options;
 }
 
+// How many events the job simulates: those asked for, or all that are left of the EVNT file, or 10
+// particles. Throws if the file does not have them.
+int eventsToSimulate(const Options &options, const lorentzet::input::EvntInput *input) {
+    if (input == nullptr) {
+        return options.events < 0 ? 10 : options.events;
+    }
+    const auto available = static_cast<std::int64_t>(input->events());
+    const std::int64_t left = available - options.skipEvents;
+    const std::int64_t wanted =
+        options.events < 0 ? std::max<std::int64_t>(left, 1) : options.events;
+    if (wanted > left) {
+        throw std::invalid_argument(options.evnt + " has " + std::to_string(available) +
+                                    " events, too few for --skip-events and --events");
+    }
+    return static_cast<int>(wanted);
+}
+
 } // namespace
 
 int main(int argc, char **argv) {
     try {
         const Options options = parse(std::vector<std::string>(argv + 1, argv + argc));
+        // The file has another name until the job succeeds, so that a job that fails leaves no
+        // partial file under the name of the output, nor destroys the one that was there.
+        const std::string partial = options.output.empty() ? "" : options.output + ".part";
         lorentzet::io::checkOutput(options.output, options.evnt);
+        lorentzet::io::checkOutput(partial, options.evnt);
 
         lorentzet::geometry::AtlasGeometry geometry(
             lorentzet::geometry::GeometryInputs::inDirectory(options.inputs));
@@ -150,17 +176,10 @@ int main(int argc, char **argv) {
         if (!options.evnt.empty()) {
             input = std::make_unique<lorentzet::input::EvntInput>(options.evnt, options.inputs);
         }
+        const int events = eventsToSimulate(options, input.get());
         std::unique_ptr<lorentzet::io::HitsFileWriter> file;
-        if (!options.output.empty()) {
-            file =
-                std::make_unique<lorentzet::io::HitsFileWriter>(options.output, input != nullptr);
-        }
-        int events = options.events;
-        if (input && static_cast<std::size_t>(options.skipEvents) > input->events()) {
-            throw std::invalid_argument("--skip-events leaves out more events than the file has");
-        }
-        if (events < 0) {
-            events = input ? static_cast<int>(input->events()) - options.skipEvents : 10;
+        if (!partial.empty()) {
+            file = std::make_unique<lorentzet::io::HitsFileWriter>(partial, input != nullptr);
         }
 
         lorentzet::simulation::EventRandom random(options.seed);
@@ -221,9 +240,11 @@ int main(int argc, char **argv) {
         }
         std::cout << "LooperKiller killed " << looper.getReport().killed_tracks << " tracks\n";
         if (eventEnd.abortedEvent() >= 0) {
-            throw std::runtime_error("event " + std::to_string(eventEnd.abortedEvent()) +
-                                     " was aborted by the looper killer, which stops the job of "
-                                     "the reference");
+            throw std::runtime_error(
+                "event " + std::to_string(eventEnd.abortedEvent()) + " was aborted by " +
+                (looper.getReport().killed_tracks > 0
+                     ? "the looper killer, which stops the job of the reference"
+                     : "Geant4 (messages above)"));
         }
         std::cout << "LAr fields without a cell in the identifier tables: "
                   << lorentzet::athena::larIdentifierMisses() << '\n'
@@ -232,6 +253,9 @@ int main(int argc, char **argv) {
         if (lorentzet::athena::larIdentifierMisses() + lorentzet::athena::tileIdentifierMisses() >
             0) {
             throw std::runtime_error("hits without a cell in the tables of " + options.inputs);
+        }
+        if (file) {
+            std::filesystem::rename(partial, options.output);
         }
         // The run manager is not deleted: its destructor cleans the volume stores, which the
         // assemblies of the geometry still reference until the end of the process.
